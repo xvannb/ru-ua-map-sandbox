@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw, Trash2, X } from 'lucide-react';
 import { BATTLE_EVENTS } from './data/battles';
+import { getOperationsForDate } from './data/operations';
 import { PLACES } from './data/places';
 import {
   getCachedSnapshot,
@@ -21,12 +22,15 @@ import { TimelineDock, type PlaybackSpeed } from './components/TimelineDock';
 import { BattleDrawer } from './components/BattleDrawer';
 import { CompareBar, type CompareViewMode } from './components/CompareBar';
 import { AboutModal } from './components/AboutModal';
+import { LegendCard } from './components/LegendCard';
+import { ForceInfoCard } from './components/ForceInfoCard';
 import type {
   BasemapMode,
   BattleCategory,
   BattleEvent,
   CompareDiffResult,
   DataManifest,
+  ForceUnit,
   PlaceItem,
   ReferenceLayerState,
   SnapshotFeatureCollection,
@@ -58,16 +62,18 @@ export default function App() {
 
   // Panels & Tools state
   const [statsCollapsed, setStatsCollapsed] = useState(false);
+  const [legendExpanded, setLegendExpanded] = useState(true);
   const [battlesOpen, setBattlesOpen] = useState(false);
   const [battleCategoryFilter, setBattleCategoryFilter] = useState<BattleCategory | 'all'>('all');
   const [selectedBattle, setSelectedBattle] = useState<BattleEvent | null>(null);
+  const [selectedForce, setSelectedForce] = useState<ForceUnit | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
 
   const [measureActive, setMeasureActive] = useState(false);
   const [measurePoints, setMeasurePoints] = useState<[number, number][]>([]);
   const [searchPin, setSearchPin] = useState<PlaceItem | null>(null);
 
-  // Basemap & Reference layers (default: Light Editorial Cartography)
+  // Basemap & Reference layers (default: Esri World Topo detailed light atlas + 4-color frontline + forces/arrows)
   const [basemapMode, setBasemapMode] = useState<BasemapMode>('light');
   const [effectiveOffline, setEffectiveOffline] = useState<boolean>(
     typeof navigator !== 'undefined' ? !navigator.onLine : false
@@ -79,6 +85,8 @@ export default function App() {
     fortifications: false,
     cityLabels: true,
     battles: true,
+    forces: true,
+    arrows: true,
   });
 
   // Boot: load manifest & offline geo bundle
@@ -93,12 +101,10 @@ export default function App() {
         const latestIdx = Math.max(0, m.snapshots.length - 1);
         setCurrentIndex(latestIdx);
 
-        // Set sensible compare default dates (early Apr 2022 vs latest)
         const aprIdx = m.snapshots.findIndex((s) => s.date >= '2022-04-03');
         setCompareDateA(m.snapshots[aprIdx >= 0 ? aprIdx : 0].date);
         setCompareDateB(m.snapshots[latestIdx].date);
 
-        // Preload latest snapshot immediately, then preload remaining years in background
         const firstFc = await loadSnapshot(m.snapshots[latestIdx].date);
         if (!cancelled) setActiveSnapshot(firstFc);
         preloadAllYears(m.years);
@@ -126,6 +132,27 @@ export default function App() {
   }, []);
 
   const currentMeta = manifest?.snapshots[currentIndex] ?? null;
+  const currentDate = currentMeta?.date ?? manifest?.dateRange.end ?? '2026-01-01';
+
+  // Active 7-phase Force Disposition & Thrust Arrows synchronized with timeline date
+  const phaseOperations = useMemo(() => getOperationsForDate(currentDate), [currentDate]);
+
+  // Auto-clear selected force card if phase changes or compare opens
+  useEffect(() => {
+    if (selectedForce && selectedForce.phaseId !== phaseOperations.phaseId) {
+      setSelectedForce(null);
+    }
+  }, [phaseOperations.phaseId, selectedForce]);
+
+  // Auto-collapse legend card whenever battle drawer or dual-date compare bar opens
+  useEffect(() => {
+    if (battlesOpen || compareActive) {
+      setLegendExpanded(false);
+    }
+    if (compareActive) {
+      setSelectedForce(null);
+    }
+  }, [battlesOpen, compareActive]);
 
   // Load current timeline snapshot when index changes
   useEffect(() => {
@@ -193,6 +220,7 @@ export default function App() {
         setCurrentIndex((prev) => Math.min(manifest.snapshots.length - 1, prev + 1));
       } else if (e.key === 'Escape') {
         if (aboutOpen) setAboutOpen(false);
+        else if (selectedForce) setSelectedForce(null);
         else if (measureActive) {
           setMeasureActive(false);
           setMeasurePoints([]);
@@ -201,7 +229,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [manifest, currentIndex, aboutOpen, measureActive, selectedBattle]);
+  }, [manifest, currentIndex, aboutOpen, measureActive, selectedBattle, selectedForce]);
 
   // Load & compute dual-date compare snapshots + Turf.js net difference
   useEffect(() => {
@@ -214,7 +242,6 @@ export default function App() {
         if (cancelled) return;
         setCompareSnapshotA(fcA);
         setCompareSnapshotB(fcB);
-        // Compute polygon difference on next frame to keep UI responsive
         window.requestAnimationFrame(() => {
           if (cancelled) return;
           const result = computeNetTerritorialDiff(compareDateA, fcA, compareDateB, fcB);
@@ -253,6 +280,7 @@ export default function App() {
     (phase: WarPhase) => {
       setIsPlaying(false);
       setCompareActive(false);
+      setSelectedForce(null);
       setCurrentIndex(findNearestDateIndex(phase.jumpDate));
       mapRef.current?.flyTo(phase.center, phase.zoom);
     },
@@ -260,9 +288,17 @@ export default function App() {
   );
 
   const handleSelectBattle = useCallback((ev: BattleEvent) => {
+    setSelectedForce(null);
     setSelectedBattle(ev);
     setBattlesOpen(true);
     mapRef.current?.flyTo(ev.coords, ev.zoom);
+  }, []);
+
+  const handleSelectForce = useCallback((unit: ForceUnit) => {
+    setSelectedForce(unit);
+    if (typeof window !== 'undefined' && window.innerHeight < 820) {
+      setLegendExpanded(false);
+    }
   }, []);
 
   const handleJumpToEventDate = useCallback(
@@ -281,7 +317,13 @@ export default function App() {
   }, []);
 
   const handleToggleLayer = useCallback((key: keyof ReferenceLayerState) => {
-    setReferenceLayers((prev) => ({ ...prev, [key]: !prev[key] }));
+    setReferenceLayers((prev) => {
+      const nextVal = !prev[key];
+      if (key === 'forces' && !nextVal) {
+        setSelectedForce(null);
+      }
+      return { ...prev, [key]: nextVal };
+    });
   }, []);
 
   const handleAddMeasurePoint = useCallback((pt: [number, number]) => {
@@ -292,6 +334,15 @@ export default function App() {
     () => calculateGeodesicDistanceKm(measurePoints),
     [measurePoints]
   );
+
+  const hudLayoutKey = [
+    statsCollapsed ? 'sc1' : 'sc0',
+    legendExpanded ? 'le1' : 'le0',
+    battlesOpen ? 'bo1' : 'bo0',
+    compareActive ? 'ca1' : 'ca0',
+    selectedForce?.id ?? 'nf',
+    measureActive ? 'ma1' : 'ma0',
+  ].join('|');
 
   if (loadError) {
     return (
@@ -343,7 +394,9 @@ export default function App() {
         battles={BATTLE_EVENTS}
         battleCategoryFilter={battleCategoryFilter}
         selectedBattleId={selectedBattle?.id ?? null}
-        currentDate={currentMeta?.date ?? manifest.dateRange.end}
+        phaseOperations={phaseOperations}
+        selectedForceId={selectedForce?.id ?? null}
+        currentDate={currentDate}
         activeSnapshot={activeSnapshot}
         compareActive={compareActive}
         compareMode={compareMode}
@@ -357,8 +410,10 @@ export default function App() {
         measureActive={measureActive}
         measurePoints={measurePoints}
         searchPin={searchPin}
+        hudLayoutKey={hudLayoutKey}
         onAddMeasurePoint={handleAddMeasurePoint}
         onSelectBattle={handleSelectBattle}
+        onSelectForce={handleSelectForce}
         onOfflineDetected={setEffectiveOffline}
       />
 
@@ -425,13 +480,24 @@ export default function App() {
           events={BATTLE_EVENTS}
           selectedEvent={selectedBattle}
           categoryFilter={battleCategoryFilter}
-          currentDate={currentMeta?.date ?? manifest.dateRange.end}
+          currentDate={currentDate}
           onFilterChange={setBattleCategoryFilter}
           onSelectEvent={setSelectedBattle}
           onJumpToEventDate={handleJumpToEventDate}
           onFlyToEvent={(ev) => mapRef.current?.flyTo(ev.coords, ev.zoom)}
           onClose={() => setBattlesOpen(false)}
         />
+      )}
+
+      {!battlesOpen && (
+        <LegendCard
+          expanded={legendExpanded}
+          onToggleExpand={() => setLegendExpanded((v) => !v)}
+        />
+      )}
+
+      {selectedForce && !battlesOpen && !compareActive && (
+        <ForceInfoCard unit={selectedForce} onClose={() => setSelectedForce(null)} />
       )}
 
       {measureActive && (
@@ -471,31 +537,6 @@ export default function App() {
           >
             <X size={14} />
           </button>
-        </div>
-      )}
-
-      {!battlesOpen && !compareActive && (
-        <div className="legend-bar hud-panel" aria-label="态势图例">
-          <span className="legend-item">
-            <span className="legend-swatch" style={{ backgroundColor: 'var(--zone-occupied)' }} />
-            <span>2022后俄占区</span>
-          </span>
-          <span className="legend-item">
-            <span className="legend-swatch" style={{ backgroundColor: 'var(--zone-pre2022)' }} />
-            <span>2014既控区</span>
-          </span>
-          <span className="legend-item">
-            <span className="legend-swatch" style={{ backgroundColor: 'var(--zone-liberated)' }} />
-            <span>乌收复区</span>
-          </span>
-          <span className="legend-item">
-            <span className="legend-swatch" style={{ backgroundColor: 'var(--zone-contested)' }} />
-            <span>争议灰区</span>
-          </span>
-          <span className="legend-item">
-            <span className="legend-swatch" style={{ backgroundColor: 'var(--zone-crossborder)' }} />
-            <span>库尔斯克跨境</span>
-          </span>
         </div>
       )}
 

@@ -195,6 +195,17 @@ export function searchPlaces(places: PlaceItem[], query: string, limit = 8): Pla
     .map((s) => s.item);
 }
 
+export function getPlaceMinZoom(tier: PlaceItem['tier']): number {
+  if (tier === 1) return 4.2;
+  if (tier === 2) return 7.5;
+  return 9.5;
+}
+
+export function isPlaceVisibleAtZoom(place: PlaceItem, zoom: number): boolean {
+  if (place.kind === 'water') return zoom >= 9.5;
+  return zoom >= getPlaceMinZoom(place.tier);
+}
+
 export function formatNumber(val: number): string {
   return Math.round(val).toLocaleString('en-US');
 }

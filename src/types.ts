@@ -105,6 +105,45 @@ export interface ReferenceLayerState {
   fortifications: boolean;
   cityLabels: boolean;
   battles: boolean;
+  forces: boolean;
+  arrows: boolean;
+}
+
+export type ForceSide = 'RU' | 'UA';
+
+export type ForceSymbolType = 'infantry' | 'armor' | 'mech' | 'airborne' | 'joint';
+
+export interface ForceUnit {
+  id: string;
+  phaseId: string;
+  side: ForceSide;
+  nameZh: string;
+  nameEn: string;
+  symbolType: ForceSymbolType;
+  echelon: 'XXXX' | 'XXX';
+  coords: [number, number];
+  sectorZh: string;
+  missionZh: string;
+  periodZh: string;
+  priority: 1 | 2;
+}
+
+export type ThrustArrowStyle = 'main' | 'withdrawal';
+
+export interface ThrustArrow {
+  id: string;
+  phaseId: string;
+  side: ForceSide;
+  style: ThrustArrowStyle;
+  labelZh: string;
+  waypoints: [number, number][];
+  labelAnchorT?: number;
+}
+
+export interface PhaseOperations {
+  phaseId: string;
+  forces: ForceUnit[];
+  arrows: ThrustArrow[];
 }
 
 export interface CompareDiffResult {

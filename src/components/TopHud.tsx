@@ -32,19 +32,21 @@ interface TopHudProps {
 }
 
 const BASEMAP_OPTIONS: { mode: BasemapMode; name: string; desc: string }[] = [
-  { mode: 'light', name: '浅色战略', desc: '浅灰智库图集底图' },
+  { mode: 'light', name: '浅色详图', desc: '高细节城镇/绿地/路网' },
   { mode: 'terrain', name: '地形等高', desc: '自然地貌与起伏' },
   { mode: 'satellite', name: '卫星影像', desc: '遥感正射影像' },
   { mode: 'offline', name: '纯离线矢量', desc: '零外网浅色矢量' },
 ];
 
 const LAYER_OPTIONS: { key: keyof ReferenceLayerState; label: string; color: string }[] = [
-  { key: 'oblasts', label: '乌克兰州界（27州）', color: '#495a6d' },
-  { key: 'rivers', label: '战略水系（第聂伯河等）', color: '#5290bf' },
-  { key: 'railways', label: '主要铁路干线', color: '#7d6340' },
-  { key: 'fortifications', label: '防御工事参考线', color: '#b85a18' },
-  { key: 'cityLabels', label: '中英双语城市标注', color: '#1f2937' },
-  { key: 'battles', label: '重大战役地图标记', color: '#2665a8' },
+  { key: 'forces', label: '兵力布置（俄乌集群）', color: 'var(--force-ru)' },
+  { key: 'arrows', label: '推进方向（攻防箭头）', color: 'var(--force-ua)' },
+  { key: 'battles', label: '重大战役地图标记', color: 'var(--accent-primary)' },
+  { key: 'cityLabels', label: '分级地名与城镇标注', color: 'var(--ink-primary)' },
+  { key: 'oblasts', label: '乌克兰州界（27州）', color: 'var(--swatch-oblasts)' },
+  { key: 'rivers', label: '战略水系（第聂伯河等）', color: 'var(--swatch-rivers)' },
+  { key: 'railways', label: '主要铁路干线', color: 'var(--swatch-railways)' },
+  { key: 'fortifications', label: '防御工事参考线', color: 'var(--swatch-fortifications)' },
 ];
 
 export function TopHud({
@@ -105,8 +107,8 @@ export function TopHud({
               type="text"
               className="search-input"
               value={query}
-              placeholder="搜地名：巴赫穆特 / Pokrovsk…"
-              aria-label="中英双语地名快搜"
+              placeholder="搜地名：红军城 / 巴赫穆特 / Pokrovsk…"
+              aria-label="中英双语与别名地名快搜"
               data-testid="place-search-input"
               onFocus={() => setSearchOpen(true)}
               onChange={(e) => {
@@ -140,7 +142,7 @@ export function TopHud({
             <div className="search-dropdown" role="listbox" data-testid="place-search-results">
               {searchResults.length === 0 ? (
                 <div style={{ padding: '10px 12px', fontSize: 'var(--text-xs)', color: 'var(--ink-muted)' }}>
-                  未找到匹配地名，可尝试“基辅 / Bakhmut / 赫尔松 / 库尔斯克”。
+                  未找到匹配地名，可尝试“红军城 / 阿特木斯克 / 红利曼 / 奥列霍夫 / Pokrovsk”。
                 </div>
               ) : (
                 searchResults.map((p) => (
@@ -229,7 +231,7 @@ export function TopHud({
             </button>
             {activePopover === 'layers' && (
               <div className="popover-card" data-testid="layers-popover">
-                <h3 className="popover-title">参考图层开关</h3>
+                <h3 className="popover-title">态势与参考图层开关</h3>
                 <div className="layer-toggle-list">
                   {LAYER_OPTIONS.map((opt) => (
                     <label key={opt.key} className="layer-toggle-row">
@@ -281,7 +283,7 @@ export function TopHud({
                   ))}
                 </div>
                 <p style={{ margin: '10px 0 0', fontSize: 'var(--text-xs)', color: 'var(--ink-muted)' }}>
-                  外网瓦片不可达时自动切换至本地离线矢量底图，保障零白屏浏览。
+                  默认采用无水印 Esri World Topo 浅色详图；断网时自动无缝回退至本地离线矢量底图。
                 </p>
               </div>
             )}

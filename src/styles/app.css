@@ -1175,25 +1175,122 @@ button:disabled {
   white-space: nowrap;
 }
 
-/* Map Legend strip — anchored cleanly top-right below toolbar (zero attribution/sea overlap) */
-.legend-bar {
+/* Solid high-contrast paper Legend Card — anchored top-right below toolbar */
+.legend-card {
   position: absolute;
   top: 64px;
   right: var(--space-3);
-  z-index: 22;
-  padding: var(--space-2) var(--space-3);
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: var(--text-xs);
-  color: var(--ink-secondary);
-  flex-wrap: wrap;
+  z-index: 24;
+  width: 224px;
+  background-color: var(--bg-surface-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
 }
 
-.app-shell.is-compare .legend-bar {
-  top: auto;
-  bottom: var(--space-4);
-  right: 56px;
+.legend-card.is-collapsed {
+  width: auto;
+}
+
+.legend-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface-solid);
+}
+
+.legend-card.is-collapsed .legend-card-header {
+  border-bottom: none;
+}
+
+.legend-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.legend-card-body {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.legend-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 18px;
+}
+
+.legend-row-label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink-primary);
+  line-height: 1.3;
+}
+
+.legend-poly-swatch {
+  display: inline-block;
+  width: 22px;
+  height: 13px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legend-poly-swatch.is-occupied {
+  background-color: var(--zone-occupied-fill);
+  border: 1.5px solid var(--zone-occupied-border);
+}
+
+.legend-poly-swatch.is-pre2022 {
+  background-color: var(--zone-pre2022-fill);
+  border: 1.5px solid var(--zone-pre2022-border);
+}
+
+.legend-poly-swatch.is-contested {
+  background-color: var(--zone-contested-fill);
+  border: 1.5px dashed var(--zone-contested-border);
+}
+
+.legend-poly-swatch.is-ua-cobalt {
+  background-color: var(--zone-ua-cobalt-fill);
+  border: 1.5px solid var(--zone-ua-cobalt-border);
+}
+
+.legend-symbol-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.legend-divider {
+  height: 1px;
+  background-color: var(--border-subtle);
+  margin: var(--space-1) 0;
+}
+
+.legend-footnote {
+  margin: var(--space-1) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+  line-height: 1.45;
 }
 
 .legend-item {
@@ -1201,6 +1298,228 @@ button:disabled {
   align-items: center;
   gap: var(--space-2);
   white-space: nowrap;
+}
+
+/* Military Force Disposition Badge (NATO APP-6 rectangle + short Chinese cluster name) */
+.force-badge {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+  height: 32px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-solid);
+  border: 1.5px solid var(--border-strong);
+  color: var(--ink-primary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--shadow-marker);
+  cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+.force-badge.is-ru {
+  border-color: var(--force-ru);
+  background-color: var(--force-ru-bg);
+}
+
+.force-badge.is-ua {
+  border-color: var(--force-ua);
+  background-color: var(--force-ua-bg);
+}
+
+.force-badge:hover,
+.force-badge.is-selected {
+  transform: scale(1.06);
+  background-color: var(--bg-surface-solid);
+  box-shadow: var(--shadow-card);
+}
+
+.force-badge.is-ru.is-selected {
+  outline: 2px solid var(--force-ru);
+  outline-offset: 1px;
+}
+
+.force-badge.is-ua.is-selected {
+  outline: 2px solid var(--force-ua);
+  outline-offset: 1px;
+}
+
+.force-badge-sym {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.force-badge-name {
+  color: var(--ink-primary);
+  line-height: 1.2;
+}
+
+/* Operational Thrust Arrow Direction Pill Label */
+.arrow-label {
+  pointer-events: none;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-solid);
+  border: 1px solid var(--border-strong);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  box-shadow: var(--shadow-marker);
+  user-select: none;
+}
+
+.arrow-label.is-ru {
+  border-color: var(--force-ru);
+  color: var(--force-ru);
+}
+
+.arrow-label.is-ua {
+  border-color: var(--force-ua);
+  color: var(--force-ua);
+}
+
+.arrow-label.is-withdrawal {
+  border-style: dashed;
+  border-color: var(--arrow-withdrawal);
+  color: var(--ink-secondary);
+}
+
+/* Force Disposition Detail Card (bottom-right clear of zoom controls & timeline) */
+.force-info-card {
+  position: absolute;
+  right: 56px;
+  bottom: 132px;
+  z-index: 26;
+  width: 300px;
+  max-width: calc(100% - 72px);
+  background-color: var(--bg-surface-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.force-info-card.is-ru {
+  border-color: var(--force-ru);
+}
+
+.force-info-card.is-ua {
+  border-color: var(--force-ua);
+}
+
+.force-info-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.force-info-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.force-info-emblem {
+  padding-top: var(--space-1);
+  flex-shrink: 0;
+}
+
+.force-info-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.force-side-tag {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.force-side-tag.is-ru {
+  color: var(--force-ru);
+}
+
+.force-side-tag.is-ua {
+  color: var(--force-ua);
+}
+
+.force-info-name {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.25;
+}
+
+.force-info-en {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.force-info-meta {
+  margin: 0;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.force-info-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.force-info-row dt {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.force-info-row dd {
+  margin: 0;
+  color: var(--ink-primary);
+  font-weight: 500;
+  text-align: right;
+}
+
+.force-info-mission {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.force-info-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-primary);
+  line-height: 1.5;
+}
+
+.force-info-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
 }
 
 /* About / Data Sources Dialog */
@@ -1539,8 +1858,8 @@ button:disabled {
   .battle-drawer {
     width: 308px;
   }
-  .legend-bar {
-    display: none;
+  .legend-card {
+    width: 204px;
   }
   .phase-strip {
     display: none;

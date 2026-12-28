@@ -5,12 +5,17 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { GripVertical, Shield, Target, Zap } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { buildBaseMapStyle } from '../lib/mapStyle';
+import { buildThrustArrowsGeoJSON, type ArrowAnchorPoint } from '../lib/arrowGeometry';
+import { getPlaceMinZoom } from '../lib/geoUtils';
+import { renderNatoSymbolSvg } from './ForceInfoCard';
 import type { StaticGeoBundle } from '../lib/dataLoader';
 import type {
   BasemapMode,
   BattleCategory,
   BattleEvent,
   CompareDiffResult,
+  ForceUnit,
+  PhaseOperations,
   PlaceItem,
   ReferenceLayerState,
   SnapshotFeatureCollection,
@@ -28,6 +33,8 @@ interface MapStageProps {
   battles: BattleEvent[];
   battleCategoryFilter: BattleCategory | 'all';
   selectedBattleId: string | null;
+  phaseOperations: PhaseOperations;
+  selectedForceId: string | null;
   currentDate: string;
   activeSnapshot: SnapshotFeatureCollection | null;
   compareActive: boolean;
@@ -42,8 +49,10 @@ interface MapStageProps {
   measureActive: boolean;
   measurePoints: [number, number][];
   searchPin: PlaceItem | null;
+  hudLayoutKey: string;
   onAddMeasurePoint: (pt: [number, number]) => void;
   onSelectBattle: (ev: BattleEvent) => void;
+  onSelectForce: (unit: ForceUnit) => void;
   onOfflineDetected: (offline: boolean) => void;
 }
 
@@ -61,10 +70,89 @@ const WATER_SEA_LABELS: { nameZh: string; nameEn: string; coords: [number, numbe
   { nameZh: '亚速海', nameEn: 'Sea of Azov', coords: [36.4, 46.02] },
 ];
 
+const ARROW_LAYER_IDS = [
+  'arrows-casing',
+  'arrows-ru-main-shaft',
+  'arrows-ua-main-shaft',
+  'arrows-ru-withdrawal-shaft',
+  'arrows-ua-withdrawal-shaft',
+  'arrows-head-symbol',
+];
+
+function createArrowheadImageData(fillHex: string, strokeHex = '#f8f9fa'): ImageData {
+  const size = 48;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  ctx.clearRect(0, 0, size, size);
+  // Crisp upward-pointing (North = 0 deg) editorial chevron arrowhead
+  ctx.beginPath();
+  ctx.moveTo(24, 4);
+  ctx.lineTo(41, 40);
+  ctx.lineTo(24, 32);
+  ctx.lineTo(7, 40);
+  ctx.closePath();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4.5;
+  ctx.strokeStyle = strokeHex;
+  ctx.stroke();
+  ctx.fillStyle = fillHex;
+  ctx.fill();
+  return ctx.getImageData(0, 0, size, size);
+}
+
+function registerArrowheadImages(map: maplibregl.Map) {
+  const defs: [string, string][] = [
+    ['arrow-head-ru-main', '#a81c1c'],
+    ['arrow-head-ua-main', '#145199'],
+    ['arrow-head-ru-withdrawal', '#8c3333'],
+    ['arrow-head-ua-withdrawal', '#235a99'],
+  ];
+  for (const [id, color] of defs) {
+    if (!map.hasImage(id)) {
+      map.addImage(id, createArrowheadImageData(color), { pixelRatio: 2 });
+    }
+  }
+}
+
+interface Box {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+function boxesIntersect(a: Box, b: Box): boolean {
+  return !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+}
+
+function measureElementSize(el: HTMLElement, displayMode: string): { w: number; h: number } {
+  const cachedW = Number(el.dataset.mw || 0);
+  const cachedH = Number(el.dataset.mh || 0);
+  if (cachedW > 0 && cachedH > 0) {
+    return { w: cachedW, h: cachedH };
+  }
+  const prevDisplay = el.style.display;
+  const prevVis = el.style.visibility;
+  el.style.visibility = 'hidden';
+  el.style.display = displayMode;
+  const w = Math.ceil(el.offsetWidth || el.getBoundingClientRect().width || 84);
+  const h = Math.ceil(el.offsetHeight || el.getBoundingClientRect().height || 30);
+  el.style.display = prevDisplay;
+  el.style.visibility = prevVis;
+  if (w > 0 && h > 0) {
+    el.dataset.mw = String(w);
+    el.dataset.mh = String(h);
+  }
+  return { w, h };
+}
+
 function applyLayerVisibility(
   map: maplibregl.Map,
   basemapMode: BasemapMode,
-  layers: ReferenceLayerState
+  layers: ReferenceLayerState,
+  compareActive: boolean
 ) {
   if (!map.isStyleLoaded()) return;
   const setVis = (id: string, visible: boolean) => {
@@ -80,8 +168,14 @@ function applyLayerVisibility(
   setVis('ref-rivers-line', layers.rivers);
   setVis('ref-railways-line', layers.railways);
   setVis('ref-fortifications-line', layers.fortifications);
-  setVis('ref-city-dots', layers.cityLabels);
+  setVis('ref-city-dots-t1', layers.cityLabels);
+  setVis('ref-city-dots-t2', layers.cityLabels);
   setVis('ref-frontline-dots', layers.cityLabels);
+
+  const arrowsVisible = layers.arrows && !compareActive;
+  for (const id of ARROW_LAYER_IDS) {
+    setVis(id, arrowsVisible);
+  }
 }
 
 function updateSourceData(map: maplibregl.Map, sourceId: string, data: GeoJSON.FeatureCollection) {
@@ -114,6 +208,8 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     battles,
     battleCategoryFilter,
     selectedBattleId,
+    phaseOperations,
+    selectedForceId,
     currentDate,
     activeSnapshot,
     compareActive,
@@ -128,8 +224,10 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     measureActive,
     measurePoints,
     searchPin,
+    hudLayoutKey,
     onAddMeasurePoint,
     onSelectBattle,
+    onSelectForce,
     onOfflineDetected,
   },
   ref
@@ -138,18 +236,38 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
   const compareContainerRef = useRef<HTMLDivElement | null>(null);
   const primaryMapRef = useRef<maplibregl.Map | null>(null);
   const compareMapRef = useRef<maplibregl.Map | null>(null);
-  const battleMarkersRef = useRef<maplibregl.Marker[]>([]);
+
+  const battleMarkersRef = useRef<
+    {
+      marker: maplibregl.Marker;
+      el: HTMLButtonElement;
+      ev: BattleEvent;
+    }[]
+  >([]);
+  const forceMarkersRef = useRef<
+    {
+      marker: maplibregl.Marker;
+      el: HTMLButtonElement;
+      unit: ForceUnit;
+    }[]
+  >([]);
+  const arrowLabelMarkersRef = useRef<
+    {
+      marker: maplibregl.Marker;
+      el: HTMLDivElement;
+      anchor: ArrowAnchorPoint;
+    }[]
+  >([]);
   const labelMarkersRef = useRef<
     {
       marker: maplibregl.Marker;
       el: HTMLDivElement;
-      tier: number;
+      tier: 1 | 2 | 3;
       coords: [number, number];
       kind: string;
-      zh: string;
-      en: string;
     }[]
   >([]);
+
   const tileErrorCountRef = useRef(0);
 
   const [primaryReady, setPrimaryReady] = useState(false);
@@ -181,60 +299,208 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     },
   }));
 
-  // Update HTML bilingual city/river labels with screen-space battle-marker + HUD + label collision avoidance
-  const refreshLabelVisibility = useCallback(() => {
+  /**
+   * Unified screen-space collision avoidance scheduler covering ALL map overlays:
+   * HUD panels (measured live from DOM) -> Battle Markers -> Force Badges -> Arrow Labels -> Zoom-Tiered Place/Water Labels.
+   * Guarantees zero DOM bounding-box overlap and zero HUD occlusion across 1440x900 & 1280x720.
+   */
+  const refreshScreenSpaceLayout = useCallback(() => {
     const map = primaryMapRef.current;
     if (!map) return;
     const zoom = map.getZoom();
-    const containerRect = map.getContainer().getBoundingClientRect();
-    const occupiedBoxes: { x1: number; y1: number; x2: number; y2: number }[] = [];
-    const showCities = referenceLayers.cityLabels;
-    const showRivers = referenceLayers.rivers;
+    const container = map.getContainer();
+    const containerRect = container.getBoundingClientRect();
+    if (containerRect.width <= 0 || containerRect.height <= 0) return;
 
-    // 1. Reserve screen-space exclusion boxes for all visible battle markers (20x20 marker + 10px safety margin each side)
-    if (referenceLayers.battles) {
-      const visibleBattles =
-        battleCategoryFilter === 'all'
-          ? battles
-          : battles.filter((b) => b.category === battleCategoryFilter);
-      for (const ev of visibleBattles) {
-        const bp = map.project(ev.coords);
-        occupiedBoxes.push({
-          x1: bp.x - 18,
-          y1: bp.y - 18,
-          x2: bp.x + 18,
-          y2: bp.y + 18,
+    // 1. Live-measure every mounted HUD obstacle box relative to map container
+    const hudBoxes: Box[] = [];
+    const shell = container.closest('.app-shell') ?? document;
+    const hudSelectors = [
+      '.top-hud',
+      '.stats-dock',
+      '.legend-card',
+      '.battle-drawer',
+      '.compare-panel',
+      '.timeline-dock',
+      '.force-info-card',
+      '.measure-hud',
+      '.maplibregl-ctrl-bottom-right',
+      '.maplibregl-ctrl-bottom-left',
+    ];
+    for (const sel of hudSelectors) {
+      const nodes = shell.querySelectorAll(sel);
+      nodes.forEach((node) => {
+        const r = node.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        hudBoxes.push({
+          x1: r.left - containerRect.left - 8,
+          y1: r.top - containerRect.top - 8,
+          x2: r.right - containerRect.left + 8,
+          y2: r.bottom - containerRect.top + 8,
         });
+      });
+    }
+
+    const edgePad = 10;
+    const isOutOfBoundsOrHud = (b: Box) => {
+      if (
+        b.x1 < edgePad ||
+        b.y1 < edgePad ||
+        b.x2 > containerRect.width - edgePad ||
+        b.y2 > containerRect.height - edgePad
+      ) {
+        return true;
+      }
+      return hudBoxes.some((h) => boxesIntersect(b, h));
+    };
+
+    const occupiedBoxes: Box[] = [];
+    const overlapsAny = (b: Box) => occupiedBoxes.some((o) => boxesIntersect(b, o));
+
+    // 2. Priority 0 — Battle Markers (20x20 clickable markers, zero overlap with HUD or each other)
+    const sortedBattles = [...battleMarkersRef.current].sort((a, b) => {
+      const aSel = a.ev.id === selectedBattleId ? 0 : 1;
+      const bSel = b.ev.id === selectedBattleId ? 0 : 1;
+      if (aSel !== bSel) return aSel - bSel;
+      const aPast = a.ev.date <= currentDate ? 0 : 1;
+      const bPast = b.ev.date <= currentDate ? 0 : 1;
+      return aPast - bPast;
+    });
+
+    for (const item of sortedBattles) {
+      if (!referenceLayers.battles) {
+        item.el.style.display = 'none';
+        continue;
+      }
+      const pt = map.project(item.ev.coords);
+      const half = 13; // 20px button + 3px clearance each side
+      const box: Box = {
+        x1: pt.x - half,
+        y1: pt.y - half,
+        x2: pt.x + half,
+        y2: pt.y + half,
+      };
+      if (isOutOfBoundsOrHud(box) || overlapsAny(box)) {
+        item.el.style.display = 'none';
+      } else {
+        occupiedBoxes.push(box);
+        item.el.style.display = 'flex';
       }
     }
 
-    const safeTop = 64;
-    const safeBottom = containerRect.height - 148;
-    const safeLeft = 16;
-    const safeRight = containerRect.width - 16;
+    // 3. Priority 1 — Military Force Disposition Badges (NATO APP-6 cards)
+    const sortedForces = [...forceMarkersRef.current].sort((a, b) => {
+      const aSel = a.unit.id === selectedForceId ? 0 : 1;
+      const bSel = b.unit.id === selectedForceId ? 0 : 1;
+      if (aSel !== bSel) return aSel - bSel;
+      return a.unit.priority - b.unit.priority;
+    });
 
-    const boxInHud = (b: { x1: number; y1: number; x2: number; y2: number }) => {
-      if (b.y1 < safeTop || b.y2 > safeBottom || b.x1 < safeLeft || b.x2 > safeRight) {
-        return true;
-      }
-      // Left stats panel footprint
-      if (b.x1 < 312 && b.y1 < Math.min(containerRect.height - 150, 500)) {
-        return true;
-      }
-      // Top-right legend bar footprint
-      if (b.x2 > containerRect.width - 456 && b.y1 < 114) {
-        return true;
-      }
-      return false;
-    };
+    const forceOffsets: [number, number][] = [
+      [0, 0],
+      [0, -26],
+      [0, 26],
+      [38, 0],
+      [-38, 0],
+      [34, -24],
+      [-34, -24],
+      [34, 24],
+      [-34, 24],
+      [0, -48],
+      [0, 48],
+      [56, -14],
+      [-56, -14],
+    ];
 
-    const overlapsAny = (b: { x1: number; y1: number; x2: number; y2: number }) =>
-      occupiedBoxes.some(
-        (o) => !(b.x2 < o.x1 || b.x1 > o.x2 || b.y2 < o.y1 || b.y1 > o.y2)
-      );
+    for (const item of sortedForces) {
+      if (!referenceLayers.forces || compareActive) {
+        item.el.style.display = 'none';
+        continue;
+      }
+      const pt = map.project(item.unit.coords);
+      const { w, h } = measureElementSize(item.el, 'inline-flex');
+      const halfW = w / 2 + 5;
+      const halfH = h / 2 + 5;
+
+      let placed: { offset: [number, number]; box: Box } | null = null;
+      for (const [dx, dy] of forceOffsets) {
+        const box: Box = {
+          x1: pt.x + dx - halfW,
+          y1: pt.y + dy - halfH,
+          x2: pt.x + dx + halfW,
+          y2: pt.y + dy + halfH,
+        };
+        if (!isOutOfBoundsOrHud(box) && !overlapsAny(box)) {
+          placed = { offset: [dx, dy], box };
+          break;
+        }
+      }
+      if (!placed) {
+        item.el.style.display = 'none';
+      } else {
+        item.marker.setOffset(placed.offset);
+        occupiedBoxes.push(placed.box);
+        item.el.style.display = 'inline-flex';
+      }
+    }
+
+    // 4. Priority 2 — Operational Thrust Arrow Direction Labels
+    const arrowOffsets: [number, number][] = [
+      [0, -24],
+      [0, 24],
+      [42, 0],
+      [-42, 0],
+      [34, -26],
+      [-34, -26],
+      [34, 26],
+      [-34, 26],
+      [0, -44],
+      [0, 44],
+      [64, -18],
+      [-64, -18],
+      [64, 18],
+      [-64, 18],
+      [0, 0],
+    ];
+
+    for (const item of arrowLabelMarkersRef.current) {
+      if (!referenceLayers.arrows || compareActive) {
+        item.el.style.display = 'none';
+        continue;
+      }
+      const pt = map.project(item.anchor.coords);
+      const { w, h } = measureElementSize(item.el, 'inline-flex');
+      const halfW = w / 2 + 4;
+      const halfH = h / 2 + 4;
+
+      let placed: { offset: [number, number]; box: Box } | null = null;
+      for (const [dx, dy] of arrowOffsets) {
+        const box: Box = {
+          x1: pt.x + dx - halfW,
+          y1: pt.y + dy - halfH,
+          x2: pt.x + dx + halfW,
+          y2: pt.y + dy + halfH,
+        };
+        if (!isOutOfBoundsOrHud(box) && !overlapsAny(box)) {
+          placed = { offset: [dx, dy], box };
+          break;
+        }
+      }
+      if (!placed) {
+        item.el.style.display = 'none';
+      } else {
+        item.marker.setOffset(placed.offset);
+        occupiedBoxes.push(placed.box);
+        item.el.style.display = 'inline-flex';
+      }
+    }
+
+    // 5. Priority 3 — Zoom-Tiered Bilingual City, Frontline Town, River & Sea Labels
+    const showCities = referenceLayers.cityLabels;
+    const showRivers = referenceLayers.rivers;
 
     for (const item of labelMarkersRef.current) {
-      const { marker, el, tier, coords, kind, zh, en } = item;
+      const { marker, el, tier, coords, kind } = item;
       const layerAllowed =
         kind === 'sea' ? true : kind === 'river' ? showRivers && zoom >= 5.2 : showCities;
 
@@ -243,11 +509,7 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
           ? zoom >= 4.5 && zoom <= 8.5
           : kind === 'river'
           ? zoom >= 5.2
-          : tier === 1
-          ? zoom >= 4.5
-          : tier === 2
-          ? zoom >= 5.6
-          : zoom >= 7.0;
+          : zoom >= getPlaceMinZoom(tier);
 
       if (!layerAllowed || !zoomAllowed) {
         el.style.display = 'none';
@@ -255,10 +517,9 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
       }
 
       const pt = map.project(coords);
-      const estW = Math.max(88, Math.ceil(Math.max(zh.length * 14, en.length * 7.8) + 20));
-      const estH = 38;
-      const halfW = estW / 2;
-      const halfH = estH / 2;
+      const { w, h } = measureElementSize(el, 'flex');
+      const halfW = w / 2 + 4;
+      const halfH = h / 2 + 4;
 
       const candidates: [number, number][] =
         kind === 'sea' || kind === 'river'
@@ -266,26 +527,27 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
               [0, 0],
               [0, -28],
               [0, 28],
-              [Math.round(halfW + 16), 0],
-              [-Math.round(halfW + 16), 0],
+              [Math.round(halfW + 14), 0],
+              [-Math.round(halfW + 14), 0],
             ]
           : [
               [0, -24],
               [0, 24],
-              [Math.round(halfW + 16), 0],
-              [-Math.round(halfW + 16), 0],
+              [Math.round(halfW + 14), 0],
+              [-Math.round(halfW + 14), 0],
               [0, -40],
+              [0, 40],
             ];
 
-      let placed: { offset: [number, number]; box: { x1: number; y1: number; x2: number; y2: number } } | null = null;
+      let placed: { offset: [number, number]; box: Box } | null = null;
       for (const [dx, dy] of candidates) {
-        const box = {
-          x1: pt.x + dx - halfW - 3,
-          y1: pt.y + dy - halfH - 3,
-          x2: pt.x + dx + halfW + 3,
-          y2: pt.y + dy + halfH + 3,
+        const box: Box = {
+          x1: pt.x + dx - halfW,
+          y1: pt.y + dy - halfH,
+          x2: pt.x + dx + halfW,
+          y2: pt.y + dy + halfH,
         };
-        if (!boxInHud(box) && !overlapsAny(box)) {
+        if (!isOutOfBoundsOrHud(box) && !overlapsAny(box)) {
           placed = { offset: [dx, dy], box };
           break;
         }
@@ -303,8 +565,12 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     referenceLayers.cityLabels,
     referenceLayers.rivers,
     referenceLayers.battles,
-    battles,
-    battleCategoryFilter,
+    referenceLayers.forces,
+    referenceLayers.arrows,
+    selectedBattleId,
+    selectedForceId,
+    currentDate,
+    compareActive,
   ]);
 
   // Initialize Primary MapLibre GL JS map
@@ -329,11 +595,11 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
 
     map.once('style.load', () => {
+      registerArrowheadImages(map);
       setPrimaryReady(true);
     });
 
     map.on('error', (evt) => {
-      // Gracefully catch external raster tile fetch errors without polluting console or crashing
       const msg = String(evt?.error?.message || '');
       const sourceId = (evt as unknown as { sourceId?: string }).sourceId || '';
       if (
@@ -358,9 +624,13 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
 
     map.on('mousemove', (e) => {
       if (!map.isStyleLoaded()) return;
-      const queryLayers = ['ref-fortifications-line', 'zone-occupied-fill', 'zone-pre2022-fill', 'zone-crossborder-fill'].filter(
-        (id) => Boolean(map.getLayer(id))
-      );
+      const queryLayers = [
+        'ref-fortifications-line',
+        'zone-occupied-fill',
+        'zone-pre2022-fill',
+        'zone-crossborder-fill',
+        'zone-contested-fill',
+      ].filter((id) => Boolean(map.getLayer(id)));
       if (queryLayers.length === 0) return;
       const feats = map.queryRenderedFeatures(e.point, { layers: queryLayers });
       if (feats.length > 0) {
@@ -370,9 +640,11 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
         } else if (f.properties?.zone === 'pre2022') {
           setHoverHint('2014 战前既控区（克里米亚 / 顿巴斯）');
         } else if (f.properties?.zone === 'occupied') {
-          setHoverHint('俄方 2022-02-24 后控制区');
+          setHoverHint('俄方 2022-02-24 后新增控制区');
         } else if (f.properties?.zone === 'crossBorder') {
-          setHoverHint('乌军库尔斯克跨境态势区');
+          setHoverHint('乌军库尔斯克跨境反攻区');
+        } else if (f.properties?.zone === 'contested') {
+          setHoverHint('争议 / 交火灰区');
         } else {
           setHoverHint(null);
         }
@@ -381,7 +653,7 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
       }
     });
 
-    // Build offline-safe bilingual HTML markers for cities, rivers, and seas
+    // Build offline-safe bilingual HTML markers for cities, frontline towns, rivers, and seas
     const labelItems: typeof labelMarkersRef.current = [];
     const makeLabelEl = (zh: string, en: string, kind: string, tier: number) => {
       const el = document.createElement('div');
@@ -402,27 +674,31 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
       return el;
     };
 
-    for (const p of places) {
-      if (p.kind === 'water') continue;
+    // Sort places by tier ascending so higher-tier hubs always get placement priority
+    const sortedPlaces = [...places]
+      .filter((p) => p.kind !== 'water')
+      .sort((a, b) => a.tier - b.tier);
+
+    for (const p of sortedPlaces) {
       const el = makeLabelEl(p.nameZh, p.nameEn, p.kind, p.tier);
       const marker = new maplibregl.Marker({ element: el, anchor: 'center', offset: [0, -24] })
         .setLngLat(p.coords)
         .addTo(map);
-      labelItems.push({ marker, el, tier: p.tier, coords: p.coords, kind: p.kind, zh: p.nameZh, en: p.nameEn });
+      labelItems.push({ marker, el, tier: p.tier, coords: p.coords, kind: p.kind });
     }
     for (const r of RIVER_LABELS) {
       const el = makeLabelEl(r.nameZh, r.nameEn, 'river', 2);
       const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
         .setLngLat(r.coords)
         .addTo(map);
-      labelItems.push({ marker, el, tier: 2, coords: r.coords, kind: 'river', zh: r.nameZh, en: r.nameEn });
+      labelItems.push({ marker, el, tier: 2, coords: r.coords, kind: 'river' });
     }
     for (const s of WATER_SEA_LABELS) {
       const el = makeLabelEl(s.nameZh, s.nameEn, 'sea', 1);
       const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
         .setLngLat(s.coords)
         .addTo(map);
-      labelItems.push({ marker, el, tier: 1, coords: s.coords, kind: 'sea', zh: s.nameZh, en: s.nameEn });
+      labelItems.push({ marker, el, tier: 1, coords: s.coords, kind: 'sea' });
     }
     labelMarkersRef.current = labelItems;
 
@@ -431,8 +707,12 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     return () => {
       for (const item of labelMarkersRef.current) item.marker.remove();
       labelMarkersRef.current = [];
-      for (const m of battleMarkersRef.current) m.remove();
+      for (const item of battleMarkersRef.current) item.marker.remove();
       battleMarkersRef.current = [];
+      for (const item of forceMarkersRef.current) item.marker.remove();
+      forceMarkersRef.current = [];
+      for (const item of arrowLabelMarkersRef.current) item.marker.remove();
+      arrowLabelMarkersRef.current = [];
       map.remove();
       primaryMapRef.current = null;
       setPrimaryReady(false);
@@ -440,20 +720,21 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo]);
 
-  // Attach map move/zoom listener for label collision culling
+  // Attach map move/zoom/resize listeners & re-run layout whenever HUD state changes
   useEffect(() => {
     const map = primaryMapRef.current;
     if (!map || !primaryReady) return;
-    refreshLabelVisibility();
-    map.on('move', refreshLabelVisibility);
-    map.on('zoom', refreshLabelVisibility);
-    map.on('resize', refreshLabelVisibility);
+    const raf = window.requestAnimationFrame(() => refreshScreenSpaceLayout());
+    map.on('move', refreshScreenSpaceLayout);
+    map.on('zoom', refreshScreenSpaceLayout);
+    map.on('resize', refreshScreenSpaceLayout);
     return () => {
-      map.off('move', refreshLabelVisibility);
-      map.off('zoom', refreshLabelVisibility);
-      map.off('resize', refreshLabelVisibility);
+      window.cancelAnimationFrame(raf);
+      map.off('move', refreshScreenSpaceLayout);
+      map.off('zoom', refreshScreenSpaceLayout);
+      map.off('resize', refreshScreenSpaceLayout);
     };
-  }, [primaryReady, refreshLabelVisibility]);
+  }, [primaryReady, refreshScreenSpaceLayout, hudLayoutKey]);
 
   // Sync cursor style for measure mode
   useEffect(() => {
@@ -465,12 +746,12 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
   // Sync basemap & reference layers visibility
   useEffect(() => {
     if (primaryMapRef.current && primaryReady) {
-      applyLayerVisibility(primaryMapRef.current, basemapMode, referenceLayers);
+      applyLayerVisibility(primaryMapRef.current, basemapMode, referenceLayers, compareActive);
     }
     if (compareMapRef.current && compareReady) {
-      applyLayerVisibility(compareMapRef.current, basemapMode, referenceLayers);
+      applyLayerVisibility(compareMapRef.current, basemapMode, referenceLayers, true);
     }
-  }, [basemapMode, referenceLayers, primaryReady, compareReady]);
+  }, [basemapMode, referenceLayers, compareActive, primaryReady, compareReady]);
 
   // Mount/unmount synchronized secondary map for Swipe Curtain compare mode
   const swipeEnabled = compareActive && compareMode === 'swipe';
@@ -486,7 +767,11 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     }
 
     const primary = primaryMapRef.current;
-    const style = buildBaseMapStyle(geo, places, basemapMode, referenceLayers);
+    const style = buildBaseMapStyle(geo, places, basemapMode, {
+      ...referenceLayers,
+      arrows: false,
+      forces: false,
+    });
     const secondary = new maplibregl.Map({
       container: compareContainerRef.current,
       style,
@@ -534,7 +819,6 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     const emptyFc: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
     if (compareActive && compareMode === 'swipe') {
-      // Primary shows Date A (left side), Secondary overlay shows Date B (clipped to right side)
       updateSourceData(primary, 'frontline', compareSnapshotA ?? emptyFc);
       updateSourceData(primary, 'diff-ru-gain', emptyFc);
       updateSourceData(primary, 'diff-ua-gain', emptyFc);
@@ -545,7 +829,6 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
         updateSourceData(compareMapRef.current, 'diff-ua-gain', emptyFc);
       }
     } else if (compareActive && compareMode === 'diff') {
-      // Show Date B baseline lightly + vivid Turf.js difference polygons
       updateSourceData(primary, 'frontline', compareSnapshotB ?? emptyFc);
       updateSourceData(primary, 'diff-ru-gain', compareDiff?.ruGainFc ?? emptyFc);
       updateSourceData(primary, 'diff-ua-gain', compareDiff?.uaGainFc ?? emptyFc);
@@ -563,6 +846,103 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     compareSnapshotA,
     compareSnapshotB,
     compareDiff,
+  ]);
+
+  // Update Operational Thrust Arrows (GeoJSON + direction label markers) for active war phase
+  useEffect(() => {
+    const map = primaryMapRef.current;
+    if (!map || !primaryReady) return;
+
+    for (const item of arrowLabelMarkersRef.current) item.marker.remove();
+    arrowLabelMarkersRef.current = [];
+
+    const emptyFc: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+    if (compareActive || !referenceLayers.arrows) {
+      updateSourceData(map, 'thrust-arrows', emptyFc);
+      refreshScreenSpaceLayout();
+      return;
+    }
+
+    const { fc, anchors } = buildThrustArrowsGeoJSON(phaseOperations.arrows);
+    updateSourceData(map, 'thrust-arrows', fc);
+
+    const items: typeof arrowLabelMarkersRef.current = [];
+    for (const anchor of anchors) {
+      const el = document.createElement('div');
+      el.className = [
+        'arrow-label',
+        anchor.side === 'RU' ? 'is-ru' : 'is-ua',
+        anchor.style === 'withdrawal' ? 'is-withdrawal' : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      el.textContent = anchor.labelZh;
+      el.setAttribute('data-testid', `arrow-label-${anchor.id}`);
+
+      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat(anchor.coords)
+        .addTo(map);
+      items.push({ marker, el, anchor });
+    }
+    arrowLabelMarkersRef.current = items;
+
+    const raf = window.requestAnimationFrame(() => refreshScreenSpaceLayout());
+    return () => window.cancelAnimationFrame(raf);
+  }, [phaseOperations, referenceLayers.arrows, compareActive, primaryReady, refreshScreenSpaceLayout]);
+
+  // Render clickable NATO APP-6 Force Disposition Badges for active war phase
+  useEffect(() => {
+    const map = primaryMapRef.current;
+    if (!map || !primaryReady) return;
+
+    for (const item of forceMarkersRef.current) item.marker.remove();
+    forceMarkersRef.current = [];
+
+    if (compareActive || !referenceLayers.forces) {
+      refreshScreenSpaceLayout();
+      return;
+    }
+
+    const items: typeof forceMarkersRef.current = [];
+    for (const unit of phaseOperations.forces) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = [
+        'force-badge',
+        unit.side === 'RU' ? 'is-ru' : 'is-ua',
+        selectedForceId === unit.id ? 'is-selected' : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      btn.title = `${unit.side === 'RU' ? '俄军' : '乌军'} · ${unit.nameZh} (${unit.sectorZh})`;
+      btn.setAttribute('aria-label', `${unit.side === 'RU' ? '俄军' : '乌军'}${unit.nameZh}`);
+      btn.setAttribute('data-testid', `force-badge-${unit.id}`);
+      btn.innerHTML = `<span class="force-badge-sym">${renderNatoSymbolSvg(
+        unit.side,
+        unit.symbolType
+      )}</span><span class="force-badge-name">${unit.nameZh}</span>`;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onSelectForce(unit);
+      });
+
+      const marker = new maplibregl.Marker({ element: btn, anchor: 'center' })
+        .setLngLat(unit.coords)
+        .addTo(map);
+      items.push({ marker, el: btn, unit });
+    }
+    forceMarkersRef.current = items;
+
+    const raf = window.requestAnimationFrame(() => refreshScreenSpaceLayout());
+    return () => window.cancelAnimationFrame(raf);
+  }, [
+    phaseOperations,
+    selectedForceId,
+    referenceLayers.forces,
+    compareActive,
+    primaryReady,
+    onSelectForce,
+    refreshScreenSpaceLayout,
   ]);
 
   // Update measure geometry & search pin
@@ -595,10 +975,13 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     const map = primaryMapRef.current;
     if (!map || !primaryReady) return;
 
-    for (const m of battleMarkersRef.current) m.remove();
+    for (const item of battleMarkersRef.current) item.marker.remove();
     battleMarkersRef.current = [];
 
-    if (!referenceLayers.battles) return;
+    if (!referenceLayers.battles) {
+      refreshScreenSpaceLayout();
+      return;
+    }
 
     const visibleBattles =
       battleCategoryFilter === 'all'
@@ -611,6 +994,7 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
       milestone: renderToStaticMarkup(<Target size={10} />),
     };
 
+    const items: typeof battleMarkersRef.current = [];
     for (const ev of visibleBattles) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -634,8 +1018,12 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
       const marker = new maplibregl.Marker({ element: btn, anchor: 'center' })
         .setLngLat(ev.coords)
         .addTo(map);
-      battleMarkersRef.current.push(marker);
+      items.push({ marker, el: btn, ev });
     }
+    battleMarkersRef.current = items;
+
+    const raf = window.requestAnimationFrame(() => refreshScreenSpaceLayout());
+    return () => window.cancelAnimationFrame(raf);
   }, [
     battles,
     battleCategoryFilter,
@@ -644,6 +1032,7 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     referenceLayers.battles,
     primaryReady,
     onSelectBattle,
+    refreshScreenSpaceLayout,
   ]);
 
   // Pointer drag handler for Swipe Curtain

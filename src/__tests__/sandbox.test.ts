@@ -2,13 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BATTLE_EVENTS } from '../data/battles';
+import { PHASE_OPERATIONS, getOperationsForDate, getOperationsForPhase } from '../data/operations';
 import { WAR_PHASES, getPhaseForDate } from '../data/phases';
 import { PLACES } from '../data/places';
+import { buildThrustArrowsGeoJSON } from '../lib/arrowGeometry';
 import {
   UKRAINE_1991_AREA_KM2,
   calculateGeodesicDistanceKm,
   calculateZoneAreasKm2,
   computeNetTerritorialDiff,
+  getPlaceMinZoom,
+  isPlaceVisibleAtZoom,
   searchPlaces,
 } from '../lib/geoUtils';
 import type { DataManifest, SnapshotFeatureCollection } from '../types';
@@ -57,7 +61,6 @@ describe('Offline OSINT data bundle integrity (AC-1)', () => {
     expect(startFc.features.length).toBeGreaterThan(0);
     expect(endFc.features.length).toBeGreaterThan(0);
 
-    // Cross-check Turf.js runtime area calculation against manifest stats
     const computedEnd = calculateZoneAreasKm2(endFc);
     const manifestEnd = manifest.snapshots[manifest.snapshots.length - 1].stats;
     expect(Math.abs(computedEnd.pre2022 - manifestEnd.pre2022Km2)).toBeLessThanOrEqual(5);
@@ -80,7 +83,7 @@ describe('Offline OSINT data bundle integrity (AC-1)', () => {
   });
 });
 
-describe('Turf.js geospatial calculations (AC-3, AC-4)', () => {
+describe('Turf.js geospatial calculations', () => {
   const polyA: SnapshotFeatureCollection = {
     type: 'FeatureCollection',
     features: [
@@ -144,13 +147,15 @@ describe('Turf.js geospatial calculations (AC-3, AC-4)', () => {
   });
 });
 
-describe('Battles, phases, and bilingual place search (AC-3, AC-4)', () => {
+describe('Battles, zoom-tiered places, and Chinese alias search (v1.1 AC-1)', () => {
   it('provides at least 25 curated battles with valid coordinates and authoritative sources', () => {
     expect(BATTLE_EVENTS.length).toBeGreaterThanOrEqual(25);
     const ids = new Set<string>();
+    const validPhaseIds = new Set(WAR_PHASES.map((p) => p.id));
     for (const ev of BATTLE_EVENTS) {
       expect(ids.has(ev.id)).toBe(false);
       ids.add(ev.id);
+      expect(validPhaseIds.has(ev.phaseId)).toBe(true);
       expect(ev.nameZh.length).toBeGreaterThan(2);
       expect(ev.nameEn.length).toBeGreaterThan(2);
       expect(ev.coords[0]).toBeGreaterThan(22);
@@ -161,18 +166,139 @@ describe('Battles, phases, and bilingual place search (AC-3, AC-4)', () => {
     }
   });
 
-  it('maps dates accurately to war phases', () => {
-    expect(WAR_PHASES.length).toBe(6);
-    expect(getPhaseForDate('2022-03-10').id).toBe('kyiv-blitz');
-    expect(getPhaseForDate('2022-11-11').id).toBe('kharkiv-kherson');
-    expect(getPhaseForDate('2024-08-20').id).toBe('kursk-attrition');
+  it('covers expanded frontline towns & villages and releases labels by zoom tier (<7.5 / 7.5~9.5 / >=9.5)', () => {
+    const requiredFrontlineIds = [
+      'pokrovsk',
+      'myrnohrad',
+      'avdiivka',
+      'chasiv-yar',
+      'toretsk',
+      'kurakhove',
+      'vuhledar',
+      'velyka-novosilka',
+      'siversk',
+      'lyman',
+      'kupiansk',
+      'vovchansk',
+      'sudzha',
+      'robotyne',
+      'orikhiv',
+      'ocheretyne',
+      'novohrodivka',
+      'selydove',
+      'kreminna',
+      'rubizhne',
+      'soledar',
+      'marinka',
+      'kherson',
+      'melitopol',
+      'tokmak',
+    ];
+    const byId = new Map(PLACES.map((p) => [p.id, p]));
+    for (const id of requiredFrontlineIds) {
+      expect(byId.has(id)).toBe(true);
+    }
+
+    expect(getPlaceMinZoom(1)).toBeLessThan(7.5);
+    expect(getPlaceMinZoom(2)).toBe(7.5);
+    expect(getPlaceMinZoom(3)).toBe(9.5);
+
+    const kyiv = byId.get('kyiv')!;
+    const kherson = byId.get('kherson')!;
+    const pokrovsk = byId.get('pokrovsk')!;
+
+    // Low zoom z6: only Tier 1 visible
+    expect(isPlaceVisibleAtZoom(kyiv, 6.0)).toBe(true);
+    expect(isPlaceVisibleAtZoom(kherson, 6.0)).toBe(false);
+    expect(isPlaceVisibleAtZoom(pokrovsk, 6.0)).toBe(false);
+
+    // Mid zoom z8.5: Tier 1 + Tier 2 visible, Tier 3 still hidden
+    expect(isPlaceVisibleAtZoom(kyiv, 8.5)).toBe(true);
+    expect(isPlaceVisibleAtZoom(kherson, 8.5)).toBe(true);
+    expect(isPlaceVisibleAtZoom(pokrovsk, 8.5)).toBe(false);
+
+    // High zoom z11: Tier 3 frontline small towns released
+    expect(isPlaceVisibleAtZoom(pokrovsk, 11.0)).toBe(true);
   });
 
-  it('matches bilingual Chinese, English, and alias queries in place search', () => {
+  it('matches bilingual Chinese, English, and historical Chinese alias queries in place search', () => {
+    expect(searchPlaces(PLACES, '红军城')[0]?.id).toBe('pokrovsk');
+    expect(searchPlaces(PLACES, '阿特木斯克')[0]?.id).toBe('bakhmut');
+    expect(searchPlaces(PLACES, '红利曼')[0]?.id).toBe('lyman');
+    expect(searchPlaces(PLACES, '俄勒霍夫')[0]?.id).toBe('orikhiv');
+    expect(searchPlaces(PLACES, '奥列霍夫')[0]?.id).toBe('orikhiv');
+    expect(searchPlaces(PLACES, '季米特洛夫')[0]?.id).toBe('myrnohrad');
+    expect(searchPlaces(PLACES, '捷尔任斯克')[0]?.id).toBe('toretsk');
     expect(searchPlaces(PLACES, '巴赫穆特')[0]?.id).toBe('bakhmut');
     expect(searchPlaces(PLACES, 'Pokrovsk')[0]?.id).toBe('pokrovsk');
-    expect(searchPlaces(PLACES, '红军城')[0]?.id).toBe('pokrovsk');
     expect(searchPlaces(PLACES, 'Kursk')[0]?.id).toBe('kursk');
     expect(searchPlaces(PLACES, '赫尔松')[0]?.id).toBe('kherson');
+  });
+});
+
+describe('7-Phase Force Disposition & Operational Thrust Arrows (v1.1 AC-3)', () => {
+  it('covers all 7 war phases with synchronized date lookup and both RU/UA forces', () => {
+    expect(WAR_PHASES).toHaveLength(7);
+    expect(PHASE_OPERATIONS).toHaveLength(7);
+
+    expect(getPhaseForDate('2022-03-10').id).toBe('kyiv-blitz');
+    expect(getPhaseForDate('2022-05-20').id).toBe('mariupol-donbas');
+    expect(getPhaseForDate('2022-11-11').id).toBe('kharkiv-kherson');
+    expect(getPhaseForDate('2023-08-28').id).toBe('bakhmut-summer23');
+    expect(getPhaseForDate('2024-02-17').id).toBe('avdiivka-donbas24');
+    expect(getPhaseForDate('2024-08-25').id).toBe('kursk-offensive');
+    expect(getPhaseForDate('2025-11-15').id).toBe('donbas-attrition25');
+
+    for (const phase of WAR_PHASES) {
+      const ops = getOperationsForPhase(phase.id);
+      expect(ops.phaseId).toBe(phase.id);
+      expect(ops.forces.length).toBeGreaterThanOrEqual(6);
+      expect(ops.forces.some((f) => f.side === 'RU')).toBe(true);
+      expect(ops.forces.some((f) => f.side === 'UA')).toBe(true);
+      expect(ops.arrows.length).toBeGreaterThanOrEqual(4);
+    }
+
+    // Dynamic date linkage checks
+    const kurskOps = getOperationsForDate('2024-08-20');
+    expect(kurskOps.phaseId).toBe('kursk-offensive');
+    expect(kurskOps.forces.some((f) => f.nameZh.includes('库尔斯克'))).toBe(true);
+    expect(kurskOps.arrows.some((a) => a.side === 'UA' && a.labelZh.includes('苏贾'))).toBe(true);
+
+    const kyivOps = getOperationsForDate('2022-03-17');
+    expect(kyivOps.arrows.some((a) => a.style === 'withdrawal')).toBe(true);
+  });
+
+  it('generates valid MapLibre Bézier shafts, chevron arrowhead polygons, and label anchors', () => {
+    for (const ops of PHASE_OPERATIONS) {
+      const { fc, anchors } = buildThrustArrowsGeoJSON(ops.arrows);
+      expect(fc.type).toBe('FeatureCollection');
+      expect(fc.features).toHaveLength(ops.arrows.length * 3);
+      expect(anchors).toHaveLength(ops.arrows.length);
+
+      const shafts = fc.features.filter((f) => f.properties?.kind === 'shaft');
+      const heads = fc.features.filter((f) => f.properties?.kind === 'head');
+      const tips = fc.features.filter((f) => f.properties?.kind === 'tip');
+      expect(shafts).toHaveLength(ops.arrows.length);
+      expect(heads).toHaveLength(ops.arrows.length);
+      expect(tips).toHaveLength(ops.arrows.length);
+      for (const t of tips) {
+        expect(t.geometry.type).toBe('Point');
+        expect(typeof t.properties?.bearing).toBe('number');
+        expect(typeof t.properties?.iconId).toBe('string');
+      }
+
+      for (const s of shafts) {
+        expect(s.geometry.type).toBe('LineString');
+        if (s.geometry.type === 'LineString') {
+          expect(s.geometry.coordinates.length).toBeGreaterThanOrEqual(6);
+        }
+      }
+      for (const h of heads) {
+        expect(h.geometry.type).toBe('Polygon');
+        if (h.geometry.type === 'Polygon') {
+          expect(h.geometry.coordinates[0]).toHaveLength(5);
+        }
+      }
+    }
   });
 });

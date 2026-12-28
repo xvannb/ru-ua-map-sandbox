@@ -1,5 +1,6 @@
 import { ExternalLink, X } from 'lucide-react';
 import { BATTLE_EVENTS } from '../data/battles';
+import { WAR_PHASES } from '../data/phases';
 import type { DataManifest } from '../types';
 
 interface AboutModalProps {
@@ -22,7 +23,7 @@ export function AboutModal({ manifest, onClose }: AboutModalProps) {
       <div className="modal-card">
         <div className="modal-head">
           <h2 id="about-modal-title" className="modal-title">
-            关于数据源、计算口径与离线追更
+            关于数据源、兵力态势口径与离线追更
           </h2>
           <button
             type="button"
@@ -43,8 +44,10 @@ export function AboutModal({ manifest, onClose }: AboutModalProps) {
             </dd>
           </div>
           <div className="metric-ledger-item">
-            <dt className="stat-cell-label">离线历史快照总数</dt>
-            <dd className="stat-cell-value mono">{manifest.snapshotCount} 帧（按周+节点）</dd>
+            <dt className="stat-cell-label">离线历史快照 / 阶段</dt>
+            <dd className="stat-cell-value mono">
+              {manifest.snapshotCount} 帧 · {WAR_PHASES.length} 大阶段
+            </dd>
           </div>
           <div className="metric-ledger-item">
             <dt className="stat-cell-label">精编重大战役档案</dt>
@@ -70,7 +73,13 @@ export function AboutModal({ manifest, onClose }: AboutModalProps) {
                       href={s.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ color: 'var(--accent-primary)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                      style={{
+                        color: 'var(--accent-primary)',
+                        textDecoration: 'none',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                      }}
                     >
                       <span>{s.name}</span>
                       <ExternalLink size={11} />
@@ -80,8 +89,20 @@ export function AboutModal({ manifest, onClose }: AboutModalProps) {
                   <td>{s.role}</td>
                 </tr>
               ))}
+              <tr>
+                <td>Esri World Topo Map</td>
+                <td className="mono">在线默认详图</td>
+                <td>高细节浅色地形、森林绿地、村庄与公路底图（断网自动回退本地矢量）</td>
+              </tr>
             </tbody>
           </table>
+        </div>
+
+        <div>
+          <h3 className="dossier-section-title">作战集群与攻防轴线口径</h3>
+          <p className="dossier-text">
+            地图中展示的 7 阶段俄乌主要作战集群（如俄军北部/西部/中部/南部/东部/第聂伯集群，乌军霍尔季察/塔夫里亚/北方防区/库尔斯克突击集群）与弧形推进/撤离方向箭头，均为基于公开 OSINT 资料（ISW、DeepStateMap 与公开战史评估）整理的阶段态势示意，用于直观辅助复盘各阶段战略重心与攻防轴线，不构成实时精确部队坐标。
+          </p>
         </div>
 
         <div>

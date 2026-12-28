@@ -1,6 +1,6 @@
 {
   "name": "ru-ua-map-sandbox",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "俄乌冲突历史态势地图沙盘 — Light Editorial Cartography OSINT Historical Frontline Sandbox",
