@@ -139,7 +139,17 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
   const primaryMapRef = useRef<maplibregl.Map | null>(null);
   const compareMapRef = useRef<maplibregl.Map | null>(null);
   const battleMarkersRef = useRef<maplibregl.Marker[]>([]);
-  const labelMarkersRef = useRef<{ marker: maplibregl.Marker; el: HTMLDivElement; tier: number; coords: [number, number]; kind: string }[]>([]);
+  const labelMarkersRef = useRef<
+    {
+      marker: maplibregl.Marker;
+      el: HTMLDivElement;
+      tier: number;
+      coords: [number, number];
+      kind: string;
+      zh: string;
+      en: string;
+    }[]
+  >([]);
   const tileErrorCountRef = useRef(0);
 
   const [primaryReady, setPrimaryReady] = useState(false);
@@ -171,17 +181,60 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     },
   }));
 
-  // Update HTML bilingual city/river labels with screen-space collision avoidance
+  // Update HTML bilingual city/river labels with screen-space battle-marker + HUD + label collision avoidance
   const refreshLabelVisibility = useCallback(() => {
     const map = primaryMapRef.current;
     if (!map) return;
     const zoom = map.getZoom();
+    const containerRect = map.getContainer().getBoundingClientRect();
     const occupiedBoxes: { x1: number; y1: number; x2: number; y2: number }[] = [];
     const showCities = referenceLayers.cityLabels;
     const showRivers = referenceLayers.rivers;
 
+    // 1. Reserve screen-space exclusion boxes for all visible battle markers (20x20 marker + 10px safety margin each side)
+    if (referenceLayers.battles) {
+      const visibleBattles =
+        battleCategoryFilter === 'all'
+          ? battles
+          : battles.filter((b) => b.category === battleCategoryFilter);
+      for (const ev of visibleBattles) {
+        const bp = map.project(ev.coords);
+        occupiedBoxes.push({
+          x1: bp.x - 18,
+          y1: bp.y - 18,
+          x2: bp.x + 18,
+          y2: bp.y + 18,
+        });
+      }
+    }
+
+    const safeTop = 64;
+    const safeBottom = containerRect.height - 148;
+    const safeLeft = 16;
+    const safeRight = containerRect.width - 16;
+
+    const boxInHud = (b: { x1: number; y1: number; x2: number; y2: number }) => {
+      if (b.y1 < safeTop || b.y2 > safeBottom || b.x1 < safeLeft || b.x2 > safeRight) {
+        return true;
+      }
+      // Left stats panel footprint
+      if (b.x1 < 312 && b.y1 < Math.min(containerRect.height - 150, 500)) {
+        return true;
+      }
+      // Top-right legend bar footprint
+      if (b.x2 > containerRect.width - 456 && b.y1 < 114) {
+        return true;
+      }
+      return false;
+    };
+
+    const overlapsAny = (b: { x1: number; y1: number; x2: number; y2: number }) =>
+      occupiedBoxes.some(
+        (o) => !(b.x2 < o.x1 || b.x1 > o.x2 || b.y2 < o.y1 || b.y1 > o.y2)
+      );
+
     for (const item of labelMarkersRef.current) {
-      const { el, tier, coords, kind } = item;
+      const { marker, el, tier, coords, kind, zh, en } = item;
       const layerAllowed =
         kind === 'sea' ? true : kind === 'river' ? showRivers && zoom >= 5.2 : showCities;
 
@@ -202,47 +255,57 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
       }
 
       const pt = map.project(coords);
-      const containerRect = map.getContainer().getBoundingClientRect();
-      const boxW = kind === 'sea' ? 84 : 102;
-      const boxH = 30;
-      // Cull map labels that would fall behind floating HUD chrome (zero text occlusion)
-      const safeTop = 64;
-      const safeBottom = containerRect.height - 148;
-      const safeLeft = 16;
-      const safeRight = containerRect.width - 16;
-      const inStatsBox = pt.x < 312 && pt.y < Math.min(containerRect.height - 150, 500);
-      const inLegendBox = pt.x > containerRect.width - 440 && pt.y < 112;
-      if (
-        pt.y < safeTop ||
-        pt.y > safeBottom ||
-        pt.x < safeLeft ||
-        pt.x > safeRight ||
-        inStatsBox ||
-        inLegendBox
-      ) {
-        el.style.display = 'none';
-        continue;
+      const estW = Math.max(88, Math.ceil(Math.max(zh.length * 14, en.length * 7.8) + 20));
+      const estH = 38;
+      const halfW = estW / 2;
+      const halfH = estH / 2;
+
+      const candidates: [number, number][] =
+        kind === 'sea' || kind === 'river'
+          ? [
+              [0, 0],
+              [0, -28],
+              [0, 28],
+              [Math.round(halfW + 16), 0],
+              [-Math.round(halfW + 16), 0],
+            ]
+          : [
+              [0, -24],
+              [0, 24],
+              [Math.round(halfW + 16), 0],
+              [-Math.round(halfW + 16), 0],
+              [0, -40],
+            ];
+
+      let placed: { offset: [number, number]; box: { x1: number; y1: number; x2: number; y2: number } } | null = null;
+      for (const [dx, dy] of candidates) {
+        const box = {
+          x1: pt.x + dx - halfW - 3,
+          y1: pt.y + dy - halfH - 3,
+          x2: pt.x + dx + halfW + 3,
+          y2: pt.y + dy + halfH + 3,
+        };
+        if (!boxInHud(box) && !overlapsAny(box)) {
+          placed = { offset: [dx, dy], box };
+          break;
+        }
       }
 
-      const box = {
-        x1: pt.x - boxW / 2,
-        y1: pt.y - boxH / 2,
-        x2: pt.x + boxW / 2,
-        y2: pt.y + boxH / 2,
-      };
-
-      const collides = occupiedBoxes.some(
-        (b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2)
-      );
-
-      if (collides) {
+      if (!placed) {
         el.style.display = 'none';
       } else {
-        occupiedBoxes.push(box);
+        marker.setOffset(placed.offset);
+        occupiedBoxes.push(placed.box);
         el.style.display = 'flex';
       }
     }
-  }, [referenceLayers.cityLabels, referenceLayers.rivers]);
+  }, [
+    referenceLayers.cityLabels,
+    referenceLayers.rivers,
+    referenceLayers.battles,
+    battles,
+    battleCategoryFilter,
+  ]);
 
   // Initialize Primary MapLibre GL JS map
   useEffect(() => {
@@ -342,24 +405,24 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     for (const p of places) {
       if (p.kind === 'water') continue;
       const el = makeLabelEl(p.nameZh, p.nameEn, p.kind, p.tier);
-      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -6] })
+      const marker = new maplibregl.Marker({ element: el, anchor: 'center', offset: [0, -24] })
         .setLngLat(p.coords)
         .addTo(map);
-      labelItems.push({ marker, el, tier: p.tier, coords: p.coords, kind: p.kind });
+      labelItems.push({ marker, el, tier: p.tier, coords: p.coords, kind: p.kind, zh: p.nameZh, en: p.nameEn });
     }
     for (const r of RIVER_LABELS) {
       const el = makeLabelEl(r.nameZh, r.nameEn, 'river', 2);
       const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
         .setLngLat(r.coords)
         .addTo(map);
-      labelItems.push({ marker, el, tier: 2, coords: r.coords, kind: 'river' });
+      labelItems.push({ marker, el, tier: 2, coords: r.coords, kind: 'river', zh: r.nameZh, en: r.nameEn });
     }
     for (const s of WATER_SEA_LABELS) {
       const el = makeLabelEl(s.nameZh, s.nameEn, 'sea', 1);
       const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
         .setLngLat(s.coords)
         .addTo(map);
-      labelItems.push({ marker, el, tier: 1, coords: s.coords, kind: 'sea' });
+      labelItems.push({ marker, el, tier: 1, coords: s.coords, kind: 'sea', zh: s.nameZh, en: s.nameEn });
     }
     labelMarkersRef.current = labelItems;
 

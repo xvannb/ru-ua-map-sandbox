@@ -16,6 +16,8 @@
   --border-subtle: oklch(26% 0.016 248 / 0.11);
   --border-default: oklch(26% 0.016 248 / 0.21);
   --border-strong: oklch(26% 0.016 248 / 0.38);
+  --border-input: oklch(48% 0.016 248);
+  --border-input-hover: oklch(38% 0.018 248);
 
   /* Deep editorial ink hierarchy (WCAG AAA primary ~14:1, AA secondary ~7.4:1, AA muted ~4.9:1) */
   --ink-primary: oklch(21% 0.016 248);

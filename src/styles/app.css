@@ -267,13 +267,19 @@ button:disabled {
   height: 40px;
   padding: 0 var(--space-3);
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-input);
   border-radius: var(--radius-md);
   color: var(--ink-primary);
   box-shadow: var(--shadow-sheet);
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+
+.search-input-wrap:hover {
+  border-color: var(--border-input-hover);
 }
 
 .search-input-wrap:focus-within {
+  border-color: var(--accent-primary);
   outline: 2px solid var(--accent-focus);
   outline-offset: -2px;
 }
@@ -698,7 +704,7 @@ button:disabled {
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
   background-color: var(--bg-elevated);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-input);
   color: var(--ink-primary);
   font-size: var(--text-xs);
 }
@@ -712,7 +718,7 @@ button:disabled {
 }
 
 .segmented-btn {
-  height: 28px;
+  height: 32px;
   padding: 0 var(--space-3);
   border-radius: 3px;
   font-size: var(--text-xs);
@@ -746,8 +752,8 @@ button:disabled {
 }
 
 .preset-chip {
-  height: 26px;
-  padding: 0 var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-default);
   background-color: transparent;
@@ -790,8 +796,8 @@ button:disabled {
 }
 
 .filter-pill {
-  height: 28px;
-  padding: 0 var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
   font-size: var(--text-xs);
   font-weight: 500;
@@ -1044,8 +1050,8 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
+  gap: var(--space-2);
+  flex-wrap: nowrap;
 }
 
 .timeline-transport {
@@ -1073,8 +1079,8 @@ button:disabled {
 }
 
 .step-btn {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-sm);
   background-color: var(--bg-elevated);
   color: var(--ink-secondary);
@@ -1093,8 +1099,8 @@ button:disabled {
 .date-readout {
   display: flex;
   align-items: baseline;
-  gap: var(--space-3);
-  padding-left: var(--space-2);
+  gap: var(--space-2);
+  padding-left: var(--space-1);
   min-width: 0;
 }
 
@@ -1129,7 +1135,7 @@ button:disabled {
 }
 
 .phase-btn {
-  height: 28px;
+  height: 32px;
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
@@ -1320,12 +1326,12 @@ button:disabled {
 
 /* MapLibre control theming & exact 12px outer edge alignment with timeline dock */
 .app-shell .maplibregl-ctrl-bottom-right {
-  bottom: 124px;
+  bottom: 132px;
   right: var(--space-3);
 }
 
 .app-shell .maplibregl-ctrl-bottom-left {
-  bottom: 124px;
+  bottom: 132px;
   left: var(--space-3);
 }
 
@@ -1362,12 +1368,15 @@ button:disabled {
   border-top: 1px solid var(--border-subtle) !important;
 }
 
-/* Atlas bilingual map labels — >= 11px WCAG AA floor, light ink default, auto-invert on satellite */
+/* Atlas bilingual map labels — >= 11px WCAG AA floor, >= 34px control box height, light ink default, auto-invert on satellite */
 .atlas-label {
   pointer-events: none;
   display: none;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: var(--space-1) var(--space-2);
   text-align: center;
   line-height: 1.2;
   user-select: none;
@@ -1493,16 +1502,25 @@ button:disabled {
   opacity: 0.36;
 }
 
-/* Responsive breakpoints (1280x720 & narrower windows) */
-@media (max-width: 1240px) {
+/* Responsive breakpoints (1280x720 & narrower windows — ample clearance for offline pill & search box) */
+@media (max-width: 1360px) {
   .brand-sub {
     display: none;
   }
   .search-box {
-    width: 196px;
+    width: 204px;
+  }
+  .tool-btn {
+    padding: 0 var(--space-2);
   }
   .date-phase {
     max-width: 150px;
+  }
+}
+
+@media (max-width: 1220px) {
+  .search-box {
+    width: 184px;
   }
 }
 
