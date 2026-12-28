@@ -1,0 +1,5247 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-28T08:35:17.393Z",
+  "ukraine1991AreaKm2": 603550,
+  "dateRange": {
+    "start": "2022-02-24",
+    "end": "2026-12-27"
+  },
+  "snapshotCount": 274,
+  "years": [
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+  ],
+  "sources": [
+    {
+      "name": "DeepStateMap.Live Public History API",
+      "url": "https://deepstatemap.live/api/history/public",
+      "coverage": "2022-04-03 ~ 2026-12-27",
+      "role": "主战线历史多边形（按周抽样 + 重大战役节点）"
+    },
+    {
+      "name": "DeepStateMap 2022-04-03 Archive + ISW Operational Assessments",
+      "url": "https://www.understandingwar.org/",
+      "coverage": "2022-02-24 ~ 2022-03-31",
+      "role": "开战前五周北线推进与撤离早期态势复原（基于 DeepStateMap 2022-04-03 带日期标注的 41 个收复多边形与 2014 既控基准）"
+    },
+    {
+      "name": "Natural Earth (10m/50m) & geoBoundaries UKR ADM1",
+      "url": "https://www.naturalearthdata.com/",
+      "coverage": "离线矢量底图与水系/铁路/州界参考层",
+      "role": "Public Domain / ODbL 1.0 离线基础地理数据"
+    }
+  ],
+  "methodology": "所有控制区面积均以 WGS84 椭球测地算法（Turf.js @turf/area）按乌克兰 1991 年国际公认边界总面积 603,550 km² 口径计算。统计口径区分 2014 年战前既控区（克里米亚及顿巴斯既控区）与 2022-02-24 后新增占领区；非乌克兰境外无关多边形已严格过滤；库尔斯克跨境态势区按乌俄国界独立归类，不计入乌克兰本土占领面积。",
+  "disclaimer": "本沙盘仅基于公开 OSINT 开源情报历史数据用于客观态势复盘、地理可视化与历史研究，不代表任何政治立场；战区控制线受开源信息滞后与交火灰区影响，面积数据存在约 ±0.5% ~ 1% 的几何简化与口径误差。",
+  "snapshots": [
+    {
+      "date": "2022-02-24",
+      "year": "2022",
+      "dsmId": null,
+      "source": "DeepStateMap 2022-04-03 archive + ISW early-invasion reconstruction",
+      "note": "全面开战首日基准（2014既控克里米亚与顿巴斯基准态）",
+      "stats": {
+        "pre2022Km2": 43364,
+        "occupiedKm2": 0,
+        "liberatedKm2": 0,
+        "contestedKm2": 0,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 43364,
+        "pctOfUkraine": 7.18,
+        "deltaFromStartKm2": 0,
+        "deltaFromPrevMonthKm2": 0,
+        "prevMonthDate": "2022-02-24"
+      }
+    },
+    {
+      "date": "2022-03-03",
+      "year": "2022",
+      "dsmId": null,
+      "source": "DeepStateMap 2022-04-03 archive + ISW early-invasion reconstruction",
+      "note": "北线抵近基辅郊外、南线攻占赫尔松与梅利托波尔（早期态势复原）",
+      "stats": {
+        "pre2022Km2": 43364,
+        "occupiedKm2": 75367,
+        "liberatedKm2": 0,
+        "contestedKm2": 0,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 118731,
+        "pctOfUkraine": 19.67,
+        "deltaFromStartKm2": 75367,
+        "deltaFromPrevMonthKm2": 75367,
+        "prevMonthDate": "2022-02-24"
+      }
+    },
+    {
+      "date": "2022-03-10",
+      "year": "2022",
+      "dsmId": null,
+      "source": "DeepStateMap 2022-04-03 archive + ISW early-invasion reconstruction",
+      "note": "基辅西北伊尔平—布恰僵持、马里乌波尔合围（早期态势复原）",
+      "stats": {
+        "pre2022Km2": 43364,
+        "occupiedKm2": 79177,
+        "liberatedKm2": 0,
+        "contestedKm2": 37,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 122541,
+        "pctOfUkraine": 20.3,
+        "deltaFromStartKm2": 79177,
+        "deltaFromPrevMonthKm2": 79177,
+        "prevMonthDate": "2022-02-24"
+      }
+    },
+    {
+      "date": "2022-03-17",
+      "year": "2022",
+      "dsmId": null,
+      "source": "DeepStateMap 2022-04-03 archive + ISW early-invasion reconstruction",
+      "note": "俄军多路推进接近最大控制范围峰值（早期态势复原）",
+      "stats": {
+        "pre2022Km2": 43364,
+        "occupiedKm2": 78689,
+        "liberatedKm2": 525,
+        "contestedKm2": 6281,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 122053,
+        "pctOfUkraine": 20.22,
+        "deltaFromStartKm2": 78689,
+        "deltaFromPrevMonthKm2": 78689,
+        "prevMonthDate": "2022-02-24"
+      }
+    },
+    {
+      "date": "2022-03-24",
+      "year": "2022",
+      "dsmId": null,
+      "source": "DeepStateMap 2022-04-03 archive + ISW early-invasion reconstruction",
+      "note": "乌军在基辅以东与尼古拉耶夫方向展开反击（早期态势复原）",
+      "stats": {
+        "pre2022Km2": 43364,
+        "occupiedKm2": 78220,
+        "liberatedKm2": 994,
+        "contestedKm2": 6281,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 121584,
+        "pctOfUkraine": 20.14,
+        "deltaFromStartKm2": 78220,
+        "deltaFromPrevMonthKm2": 78220,
+        "prevMonthDate": "2022-02-24"
+      }
+    },
+    {
+      "date": "2022-03-31",
+      "year": "2022",
+      "dsmId": null,
+      "source": "DeepStateMap 2022-04-03 archive + ISW early-invasion reconstruction",
+      "note": "俄军宣布从基辅与切尔尼戈夫方向撤离（早期态势复原）",
+      "stats": {
+        "pre2022Km2": 43364,
+        "occupiedKm2": 77715,
+        "liberatedKm2": 1499,
+        "contestedKm2": 6281,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 121079,
+        "pctOfUkraine": 20.06,
+        "deltaFromStartKm2": 77715,
+        "deltaFromPrevMonthKm2": 2348,
+        "prevMonthDate": "2022-03-03"
+      }
+    },
+    {
+      "date": "2022-04-03",
+      "year": "2022",
+      "dsmId": 1649005166,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43351,
+        "occupiedKm2": 63265,
+        "liberatedKm2": 15949,
+        "contestedKm2": 6281,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 106616,
+        "pctOfUkraine": 17.66,
+        "deltaFromStartKm2": 63252,
+        "deltaFromPrevMonthKm2": -12115,
+        "prevMonthDate": "2022-03-03"
+      }
+    },
+    {
+      "date": "2022-04-10",
+      "year": "2022",
+      "dsmId": 1649616561,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43289,
+        "occupiedKm2": 66067,
+        "liberatedKm2": 19476,
+        "contestedKm2": 6463,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 109356,
+        "pctOfUkraine": 18.12,
+        "deltaFromStartKm2": 65992,
+        "deltaFromPrevMonthKm2": -13185,
+        "prevMonthDate": "2022-03-10"
+      }
+    },
+    {
+      "date": "2022-04-14",
+      "year": "2022",
+      "dsmId": 1649969903,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43296,
+        "occupiedKm2": 66275,
+        "liberatedKm2": 19572,
+        "contestedKm2": 6313,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 109571,
+        "pctOfUkraine": 18.15,
+        "deltaFromStartKm2": 66207,
+        "deltaFromPrevMonthKm2": -12482,
+        "prevMonthDate": "2022-03-17"
+      }
+    },
+    {
+      "date": "2022-04-17",
+      "year": "2022",
+      "dsmId": 1650217084,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43131,
+        "occupiedKm2": 71389,
+        "liberatedKm2": 19668,
+        "contestedKm2": 3302,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 114520,
+        "pctOfUkraine": 18.97,
+        "deltaFromStartKm2": 71156,
+        "deltaFromPrevMonthKm2": -7533,
+        "prevMonthDate": "2022-03-17"
+      }
+    },
+    {
+      "date": "2022-04-24",
+      "year": "2022",
+      "dsmId": 1650838456,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43129,
+        "occupiedKm2": 76304,
+        "liberatedKm2": 20130,
+        "contestedKm2": 812,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 119433,
+        "pctOfUkraine": 19.79,
+        "deltaFromStartKm2": 76069,
+        "deltaFromPrevMonthKm2": -2151,
+        "prevMonthDate": "2022-03-24"
+      }
+    },
+    {
+      "date": "2022-05-01",
+      "year": "2022",
+      "dsmId": 1651432119,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43132,
+        "occupiedKm2": 77913,
+        "liberatedKm2": 17283,
+        "contestedKm2": 855,
+        "crossBorderKm2": 2882,
+        "totalRuKm2": 121045,
+        "pctOfUkraine": 20.06,
+        "deltaFromStartKm2": 77681,
+        "deltaFromPrevMonthKm2": -34,
+        "prevMonthDate": "2022-03-31"
+      }
+    },
+    {
+      "date": "2022-05-08",
+      "year": "2022",
+      "dsmId": 1652037394,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43134,
+        "occupiedKm2": 78380,
+        "liberatedKm2": 17484,
+        "contestedKm2": 768,
+        "crossBorderKm2": 2882,
+        "totalRuKm2": 121514,
+        "pctOfUkraine": 20.13,
+        "deltaFromStartKm2": 78150,
+        "deltaFromPrevMonthKm2": 12158,
+        "prevMonthDate": "2022-04-10"
+      }
+    },
+    {
+      "date": "2022-05-15",
+      "year": "2022",
+      "dsmId": 1652649626,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43075,
+        "occupiedKm2": 78732,
+        "liberatedKm2": 17824,
+        "contestedKm2": 839,
+        "crossBorderKm2": 2882,
+        "totalRuKm2": 121807,
+        "pctOfUkraine": 20.18,
+        "deltaFromStartKm2": 78443,
+        "deltaFromPrevMonthKm2": 12236,
+        "prevMonthDate": "2022-04-14"
+      }
+    },
+    {
+      "date": "2022-05-20",
+      "year": "2022",
+      "dsmId": 1653044441,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43076,
+        "occupiedKm2": 78482,
+        "liberatedKm2": 19704,
+        "contestedKm2": 1390,
+        "crossBorderKm2": 3010,
+        "totalRuKm2": 121558,
+        "pctOfUkraine": 20.14,
+        "deltaFromStartKm2": 78194,
+        "deltaFromPrevMonthKm2": 7038,
+        "prevMonthDate": "2022-04-17"
+      }
+    },
+    {
+      "date": "2022-05-22",
+      "year": "2022",
+      "dsmId": 1653244377,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43084,
+        "occupiedKm2": 78916,
+        "liberatedKm2": 19704,
+        "contestedKm2": 1167,
+        "crossBorderKm2": 3010,
+        "totalRuKm2": 122000,
+        "pctOfUkraine": 20.21,
+        "deltaFromStartKm2": 78636,
+        "deltaFromPrevMonthKm2": 2567,
+        "prevMonthDate": "2022-04-24"
+      }
+    },
+    {
+      "date": "2022-05-29",
+      "year": "2022",
+      "dsmId": 1653860666,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43035,
+        "occupiedKm2": 79282,
+        "liberatedKm2": 22913,
+        "contestedKm2": 1230,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 122317,
+        "pctOfUkraine": 20.27,
+        "deltaFromStartKm2": 78953,
+        "deltaFromPrevMonthKm2": 1272,
+        "prevMonthDate": "2022-05-01"
+      }
+    },
+    {
+      "date": "2022-06-05",
+      "year": "2022",
+      "dsmId": 1654466784,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43038,
+        "occupiedKm2": 79644,
+        "liberatedKm2": 23260,
+        "contestedKm2": 1032,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 122682,
+        "pctOfUkraine": 20.33,
+        "deltaFromStartKm2": 79318,
+        "deltaFromPrevMonthKm2": 1168,
+        "prevMonthDate": "2022-05-08"
+      }
+    },
+    {
+      "date": "2022-06-12",
+      "year": "2022",
+      "dsmId": 1655069785,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43038,
+        "occupiedKm2": 80279,
+        "liberatedKm2": 23163,
+        "contestedKm2": 694,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 123317,
+        "pctOfUkraine": 20.43,
+        "deltaFromStartKm2": 79953,
+        "deltaFromPrevMonthKm2": 1510,
+        "prevMonthDate": "2022-05-15"
+      }
+    },
+    {
+      "date": "2022-06-19",
+      "year": "2022",
+      "dsmId": 1655669874,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43047,
+        "occupiedKm2": 80634,
+        "liberatedKm2": 23249,
+        "contestedKm2": 604,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 123681,
+        "pctOfUkraine": 20.49,
+        "deltaFromStartKm2": 80317,
+        "deltaFromPrevMonthKm2": 2123,
+        "prevMonthDate": "2022-05-20"
+      }
+    },
+    {
+      "date": "2022-06-25",
+      "year": "2022",
+      "dsmId": 1656187815,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43047,
+        "occupiedKm2": 80779,
+        "liberatedKm2": 23278,
+        "contestedKm2": 729,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 123826,
+        "pctOfUkraine": 20.52,
+        "deltaFromStartKm2": 80462,
+        "deltaFromPrevMonthKm2": 1509,
+        "prevMonthDate": "2022-05-29"
+      }
+    },
+    {
+      "date": "2022-06-26",
+      "year": "2022",
+      "dsmId": 1656248124,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43047,
+        "occupiedKm2": 80823,
+        "liberatedKm2": 23278,
+        "contestedKm2": 709,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 123870,
+        "pctOfUkraine": 20.52,
+        "deltaFromStartKm2": 80506,
+        "deltaFromPrevMonthKm2": 1553,
+        "prevMonthDate": "2022-05-29"
+      }
+    },
+    {
+      "date": "2022-06-30",
+      "year": "2022",
+      "dsmId": 1656609069,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43050,
+        "occupiedKm2": 80924,
+        "liberatedKm2": 23271,
+        "contestedKm2": 726,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 123974,
+        "pctOfUkraine": 20.54,
+        "deltaFromStartKm2": 80610,
+        "deltaFromPrevMonthKm2": 1657,
+        "prevMonthDate": "2022-05-29"
+      }
+    },
+    {
+      "date": "2022-07-03",
+      "year": "2022",
+      "dsmId": 1656868117,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43050,
+        "occupiedKm2": 81170,
+        "liberatedKm2": 23292,
+        "contestedKm2": 703,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 124220,
+        "pctOfUkraine": 20.58,
+        "deltaFromStartKm2": 80856,
+        "deltaFromPrevMonthKm2": 1538,
+        "prevMonthDate": "2022-06-05"
+      }
+    },
+    {
+      "date": "2022-07-10",
+      "year": "2022",
+      "dsmId": 1657492920,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43053,
+        "occupiedKm2": 81492,
+        "liberatedKm2": 23318,
+        "contestedKm2": 495,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 124545,
+        "pctOfUkraine": 20.64,
+        "deltaFromStartKm2": 81181,
+        "deltaFromPrevMonthKm2": 1228,
+        "prevMonthDate": "2022-06-12"
+      }
+    },
+    {
+      "date": "2022-07-18",
+      "year": "2022",
+      "dsmId": 1658169783,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43077,
+        "occupiedKm2": 81486,
+        "liberatedKm2": 23375,
+        "contestedKm2": 585,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 124563,
+        "pctOfUkraine": 20.64,
+        "deltaFromStartKm2": 81199,
+        "deltaFromPrevMonthKm2": 882,
+        "prevMonthDate": "2022-06-19"
+      }
+    },
+    {
+      "date": "2022-07-25",
+      "year": "2022",
+      "dsmId": 1658788062,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43077,
+        "occupiedKm2": 81421,
+        "liberatedKm2": 24004,
+        "contestedKm2": 585,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 124498,
+        "pctOfUkraine": 20.63,
+        "deltaFromStartKm2": 81134,
+        "deltaFromPrevMonthKm2": 672,
+        "prevMonthDate": "2022-06-25"
+      }
+    },
+    {
+      "date": "2022-08-01",
+      "year": "2022",
+      "dsmId": 1659357805,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43084,
+        "occupiedKm2": 81450,
+        "liberatedKm2": 24040,
+        "contestedKm2": 598,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 124534,
+        "pctOfUkraine": 20.63,
+        "deltaFromStartKm2": 81170,
+        "deltaFromPrevMonthKm2": 314,
+        "prevMonthDate": "2022-07-03"
+      }
+    },
+    {
+      "date": "2022-08-08",
+      "year": "2022",
+      "dsmId": 1659988228,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43091,
+        "occupiedKm2": 81448,
+        "liberatedKm2": 24099,
+        "contestedKm2": 554,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 124539,
+        "pctOfUkraine": 20.63,
+        "deltaFromStartKm2": 81175,
+        "deltaFromPrevMonthKm2": -6,
+        "prevMonthDate": "2022-07-10"
+      }
+    },
+    {
+      "date": "2022-08-16",
+      "year": "2022",
+      "dsmId": 1660682177,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43092,
+        "occupiedKm2": 81514,
+        "liberatedKm2": 24114,
+        "contestedKm2": 615,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 124606,
+        "pctOfUkraine": 20.65,
+        "deltaFromStartKm2": 81242,
+        "deltaFromPrevMonthKm2": 43,
+        "prevMonthDate": "2022-07-18"
+      }
+    },
+    {
+      "date": "2022-08-23",
+      "year": "2022",
+      "dsmId": 1661288707,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43092,
+        "occupiedKm2": 81714,
+        "liberatedKm2": 24055,
+        "contestedKm2": 615,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 124806,
+        "pctOfUkraine": 20.68,
+        "deltaFromStartKm2": 81442,
+        "deltaFromPrevMonthKm2": 308,
+        "prevMonthDate": "2022-07-25"
+      }
+    },
+    {
+      "date": "2022-08-30",
+      "year": "2022",
+      "dsmId": 1661893485,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43092,
+        "occupiedKm2": 81758,
+        "liberatedKm2": 24067,
+        "contestedKm2": 587,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 124850,
+        "pctOfUkraine": 20.69,
+        "deltaFromStartKm2": 81486,
+        "deltaFromPrevMonthKm2": 316,
+        "prevMonthDate": "2022-08-01"
+      }
+    },
+    {
+      "date": "2022-09-06",
+      "year": "2022",
+      "dsmId": 1662501910,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43088,
+        "occupiedKm2": 81427,
+        "liberatedKm2": 24122,
+        "contestedKm2": 875,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 124515,
+        "pctOfUkraine": 20.63,
+        "deltaFromStartKm2": 81151,
+        "deltaFromPrevMonthKm2": -24,
+        "prevMonthDate": "2022-08-08"
+      }
+    },
+    {
+      "date": "2022-09-12",
+      "year": "2022",
+      "dsmId": 1662998815,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43088,
+        "occupiedKm2": 72414,
+        "liberatedKm2": 31759,
+        "contestedKm2": 2400,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 115502,
+        "pctOfUkraine": 19.14,
+        "deltaFromStartKm2": 72138,
+        "deltaFromPrevMonthKm2": -9104,
+        "prevMonthDate": "2022-08-16"
+      }
+    },
+    {
+      "date": "2022-09-13",
+      "year": "2022",
+      "dsmId": 1663074084,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43088,
+        "occupiedKm2": 72396,
+        "liberatedKm2": 32840,
+        "contestedKm2": 1383,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 115484,
+        "pctOfUkraine": 19.13,
+        "deltaFromStartKm2": 72120,
+        "deltaFromPrevMonthKm2": -9122,
+        "prevMonthDate": "2022-08-16"
+      }
+    },
+    {
+      "date": "2022-09-20",
+      "year": "2022",
+      "dsmId": 1663702119,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43889,
+        "occupiedKm2": 72281,
+        "liberatedKm2": 33590,
+        "contestedKm2": 1202,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116170,
+        "pctOfUkraine": 19.25,
+        "deltaFromStartKm2": 72806,
+        "deltaFromPrevMonthKm2": -8636,
+        "prevMonthDate": "2022-08-23"
+      }
+    },
+    {
+      "date": "2022-09-27",
+      "year": "2022",
+      "dsmId": 1664310229,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43896,
+        "occupiedKm2": 72146,
+        "liberatedKm2": 33982,
+        "contestedKm2": 1320,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116042,
+        "pctOfUkraine": 19.23,
+        "deltaFromStartKm2": 72678,
+        "deltaFromPrevMonthKm2": -8808,
+        "prevMonthDate": "2022-08-30"
+      }
+    },
+    {
+      "date": "2022-10-01",
+      "year": "2022",
+      "dsmId": 1664660306,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43896,
+        "occupiedKm2": 71230,
+        "liberatedKm2": 34511,
+        "contestedKm2": 1724,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 115126,
+        "pctOfUkraine": 19.07,
+        "deltaFromStartKm2": 71762,
+        "deltaFromPrevMonthKm2": -9724,
+        "prevMonthDate": "2022-08-30"
+      }
+    },
+    {
+      "date": "2022-10-04",
+      "year": "2022",
+      "dsmId": 1664920017,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43896,
+        "occupiedKm2": 69562,
+        "liberatedKm2": 36135,
+        "contestedKm2": 1828,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 113458,
+        "pctOfUkraine": 18.8,
+        "deltaFromStartKm2": 70094,
+        "deltaFromPrevMonthKm2": -11057,
+        "prevMonthDate": "2022-09-06"
+      }
+    },
+    {
+      "date": "2022-10-11",
+      "year": "2022",
+      "dsmId": 1665524571,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43896,
+        "occupiedKm2": 68849,
+        "liberatedKm2": 36961,
+        "contestedKm2": 1694,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 112745,
+        "pctOfUkraine": 18.68,
+        "deltaFromStartKm2": 69381,
+        "deltaFromPrevMonthKm2": -2757,
+        "prevMonthDate": "2022-09-12"
+      }
+    },
+    {
+      "date": "2022-10-18",
+      "year": "2022",
+      "dsmId": 1666128784,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 68965,
+        "liberatedKm2": 37112,
+        "contestedKm2": 1439,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 112857,
+        "pctOfUkraine": 18.7,
+        "deltaFromStartKm2": 69493,
+        "deltaFromPrevMonthKm2": -3313,
+        "prevMonthDate": "2022-09-20"
+      }
+    },
+    {
+      "date": "2022-10-25",
+      "year": "2022",
+      "dsmId": 1666736371,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 69070,
+        "liberatedKm2": 37327,
+        "contestedKm2": 1126,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 112962,
+        "pctOfUkraine": 18.72,
+        "deltaFromStartKm2": 69598,
+        "deltaFromPrevMonthKm2": -3080,
+        "prevMonthDate": "2022-09-27"
+      }
+    },
+    {
+      "date": "2022-11-01",
+      "year": "2022",
+      "dsmId": 1667341666,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 69091,
+        "liberatedKm2": 37310,
+        "contestedKm2": 1148,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 112983,
+        "pctOfUkraine": 18.72,
+        "deltaFromStartKm2": 69619,
+        "deltaFromPrevMonthKm2": -2143,
+        "prevMonthDate": "2022-10-01"
+      }
+    },
+    {
+      "date": "2022-11-09",
+      "year": "2022",
+      "dsmId": 1668034232,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 68879,
+        "liberatedKm2": 37353,
+        "contestedKm2": 1308,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 112771,
+        "pctOfUkraine": 18.68,
+        "deltaFromStartKm2": 69407,
+        "deltaFromPrevMonthKm2": 26,
+        "prevMonthDate": "2022-10-11"
+      }
+    },
+    {
+      "date": "2022-11-11",
+      "year": "2022",
+      "dsmId": 1668200658,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64535,
+        "liberatedKm2": 42204,
+        "contestedKm2": 795,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108427,
+        "pctOfUkraine": 17.96,
+        "deltaFromStartKm2": 65063,
+        "deltaFromPrevMonthKm2": -4318,
+        "prevMonthDate": "2022-10-11"
+      }
+    },
+    {
+      "date": "2022-11-17",
+      "year": "2022",
+      "dsmId": 1668723813,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64519,
+        "liberatedKm2": 42214,
+        "contestedKm2": 824,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108411,
+        "pctOfUkraine": 17.96,
+        "deltaFromStartKm2": 65047,
+        "deltaFromPrevMonthKm2": -4446,
+        "prevMonthDate": "2022-10-18"
+      }
+    },
+    {
+      "date": "2022-11-24",
+      "year": "2022",
+      "dsmId": 1669329757,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64288,
+        "liberatedKm2": 42233,
+        "contestedKm2": 760,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108180,
+        "pctOfUkraine": 17.92,
+        "deltaFromStartKm2": 64816,
+        "deltaFromPrevMonthKm2": -4782,
+        "prevMonthDate": "2022-10-25"
+      }
+    },
+    {
+      "date": "2022-12-01",
+      "year": "2022",
+      "dsmId": 1669933036,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64392,
+        "liberatedKm2": 42234,
+        "contestedKm2": 761,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108284,
+        "pctOfUkraine": 17.94,
+        "deltaFromStartKm2": 64920,
+        "deltaFromPrevMonthKm2": -4699,
+        "prevMonthDate": "2022-11-01"
+      }
+    },
+    {
+      "date": "2022-12-08",
+      "year": "2022",
+      "dsmId": 1670538354,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64458,
+        "liberatedKm2": 42465,
+        "contestedKm2": 528,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108350,
+        "pctOfUkraine": 17.95,
+        "deltaFromStartKm2": 64986,
+        "deltaFromPrevMonthKm2": -4421,
+        "prevMonthDate": "2022-11-09"
+      }
+    },
+    {
+      "date": "2022-12-15",
+      "year": "2022",
+      "dsmId": 1671142938,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64513,
+        "liberatedKm2": 42489,
+        "contestedKm2": 474,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108405,
+        "pctOfUkraine": 17.96,
+        "deltaFromStartKm2": 65041,
+        "deltaFromPrevMonthKm2": -6,
+        "prevMonthDate": "2022-11-17"
+      }
+    },
+    {
+      "date": "2022-12-22",
+      "year": "2022",
+      "dsmId": 1671750269,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64543,
+        "liberatedKm2": 42494,
+        "contestedKm2": 451,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108435,
+        "pctOfUkraine": 17.97,
+        "deltaFromStartKm2": 65071,
+        "deltaFromPrevMonthKm2": 255,
+        "prevMonthDate": "2022-11-24"
+      }
+    },
+    {
+      "date": "2022-12-29",
+      "year": "2022",
+      "dsmId": 1672355743,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64552,
+        "liberatedKm2": 42524,
+        "contestedKm2": 437,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108444,
+        "pctOfUkraine": 17.97,
+        "deltaFromStartKm2": 65080,
+        "deltaFromPrevMonthKm2": 160,
+        "prevMonthDate": "2022-12-01"
+      }
+    },
+    {
+      "date": "2023-01-05",
+      "year": "2023",
+      "dsmId": 1672961091,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64609,
+        "liberatedKm2": 42517,
+        "contestedKm2": 435,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108501,
+        "pctOfUkraine": 17.98,
+        "deltaFromStartKm2": 65137,
+        "deltaFromPrevMonthKm2": 151,
+        "prevMonthDate": "2022-12-08"
+      }
+    },
+    {
+      "date": "2023-01-12",
+      "year": "2023",
+      "dsmId": 1673510917,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64671,
+        "liberatedKm2": 42530,
+        "contestedKm2": 400,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108563,
+        "pctOfUkraine": 17.99,
+        "deltaFromStartKm2": 65199,
+        "deltaFromPrevMonthKm2": 158,
+        "prevMonthDate": "2022-12-15"
+      }
+    },
+    {
+      "date": "2023-01-16",
+      "year": "2023",
+      "dsmId": 1673907208,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64719,
+        "liberatedKm2": 42524,
+        "contestedKm2": 416,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108611,
+        "pctOfUkraine": 18,
+        "deltaFromStartKm2": 65247,
+        "deltaFromPrevMonthKm2": 206,
+        "prevMonthDate": "2022-12-15"
+      }
+    },
+    {
+      "date": "2023-01-19",
+      "year": "2023",
+      "dsmId": 1674087470,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64738,
+        "liberatedKm2": 42523,
+        "contestedKm2": 405,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108630,
+        "pctOfUkraine": 18,
+        "deltaFromStartKm2": 65266,
+        "deltaFromPrevMonthKm2": 195,
+        "prevMonthDate": "2022-12-22"
+      }
+    },
+    {
+      "date": "2023-01-26",
+      "year": "2023",
+      "dsmId": 1674774777,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64781,
+        "liberatedKm2": 42537,
+        "contestedKm2": 420,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108673,
+        "pctOfUkraine": 18.01,
+        "deltaFromStartKm2": 65309,
+        "deltaFromPrevMonthKm2": 229,
+        "prevMonthDate": "2022-12-29"
+      }
+    },
+    {
+      "date": "2023-02-02",
+      "year": "2023",
+      "dsmId": 1675380566,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43890,
+        "occupiedKm2": 64822,
+        "liberatedKm2": 42585,
+        "contestedKm2": 414,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108712,
+        "pctOfUkraine": 18.01,
+        "deltaFromStartKm2": 65348,
+        "deltaFromPrevMonthKm2": 211,
+        "prevMonthDate": "2023-01-05"
+      }
+    },
+    {
+      "date": "2023-02-09",
+      "year": "2023",
+      "dsmId": 1675985658,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43890,
+        "occupiedKm2": 64864,
+        "liberatedKm2": 42577,
+        "contestedKm2": 416,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108754,
+        "pctOfUkraine": 18.02,
+        "deltaFromStartKm2": 65390,
+        "deltaFromPrevMonthKm2": 191,
+        "prevMonthDate": "2023-01-12"
+      }
+    },
+    {
+      "date": "2023-02-16",
+      "year": "2023",
+      "dsmId": 1676586421,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43890,
+        "occupiedKm2": 64931,
+        "liberatedKm2": 42562,
+        "contestedKm2": 412,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108821,
+        "pctOfUkraine": 18.03,
+        "deltaFromStartKm2": 65457,
+        "deltaFromPrevMonthKm2": 210,
+        "prevMonthDate": "2023-01-16"
+      }
+    },
+    {
+      "date": "2023-02-23",
+      "year": "2023",
+      "dsmId": 1677196268,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43890,
+        "occupiedKm2": 64953,
+        "liberatedKm2": 42641,
+        "contestedKm2": 405,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108843,
+        "pctOfUkraine": 18.03,
+        "deltaFromStartKm2": 65479,
+        "deltaFromPrevMonthKm2": 170,
+        "prevMonthDate": "2023-01-26"
+      }
+    },
+    {
+      "date": "2023-03-02",
+      "year": "2023",
+      "dsmId": 1677799046,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43890,
+        "occupiedKm2": 64978,
+        "liberatedKm2": 42642,
+        "contestedKm2": 400,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108868,
+        "pctOfUkraine": 18.04,
+        "deltaFromStartKm2": 65504,
+        "deltaFromPrevMonthKm2": 156,
+        "prevMonthDate": "2023-02-02"
+      }
+    },
+    {
+      "date": "2023-03-10",
+      "year": "2023",
+      "dsmId": 1678486248,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43890,
+        "occupiedKm2": 65006,
+        "liberatedKm2": 42736,
+        "contestedKm2": 394,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108896,
+        "pctOfUkraine": 18.04,
+        "deltaFromStartKm2": 65532,
+        "deltaFromPrevMonthKm2": 142,
+        "prevMonthDate": "2023-02-09"
+      }
+    },
+    {
+      "date": "2023-03-18",
+      "year": "2023",
+      "dsmId": 1679097608,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43890,
+        "occupiedKm2": 65043,
+        "liberatedKm2": 42741,
+        "contestedKm2": 386,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108933,
+        "pctOfUkraine": 18.05,
+        "deltaFromStartKm2": 65569,
+        "deltaFromPrevMonthKm2": 112,
+        "prevMonthDate": "2023-02-16"
+      }
+    },
+    {
+      "date": "2023-03-25",
+      "year": "2023",
+      "dsmId": 1679787274,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43890,
+        "occupiedKm2": 65065,
+        "liberatedKm2": 42739,
+        "contestedKm2": 383,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108955,
+        "pctOfUkraine": 18.05,
+        "deltaFromStartKm2": 65591,
+        "deltaFromPrevMonthKm2": 112,
+        "prevMonthDate": "2023-02-23"
+      }
+    },
+    {
+      "date": "2023-04-01",
+      "year": "2023",
+      "dsmId": 1680387436,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43890,
+        "occupiedKm2": 65068,
+        "liberatedKm2": 42762,
+        "contestedKm2": 372,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108958,
+        "pctOfUkraine": 18.05,
+        "deltaFromStartKm2": 65594,
+        "deltaFromPrevMonthKm2": 90,
+        "prevMonthDate": "2023-03-02"
+      }
+    },
+    {
+      "date": "2023-04-08",
+      "year": "2023",
+      "dsmId": 1680996033,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43890,
+        "occupiedKm2": 65071,
+        "liberatedKm2": 42761,
+        "contestedKm2": 381,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108961,
+        "pctOfUkraine": 18.05,
+        "deltaFromStartKm2": 65597,
+        "deltaFromPrevMonthKm2": 65,
+        "prevMonthDate": "2023-03-10"
+      }
+    },
+    {
+      "date": "2023-04-15",
+      "year": "2023",
+      "dsmId": 1681601141,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43890,
+        "occupiedKm2": 65090,
+        "liberatedKm2": 42756,
+        "contestedKm2": 367,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108980,
+        "pctOfUkraine": 18.06,
+        "deltaFromStartKm2": 65616,
+        "deltaFromPrevMonthKm2": 47,
+        "prevMonthDate": "2023-03-18"
+      }
+    },
+    {
+      "date": "2023-04-22",
+      "year": "2023",
+      "dsmId": 1682179200,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43890,
+        "occupiedKm2": 65097,
+        "liberatedKm2": 42757,
+        "contestedKm2": 374,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108987,
+        "pctOfUkraine": 18.06,
+        "deltaFromStartKm2": 65623,
+        "deltaFromPrevMonthKm2": 32,
+        "prevMonthDate": "2023-03-25"
+      }
+    },
+    {
+      "date": "2023-04-29",
+      "year": "2023",
+      "dsmId": 1682786945,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43890,
+        "occupiedKm2": 65088,
+        "liberatedKm2": 42756,
+        "contestedKm2": 380,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108978,
+        "pctOfUkraine": 18.06,
+        "deltaFromStartKm2": 65614,
+        "deltaFromPrevMonthKm2": 20,
+        "prevMonthDate": "2023-04-01"
+      }
+    },
+    {
+      "date": "2023-05-06",
+      "year": "2023",
+      "dsmId": 1683414506,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43889,
+        "occupiedKm2": 65109,
+        "liberatedKm2": 42804,
+        "contestedKm2": 409,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108998,
+        "pctOfUkraine": 18.06,
+        "deltaFromStartKm2": 65634,
+        "deltaFromPrevMonthKm2": 37,
+        "prevMonthDate": "2023-04-08"
+      }
+    },
+    {
+      "date": "2023-05-13",
+      "year": "2023",
+      "dsmId": 1684015842,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43889,
+        "occupiedKm2": 65091,
+        "liberatedKm2": 42820,
+        "contestedKm2": 404,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108980,
+        "pctOfUkraine": 18.06,
+        "deltaFromStartKm2": 65616,
+        "deltaFromPrevMonthKm2": 0,
+        "prevMonthDate": "2023-04-15"
+      }
+    },
+    {
+      "date": "2023-05-19",
+      "year": "2023",
+      "dsmId": 1684531924,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 65092,
+        "liberatedKm2": 42866,
+        "contestedKm2": 399,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108984,
+        "pctOfUkraine": 18.06,
+        "deltaFromStartKm2": 65620,
+        "deltaFromPrevMonthKm2": -3,
+        "prevMonthDate": "2023-04-22"
+      }
+    },
+    {
+      "date": "2023-05-21",
+      "year": "2023",
+      "dsmId": 1684709725,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 65093,
+        "liberatedKm2": 42872,
+        "contestedKm2": 392,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108985,
+        "pctOfUkraine": 18.06,
+        "deltaFromStartKm2": 65621,
+        "deltaFromPrevMonthKm2": -2,
+        "prevMonthDate": "2023-04-22"
+      }
+    },
+    {
+      "date": "2023-05-28",
+      "year": "2023",
+      "dsmId": 1685290853,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 65093,
+        "liberatedKm2": 42880,
+        "contestedKm2": 391,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108985,
+        "pctOfUkraine": 18.06,
+        "deltaFromStartKm2": 65621,
+        "deltaFromPrevMonthKm2": 7,
+        "prevMonthDate": "2023-04-29"
+      }
+    },
+    {
+      "date": "2023-06-04",
+      "year": "2023",
+      "dsmId": 1685919265,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 65091,
+        "liberatedKm2": 42889,
+        "contestedKm2": 398,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108983,
+        "pctOfUkraine": 18.06,
+        "deltaFromStartKm2": 65619,
+        "deltaFromPrevMonthKm2": -15,
+        "prevMonthDate": "2023-05-06"
+      }
+    },
+    {
+      "date": "2023-06-06",
+      "year": "2023",
+      "dsmId": 1686092638,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 65086,
+        "liberatedKm2": 42893,
+        "contestedKm2": 406,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108978,
+        "pctOfUkraine": 18.06,
+        "deltaFromStartKm2": 65614,
+        "deltaFromPrevMonthKm2": -20,
+        "prevMonthDate": "2023-05-06"
+      }
+    },
+    {
+      "date": "2023-06-11",
+      "year": "2023",
+      "dsmId": 1686509453,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64907,
+        "liberatedKm2": 42863,
+        "contestedKm2": 380,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108799,
+        "pctOfUkraine": 18.03,
+        "deltaFromStartKm2": 65435,
+        "deltaFromPrevMonthKm2": -181,
+        "prevMonthDate": "2023-05-13"
+      }
+    },
+    {
+      "date": "2023-06-18",
+      "year": "2023",
+      "dsmId": 1687129941,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64862,
+        "liberatedKm2": 42898,
+        "contestedKm2": 369,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108754,
+        "pctOfUkraine": 18.02,
+        "deltaFromStartKm2": 65390,
+        "deltaFromPrevMonthKm2": -230,
+        "prevMonthDate": "2023-05-19"
+      }
+    },
+    {
+      "date": "2023-06-25",
+      "year": "2023",
+      "dsmId": 1687682024,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64833,
+        "liberatedKm2": 42926,
+        "contestedKm2": 364,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108725,
+        "pctOfUkraine": 18.01,
+        "deltaFromStartKm2": 65361,
+        "deltaFromPrevMonthKm2": -260,
+        "prevMonthDate": "2023-05-28"
+      }
+    },
+    {
+      "date": "2023-07-02",
+      "year": "2023",
+      "dsmId": 1688322148,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43892,
+        "occupiedKm2": 64785,
+        "liberatedKm2": 43001,
+        "contestedKm2": 373,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108677,
+        "pctOfUkraine": 18.01,
+        "deltaFromStartKm2": 65313,
+        "deltaFromPrevMonthKm2": -306,
+        "prevMonthDate": "2023-06-04"
+      }
+    },
+    {
+      "date": "2023-07-09",
+      "year": "2023",
+      "dsmId": 1688929368,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43908,
+        "occupiedKm2": 64737,
+        "liberatedKm2": 43023,
+        "contestedKm2": 372,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108645,
+        "pctOfUkraine": 18,
+        "deltaFromStartKm2": 65281,
+        "deltaFromPrevMonthKm2": -154,
+        "prevMonthDate": "2023-06-11"
+      }
+    },
+    {
+      "date": "2023-07-16",
+      "year": "2023",
+      "dsmId": 1689527612,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43899,
+        "occupiedKm2": 64739,
+        "liberatedKm2": 43066,
+        "contestedKm2": 359,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108638,
+        "pctOfUkraine": 18,
+        "deltaFromStartKm2": 65274,
+        "deltaFromPrevMonthKm2": -116,
+        "prevMonthDate": "2023-06-18"
+      }
+    },
+    {
+      "date": "2023-07-23",
+      "year": "2023",
+      "dsmId": 1690091634,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43899,
+        "occupiedKm2": 64753,
+        "liberatedKm2": 43052,
+        "contestedKm2": 360,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108652,
+        "pctOfUkraine": 18,
+        "deltaFromStartKm2": 65288,
+        "deltaFromPrevMonthKm2": -73,
+        "prevMonthDate": "2023-06-25"
+      }
+    },
+    {
+      "date": "2023-07-30",
+      "year": "2023",
+      "dsmId": 1690739355,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43899,
+        "occupiedKm2": 64733,
+        "liberatedKm2": 43055,
+        "contestedKm2": 380,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108632,
+        "pctOfUkraine": 18,
+        "deltaFromStartKm2": 65268,
+        "deltaFromPrevMonthKm2": -45,
+        "prevMonthDate": "2023-07-02"
+      }
+    },
+    {
+      "date": "2023-08-06",
+      "year": "2023",
+      "dsmId": 1691356872,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43894,
+        "occupiedKm2": 64698,
+        "liberatedKm2": 43109,
+        "contestedKm2": 366,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108592,
+        "pctOfUkraine": 17.99,
+        "deltaFromStartKm2": 65228,
+        "deltaFromPrevMonthKm2": -53,
+        "prevMonthDate": "2023-07-09"
+      }
+    },
+    {
+      "date": "2023-08-13",
+      "year": "2023",
+      "dsmId": 1691916579,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43894,
+        "occupiedKm2": 64690,
+        "liberatedKm2": 43121,
+        "contestedKm2": 364,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108584,
+        "pctOfUkraine": 17.99,
+        "deltaFromStartKm2": 65220,
+        "deltaFromPrevMonthKm2": -54,
+        "prevMonthDate": "2023-07-16"
+      }
+    },
+    {
+      "date": "2023-08-20",
+      "year": "2023",
+      "dsmId": 1692564250,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64674,
+        "liberatedKm2": 43137,
+        "contestedKm2": 366,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108567,
+        "pctOfUkraine": 17.99,
+        "deltaFromStartKm2": 65203,
+        "deltaFromPrevMonthKm2": -85,
+        "prevMonthDate": "2023-07-23"
+      }
+    },
+    {
+      "date": "2023-08-27",
+      "year": "2023",
+      "dsmId": 1693169005,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64491,
+        "liberatedKm2": 43152,
+        "contestedKm2": 365,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108384,
+        "pctOfUkraine": 17.96,
+        "deltaFromStartKm2": 65020,
+        "deltaFromPrevMonthKm2": -248,
+        "prevMonthDate": "2023-07-30"
+      }
+    },
+    {
+      "date": "2023-08-28",
+      "year": "2023",
+      "dsmId": 1693255067,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64478,
+        "liberatedKm2": 43154,
+        "contestedKm2": 368,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108371,
+        "pctOfUkraine": 17.96,
+        "deltaFromStartKm2": 65007,
+        "deltaFromPrevMonthKm2": -261,
+        "prevMonthDate": "2023-07-30"
+      }
+    },
+    {
+      "date": "2023-09-03",
+      "year": "2023",
+      "dsmId": 1693773609,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64468,
+        "liberatedKm2": 43158,
+        "contestedKm2": 376,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108361,
+        "pctOfUkraine": 17.95,
+        "deltaFromStartKm2": 64997,
+        "deltaFromPrevMonthKm2": -231,
+        "prevMonthDate": "2023-08-06"
+      }
+    },
+    {
+      "date": "2023-09-10",
+      "year": "2023",
+      "dsmId": 1694377943,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64260,
+        "liberatedKm2": 43219,
+        "contestedKm2": 363,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108153,
+        "pctOfUkraine": 17.92,
+        "deltaFromStartKm2": 64789,
+        "deltaFromPrevMonthKm2": -431,
+        "prevMonthDate": "2023-08-13"
+      }
+    },
+    {
+      "date": "2023-09-17",
+      "year": "2023",
+      "dsmId": 1694971247,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64269,
+        "liberatedKm2": 43222,
+        "contestedKm2": 359,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108162,
+        "pctOfUkraine": 17.92,
+        "deltaFromStartKm2": 64798,
+        "deltaFromPrevMonthKm2": -405,
+        "prevMonthDate": "2023-08-20"
+      }
+    },
+    {
+      "date": "2023-09-24",
+      "year": "2023",
+      "dsmId": 1695587568,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64287,
+        "liberatedKm2": 43227,
+        "contestedKm2": 351,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108180,
+        "pctOfUkraine": 17.92,
+        "deltaFromStartKm2": 64816,
+        "deltaFromPrevMonthKm2": -204,
+        "prevMonthDate": "2023-08-27"
+      }
+    },
+    {
+      "date": "2023-10-01",
+      "year": "2023",
+      "dsmId": 1696184127,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64285,
+        "liberatedKm2": 43229,
+        "contestedKm2": 351,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108178,
+        "pctOfUkraine": 17.92,
+        "deltaFromStartKm2": 64814,
+        "deltaFromPrevMonthKm2": -183,
+        "prevMonthDate": "2023-09-03"
+      }
+    },
+    {
+      "date": "2023-10-08",
+      "year": "2023",
+      "dsmId": 1696792023,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64288,
+        "liberatedKm2": 43230,
+        "contestedKm2": 351,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108181,
+        "pctOfUkraine": 17.92,
+        "deltaFromStartKm2": 64817,
+        "deltaFromPrevMonthKm2": 28,
+        "prevMonthDate": "2023-09-10"
+      }
+    },
+    {
+      "date": "2023-10-16",
+      "year": "2023",
+      "dsmId": 1697483900,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64298,
+        "liberatedKm2": 43233,
+        "contestedKm2": 354,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108191,
+        "pctOfUkraine": 17.93,
+        "deltaFromStartKm2": 64827,
+        "deltaFromPrevMonthKm2": 29,
+        "prevMonthDate": "2023-09-17"
+      }
+    },
+    {
+      "date": "2023-10-23",
+      "year": "2023",
+      "dsmId": 1698093844,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64301,
+        "liberatedKm2": 43233,
+        "contestedKm2": 369,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108194,
+        "pctOfUkraine": 17.93,
+        "deltaFromStartKm2": 64830,
+        "deltaFromPrevMonthKm2": 14,
+        "prevMonthDate": "2023-09-24"
+      }
+    },
+    {
+      "date": "2023-10-30",
+      "year": "2023",
+      "dsmId": 1698702676,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64286,
+        "liberatedKm2": 43249,
+        "contestedKm2": 520,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108179,
+        "pctOfUkraine": 17.92,
+        "deltaFromStartKm2": 64815,
+        "deltaFromPrevMonthKm2": 1,
+        "prevMonthDate": "2023-10-01"
+      }
+    },
+    {
+      "date": "2023-11-07",
+      "year": "2023",
+      "dsmId": 1699383379,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43896,
+        "occupiedKm2": 64302,
+        "liberatedKm2": 43241,
+        "contestedKm2": 515,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108198,
+        "pctOfUkraine": 17.93,
+        "deltaFromStartKm2": 64834,
+        "deltaFromPrevMonthKm2": 17,
+        "prevMonthDate": "2023-10-08"
+      }
+    },
+    {
+      "date": "2023-11-14",
+      "year": "2023",
+      "dsmId": 1700002023,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43896,
+        "occupiedKm2": 64306,
+        "liberatedKm2": 43242,
+        "contestedKm2": 511,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108202,
+        "pctOfUkraine": 17.93,
+        "deltaFromStartKm2": 64838,
+        "deltaFromPrevMonthKm2": 11,
+        "prevMonthDate": "2023-10-16"
+      }
+    },
+    {
+      "date": "2023-11-21",
+      "year": "2023",
+      "dsmId": 1700602756,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64320,
+        "liberatedKm2": 43240,
+        "contestedKm2": 506,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108213,
+        "pctOfUkraine": 17.93,
+        "deltaFromStartKm2": 64849,
+        "deltaFromPrevMonthKm2": 19,
+        "prevMonthDate": "2023-10-23"
+      }
+    },
+    {
+      "date": "2023-11-29",
+      "year": "2023",
+      "dsmId": 1701267160,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64325,
+        "liberatedKm2": 43242,
+        "contestedKm2": 505,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108218,
+        "pctOfUkraine": 17.93,
+        "deltaFromStartKm2": 64854,
+        "deltaFromPrevMonthKm2": 39,
+        "prevMonthDate": "2023-10-30"
+      }
+    },
+    {
+      "date": "2023-12-06",
+      "year": "2023",
+      "dsmId": 1701898506,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64337,
+        "liberatedKm2": 43234,
+        "contestedKm2": 500,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108230,
+        "pctOfUkraine": 17.93,
+        "deltaFromStartKm2": 64866,
+        "deltaFromPrevMonthKm2": 32,
+        "prevMonthDate": "2023-11-07"
+      }
+    },
+    {
+      "date": "2023-12-13",
+      "year": "2023",
+      "dsmId": 1702508860,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64364,
+        "liberatedKm2": 43227,
+        "contestedKm2": 502,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108257,
+        "pctOfUkraine": 17.94,
+        "deltaFromStartKm2": 64893,
+        "deltaFromPrevMonthKm2": 55,
+        "prevMonthDate": "2023-11-14"
+      }
+    },
+    {
+      "date": "2023-12-20",
+      "year": "2023",
+      "dsmId": 1703109134,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64373,
+        "liberatedKm2": 43223,
+        "contestedKm2": 501,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108266,
+        "pctOfUkraine": 17.94,
+        "deltaFromStartKm2": 64902,
+        "deltaFromPrevMonthKm2": 53,
+        "prevMonthDate": "2023-11-21"
+      }
+    },
+    {
+      "date": "2023-12-27",
+      "year": "2023",
+      "dsmId": 1703710998,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64389,
+        "liberatedKm2": 43217,
+        "contestedKm2": 499,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108282,
+        "pctOfUkraine": 17.94,
+        "deltaFromStartKm2": 64918,
+        "deltaFromPrevMonthKm2": 64,
+        "prevMonthDate": "2023-11-29"
+      }
+    },
+    {
+      "date": "2024-01-03",
+      "year": "2024",
+      "dsmId": 1704318201,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64400,
+        "liberatedKm2": 43213,
+        "contestedKm2": 494,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108293,
+        "pctOfUkraine": 17.94,
+        "deltaFromStartKm2": 64929,
+        "deltaFromPrevMonthKm2": 63,
+        "prevMonthDate": "2023-12-06"
+      }
+    },
+    {
+      "date": "2024-01-11",
+      "year": "2024",
+      "dsmId": 1705010412,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64398,
+        "liberatedKm2": 43212,
+        "contestedKm2": 506,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108291,
+        "pctOfUkraine": 17.94,
+        "deltaFromStartKm2": 64927,
+        "deltaFromPrevMonthKm2": 34,
+        "prevMonthDate": "2023-12-13"
+      }
+    },
+    {
+      "date": "2024-01-18",
+      "year": "2024",
+      "dsmId": 1705610924,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64402,
+        "liberatedKm2": 43212,
+        "contestedKm2": 510,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108295,
+        "pctOfUkraine": 17.94,
+        "deltaFromStartKm2": 64931,
+        "deltaFromPrevMonthKm2": 29,
+        "prevMonthDate": "2023-12-20"
+      }
+    },
+    {
+      "date": "2024-01-25",
+      "year": "2024",
+      "dsmId": 1706219661,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64418,
+        "liberatedKm2": 43193,
+        "contestedKm2": 516,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108311,
+        "pctOfUkraine": 17.95,
+        "deltaFromStartKm2": 64947,
+        "deltaFromPrevMonthKm2": 29,
+        "prevMonthDate": "2023-12-27"
+      }
+    },
+    {
+      "date": "2024-02-01",
+      "year": "2024",
+      "dsmId": 1706823879,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64434,
+        "liberatedKm2": 43172,
+        "contestedKm2": 519,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108327,
+        "pctOfUkraine": 17.95,
+        "deltaFromStartKm2": 64963,
+        "deltaFromPrevMonthKm2": 34,
+        "prevMonthDate": "2024-01-03"
+      }
+    },
+    {
+      "date": "2024-02-08",
+      "year": "2024",
+      "dsmId": 1707424199,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64444,
+        "liberatedKm2": 43161,
+        "contestedKm2": 511,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108337,
+        "pctOfUkraine": 17.95,
+        "deltaFromStartKm2": 64973,
+        "deltaFromPrevMonthKm2": 46,
+        "prevMonthDate": "2024-01-11"
+      }
+    },
+    {
+      "date": "2024-02-15",
+      "year": "2024",
+      "dsmId": 1708024247,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64463,
+        "liberatedKm2": 43155,
+        "contestedKm2": 521,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108356,
+        "pctOfUkraine": 17.95,
+        "deltaFromStartKm2": 64992,
+        "deltaFromPrevMonthKm2": 61,
+        "prevMonthDate": "2024-01-18"
+      }
+    },
+    {
+      "date": "2024-02-17",
+      "year": "2024",
+      "dsmId": 1708173171,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64505,
+        "liberatedKm2": 43153,
+        "contestedKm2": 519,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108398,
+        "pctOfUkraine": 17.96,
+        "deltaFromStartKm2": 65034,
+        "deltaFromPrevMonthKm2": 103,
+        "prevMonthDate": "2024-01-18"
+      }
+    },
+    {
+      "date": "2024-02-22",
+      "year": "2024",
+      "dsmId": 1708638949,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64521,
+        "liberatedKm2": 43150,
+        "contestedKm2": 525,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108414,
+        "pctOfUkraine": 17.96,
+        "deltaFromStartKm2": 65050,
+        "deltaFromPrevMonthKm2": 103,
+        "prevMonthDate": "2024-01-25"
+      }
+    },
+    {
+      "date": "2024-02-29",
+      "year": "2024",
+      "dsmId": 1709243973,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64551,
+        "liberatedKm2": 43149,
+        "contestedKm2": 527,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108444,
+        "pctOfUkraine": 17.97,
+        "deltaFromStartKm2": 65080,
+        "deltaFromPrevMonthKm2": 117,
+        "prevMonthDate": "2024-02-01"
+      }
+    },
+    {
+      "date": "2024-03-07",
+      "year": "2024",
+      "dsmId": 1709846618,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64560,
+        "liberatedKm2": 43148,
+        "contestedKm2": 522,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108453,
+        "pctOfUkraine": 17.97,
+        "deltaFromStartKm2": 65089,
+        "deltaFromPrevMonthKm2": 116,
+        "prevMonthDate": "2024-02-08"
+      }
+    },
+    {
+      "date": "2024-03-14",
+      "year": "2024",
+      "dsmId": 1710452763,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64572,
+        "liberatedKm2": 43138,
+        "contestedKm2": 565,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108465,
+        "pctOfUkraine": 17.97,
+        "deltaFromStartKm2": 65101,
+        "deltaFromPrevMonthKm2": 109,
+        "prevMonthDate": "2024-02-15"
+      }
+    },
+    {
+      "date": "2024-03-21",
+      "year": "2024",
+      "dsmId": 1711057103,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64578,
+        "liberatedKm2": 43134,
+        "contestedKm2": 579,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108471,
+        "pctOfUkraine": 17.97,
+        "deltaFromStartKm2": 65107,
+        "deltaFromPrevMonthKm2": 57,
+        "prevMonthDate": "2024-02-22"
+      }
+    },
+    {
+      "date": "2024-03-28",
+      "year": "2024",
+      "dsmId": 1711659963,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64592,
+        "liberatedKm2": 43147,
+        "contestedKm2": 580,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108485,
+        "pctOfUkraine": 17.97,
+        "deltaFromStartKm2": 65121,
+        "deltaFromPrevMonthKm2": 41,
+        "prevMonthDate": "2024-02-29"
+      }
+    },
+    {
+      "date": "2024-04-04",
+      "year": "2024",
+      "dsmId": 1712263319,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64595,
+        "liberatedKm2": 43145,
+        "contestedKm2": 586,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108488,
+        "pctOfUkraine": 17.97,
+        "deltaFromStartKm2": 65124,
+        "deltaFromPrevMonthKm2": 35,
+        "prevMonthDate": "2024-03-07"
+      }
+    },
+    {
+      "date": "2024-04-11",
+      "year": "2024",
+      "dsmId": 1712866523,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64605,
+        "liberatedKm2": 43144,
+        "contestedKm2": 550,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108498,
+        "pctOfUkraine": 17.98,
+        "deltaFromStartKm2": 65134,
+        "deltaFromPrevMonthKm2": 33,
+        "prevMonthDate": "2024-03-14"
+      }
+    },
+    {
+      "date": "2024-04-18",
+      "year": "2024",
+      "dsmId": 1713473587,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64634,
+        "liberatedKm2": 43143,
+        "contestedKm2": 540,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108527,
+        "pctOfUkraine": 17.98,
+        "deltaFromStartKm2": 65163,
+        "deltaFromPrevMonthKm2": 56,
+        "prevMonthDate": "2024-03-21"
+      }
+    },
+    {
+      "date": "2024-04-25",
+      "year": "2024",
+      "dsmId": 1714082526,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64658,
+        "liberatedKm2": 43143,
+        "contestedKm2": 545,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108551,
+        "pctOfUkraine": 17.99,
+        "deltaFromStartKm2": 65187,
+        "deltaFromPrevMonthKm2": 66,
+        "prevMonthDate": "2024-03-28"
+      }
+    },
+    {
+      "date": "2024-05-02",
+      "year": "2024",
+      "dsmId": 1714688599,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64732,
+        "liberatedKm2": 43139,
+        "contestedKm2": 551,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108625,
+        "pctOfUkraine": 18,
+        "deltaFromStartKm2": 65261,
+        "deltaFromPrevMonthKm2": 137,
+        "prevMonthDate": "2024-04-04"
+      }
+    },
+    {
+      "date": "2024-05-09",
+      "year": "2024",
+      "dsmId": 1715298170,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64766,
+        "liberatedKm2": 43128,
+        "contestedKm2": 549,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108659,
+        "pctOfUkraine": 18,
+        "deltaFromStartKm2": 65295,
+        "deltaFromPrevMonthKm2": 161,
+        "prevMonthDate": "2024-04-11"
+      }
+    },
+    {
+      "date": "2024-05-10",
+      "year": "2024",
+      "dsmId": 1715378330,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64771,
+        "liberatedKm2": 43048,
+        "contestedKm2": 626,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108664,
+        "pctOfUkraine": 18,
+        "deltaFromStartKm2": 65300,
+        "deltaFromPrevMonthKm2": 166,
+        "prevMonthDate": "2024-04-11"
+      }
+    },
+    {
+      "date": "2024-05-16",
+      "year": "2024",
+      "dsmId": 1715852154,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64938,
+        "liberatedKm2": 42898,
+        "contestedKm2": 630,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108831,
+        "pctOfUkraine": 18.03,
+        "deltaFromStartKm2": 65467,
+        "deltaFromPrevMonthKm2": 304,
+        "prevMonthDate": "2024-04-18"
+      }
+    },
+    {
+      "date": "2024-05-23",
+      "year": "2024",
+      "dsmId": 1716501445,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 64994,
+        "liberatedKm2": 42857,
+        "contestedKm2": 641,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108887,
+        "pctOfUkraine": 18.04,
+        "deltaFromStartKm2": 65523,
+        "deltaFromPrevMonthKm2": 336,
+        "prevMonthDate": "2024-04-25"
+      }
+    },
+    {
+      "date": "2024-05-31",
+      "year": "2024",
+      "dsmId": 1717130347,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65030,
+        "liberatedKm2": 42848,
+        "contestedKm2": 638,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108923,
+        "pctOfUkraine": 18.05,
+        "deltaFromStartKm2": 65559,
+        "deltaFromPrevMonthKm2": 298,
+        "prevMonthDate": "2024-05-02"
+      }
+    },
+    {
+      "date": "2024-06-07",
+      "year": "2024",
+      "dsmId": 1717793323,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65051,
+        "liberatedKm2": 42839,
+        "contestedKm2": 639,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108944,
+        "pctOfUkraine": 18.05,
+        "deltaFromStartKm2": 65580,
+        "deltaFromPrevMonthKm2": 285,
+        "prevMonthDate": "2024-05-09"
+      }
+    },
+    {
+      "date": "2024-06-14",
+      "year": "2024",
+      "dsmId": 1718397860,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65088,
+        "liberatedKm2": 42838,
+        "contestedKm2": 634,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108981,
+        "pctOfUkraine": 18.06,
+        "deltaFromStartKm2": 65617,
+        "deltaFromPrevMonthKm2": 150,
+        "prevMonthDate": "2024-05-16"
+      }
+    },
+    {
+      "date": "2024-06-21",
+      "year": "2024",
+      "dsmId": 1718995519,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65103,
+        "liberatedKm2": 42840,
+        "contestedKm2": 634,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 108996,
+        "pctOfUkraine": 18.06,
+        "deltaFromStartKm2": 65632,
+        "deltaFromPrevMonthKm2": 109,
+        "prevMonthDate": "2024-05-23"
+      }
+    },
+    {
+      "date": "2024-06-28",
+      "year": "2024",
+      "dsmId": 1719608166,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65142,
+        "liberatedKm2": 42886,
+        "contestedKm2": 622,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 109035,
+        "pctOfUkraine": 18.07,
+        "deltaFromStartKm2": 65671,
+        "deltaFromPrevMonthKm2": 112,
+        "prevMonthDate": "2024-05-31"
+      }
+    },
+    {
+      "date": "2024-07-05",
+      "year": "2024",
+      "dsmId": 1720210845,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65183,
+        "liberatedKm2": 42883,
+        "contestedKm2": 623,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 109076,
+        "pctOfUkraine": 18.07,
+        "deltaFromStartKm2": 65712,
+        "deltaFromPrevMonthKm2": 132,
+        "prevMonthDate": "2024-06-07"
+      }
+    },
+    {
+      "date": "2024-07-12",
+      "year": "2024",
+      "dsmId": 1720814988,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65210,
+        "liberatedKm2": 42872,
+        "contestedKm2": 629,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 109103,
+        "pctOfUkraine": 18.08,
+        "deltaFromStartKm2": 65739,
+        "deltaFromPrevMonthKm2": 122,
+        "prevMonthDate": "2024-06-14"
+      }
+    },
+    {
+      "date": "2024-07-19",
+      "year": "2024",
+      "dsmId": 1721420777,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65239,
+        "liberatedKm2": 42865,
+        "contestedKm2": 630,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 109132,
+        "pctOfUkraine": 18.08,
+        "deltaFromStartKm2": 65768,
+        "deltaFromPrevMonthKm2": 136,
+        "prevMonthDate": "2024-06-21"
+      }
+    },
+    {
+      "date": "2024-07-26",
+      "year": "2024",
+      "dsmId": 1722023750,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65284,
+        "liberatedKm2": 42857,
+        "contestedKm2": 632,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 109177,
+        "pctOfUkraine": 18.09,
+        "deltaFromStartKm2": 65813,
+        "deltaFromPrevMonthKm2": 142,
+        "prevMonthDate": "2024-06-28"
+      }
+    },
+    {
+      "date": "2024-08-02",
+      "year": "2024",
+      "dsmId": 1722631168,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65330,
+        "liberatedKm2": 42848,
+        "contestedKm2": 652,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 109223,
+        "pctOfUkraine": 18.1,
+        "deltaFromStartKm2": 65859,
+        "deltaFromPrevMonthKm2": 147,
+        "prevMonthDate": "2024-07-05"
+      }
+    },
+    {
+      "date": "2024-08-06",
+      "year": "2024",
+      "dsmId": 1722977162,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65357,
+        "liberatedKm2": 42850,
+        "contestedKm2": 645,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 109250,
+        "pctOfUkraine": 18.1,
+        "deltaFromStartKm2": 65886,
+        "deltaFromPrevMonthKm2": 174,
+        "prevMonthDate": "2024-07-05"
+      }
+    },
+    {
+      "date": "2024-08-09",
+      "year": "2024",
+      "dsmId": 1723228327,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65382,
+        "liberatedKm2": 42847,
+        "contestedKm2": 761,
+        "crossBorderKm2": 143,
+        "totalRuKm2": 109275,
+        "pctOfUkraine": 18.11,
+        "deltaFromStartKm2": 65911,
+        "deltaFromPrevMonthKm2": 172,
+        "prevMonthDate": "2024-07-12"
+      }
+    },
+    {
+      "date": "2024-08-16",
+      "year": "2024",
+      "dsmId": 1723839267,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65464,
+        "liberatedKm2": 42819,
+        "contestedKm2": 1293,
+        "crossBorderKm2": 534,
+        "totalRuKm2": 109357,
+        "pctOfUkraine": 18.12,
+        "deltaFromStartKm2": 65993,
+        "deltaFromPrevMonthKm2": 225,
+        "prevMonthDate": "2024-07-19"
+      }
+    },
+    {
+      "date": "2024-08-20",
+      "year": "2024",
+      "dsmId": 1724184993,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65521,
+        "liberatedKm2": 42827,
+        "contestedKm2": 1262,
+        "crossBorderKm2": 644,
+        "totalRuKm2": 109414,
+        "pctOfUkraine": 18.13,
+        "deltaFromStartKm2": 66050,
+        "deltaFromPrevMonthKm2": 282,
+        "prevMonthDate": "2024-07-19"
+      }
+    },
+    {
+      "date": "2024-08-23",
+      "year": "2024",
+      "dsmId": 1724445676,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65536,
+        "liberatedKm2": 42828,
+        "contestedKm2": 1093,
+        "crossBorderKm2": 818,
+        "totalRuKm2": 109429,
+        "pctOfUkraine": 18.13,
+        "deltaFromStartKm2": 66065,
+        "deltaFromPrevMonthKm2": 252,
+        "prevMonthDate": "2024-07-26"
+      }
+    },
+    {
+      "date": "2024-08-30",
+      "year": "2024",
+      "dsmId": 1725050511,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65657,
+        "liberatedKm2": 42807,
+        "contestedKm2": 1092,
+        "crossBorderKm2": 807,
+        "totalRuKm2": 109550,
+        "pctOfUkraine": 18.15,
+        "deltaFromStartKm2": 66186,
+        "deltaFromPrevMonthKm2": 327,
+        "prevMonthDate": "2024-08-02"
+      }
+    },
+    {
+      "date": "2024-09-06",
+      "year": "2024",
+      "dsmId": 1725654859,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65757,
+        "liberatedKm2": 42754,
+        "contestedKm2": 1032,
+        "crossBorderKm2": 891,
+        "totalRuKm2": 109650,
+        "pctOfUkraine": 18.17,
+        "deltaFromStartKm2": 66286,
+        "deltaFromPrevMonthKm2": 400,
+        "prevMonthDate": "2024-08-06"
+      }
+    },
+    {
+      "date": "2024-09-14",
+      "year": "2024",
+      "dsmId": 1726316720,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65863,
+        "liberatedKm2": 42726,
+        "contestedKm2": 1068,
+        "crossBorderKm2": 806,
+        "totalRuKm2": 109756,
+        "pctOfUkraine": 18.19,
+        "deltaFromStartKm2": 66392,
+        "deltaFromPrevMonthKm2": 399,
+        "prevMonthDate": "2024-08-16"
+      }
+    },
+    {
+      "date": "2024-09-21",
+      "year": "2024",
+      "dsmId": 1726958541,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 65966,
+        "liberatedKm2": 42688,
+        "contestedKm2": 1080,
+        "crossBorderKm2": 790,
+        "totalRuKm2": 109859,
+        "pctOfUkraine": 18.2,
+        "deltaFromStartKm2": 66495,
+        "deltaFromPrevMonthKm2": 430,
+        "prevMonthDate": "2024-08-23"
+      }
+    },
+    {
+      "date": "2024-09-28",
+      "year": "2024",
+      "dsmId": 1727539866,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 66062,
+        "liberatedKm2": 42680,
+        "contestedKm2": 1056,
+        "crossBorderKm2": 781,
+        "totalRuKm2": 109955,
+        "pctOfUkraine": 18.22,
+        "deltaFromStartKm2": 66591,
+        "deltaFromPrevMonthKm2": 405,
+        "prevMonthDate": "2024-08-30"
+      }
+    },
+    {
+      "date": "2024-10-01",
+      "year": "2024",
+      "dsmId": 1727819282,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 66090,
+        "liberatedKm2": 42677,
+        "contestedKm2": 1033,
+        "crossBorderKm2": 775,
+        "totalRuKm2": 109983,
+        "pctOfUkraine": 18.22,
+        "deltaFromStartKm2": 66619,
+        "deltaFromPrevMonthKm2": 433,
+        "prevMonthDate": "2024-08-30"
+      }
+    },
+    {
+      "date": "2024-10-05",
+      "year": "2024",
+      "dsmId": 1728160629,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 66145,
+        "liberatedKm2": 42656,
+        "contestedKm2": 1029,
+        "crossBorderKm2": 775,
+        "totalRuKm2": 110038,
+        "pctOfUkraine": 18.23,
+        "deltaFromStartKm2": 66674,
+        "deltaFromPrevMonthKm2": 388,
+        "prevMonthDate": "2024-09-06"
+      }
+    },
+    {
+      "date": "2024-10-12",
+      "year": "2024",
+      "dsmId": 1728766395,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 66204,
+        "liberatedKm2": 42645,
+        "contestedKm2": 1019,
+        "crossBorderKm2": 690,
+        "totalRuKm2": 110097,
+        "pctOfUkraine": 18.24,
+        "deltaFromStartKm2": 66733,
+        "deltaFromPrevMonthKm2": 341,
+        "prevMonthDate": "2024-09-14"
+      }
+    },
+    {
+      "date": "2024-10-19",
+      "year": "2024",
+      "dsmId": 1729369559,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 66285,
+        "liberatedKm2": 42609,
+        "contestedKm2": 1034,
+        "crossBorderKm2": 649,
+        "totalRuKm2": 110178,
+        "pctOfUkraine": 18.25,
+        "deltaFromStartKm2": 66814,
+        "deltaFromPrevMonthKm2": 319,
+        "prevMonthDate": "2024-09-21"
+      }
+    },
+    {
+      "date": "2024-10-26",
+      "year": "2024",
+      "dsmId": 1729973396,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43893,
+        "occupiedKm2": 66439,
+        "liberatedKm2": 42552,
+        "contestedKm2": 1066,
+        "crossBorderKm2": 615,
+        "totalRuKm2": 110332,
+        "pctOfUkraine": 18.28,
+        "deltaFromStartKm2": 66968,
+        "deltaFromPrevMonthKm2": 377,
+        "prevMonthDate": "2024-09-28"
+      }
+    },
+    {
+      "date": "2024-11-02",
+      "year": "2024",
+      "dsmId": 1730581801,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 66643,
+        "liberatedKm2": 42526,
+        "contestedKm2": 1027,
+        "crossBorderKm2": 613,
+        "totalRuKm2": 110531,
+        "pctOfUkraine": 18.31,
+        "deltaFromStartKm2": 67167,
+        "deltaFromPrevMonthKm2": 493,
+        "prevMonthDate": "2024-10-05"
+      }
+    },
+    {
+      "date": "2024-11-09",
+      "year": "2024",
+      "dsmId": 1731189311,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 66795,
+        "liberatedKm2": 42488,
+        "contestedKm2": 1043,
+        "crossBorderKm2": 613,
+        "totalRuKm2": 110683,
+        "pctOfUkraine": 18.34,
+        "deltaFromStartKm2": 67319,
+        "deltaFromPrevMonthKm2": 586,
+        "prevMonthDate": "2024-10-12"
+      }
+    },
+    {
+      "date": "2024-11-16",
+      "year": "2024",
+      "dsmId": 1731793824,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 66938,
+        "liberatedKm2": 42421,
+        "contestedKm2": 1004,
+        "crossBorderKm2": 592,
+        "totalRuKm2": 110826,
+        "pctOfUkraine": 18.36,
+        "deltaFromStartKm2": 67462,
+        "deltaFromPrevMonthKm2": 648,
+        "prevMonthDate": "2024-10-19"
+      }
+    },
+    {
+      "date": "2024-11-23",
+      "year": "2024",
+      "dsmId": 1732395180,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 67129,
+        "liberatedKm2": 42405,
+        "contestedKm2": 966,
+        "crossBorderKm2": 545,
+        "totalRuKm2": 111017,
+        "pctOfUkraine": 18.39,
+        "deltaFromStartKm2": 67653,
+        "deltaFromPrevMonthKm2": 685,
+        "prevMonthDate": "2024-10-26"
+      }
+    },
+    {
+      "date": "2024-11-30",
+      "year": "2024",
+      "dsmId": 1733001699,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 67314,
+        "liberatedKm2": 42348,
+        "contestedKm2": 931,
+        "crossBorderKm2": 536,
+        "totalRuKm2": 111202,
+        "pctOfUkraine": 18.42,
+        "deltaFromStartKm2": 67838,
+        "deltaFromPrevMonthKm2": 671,
+        "prevMonthDate": "2024-11-02"
+      }
+    },
+    {
+      "date": "2024-12-07",
+      "year": "2024",
+      "dsmId": 1733613350,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 67406,
+        "liberatedKm2": 42316,
+        "contestedKm2": 915,
+        "crossBorderKm2": 534,
+        "totalRuKm2": 111294,
+        "pctOfUkraine": 18.44,
+        "deltaFromStartKm2": 67930,
+        "deltaFromPrevMonthKm2": 611,
+        "prevMonthDate": "2024-11-09"
+      }
+    },
+    {
+      "date": "2024-12-14",
+      "year": "2024",
+      "dsmId": 1734202053,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 67520,
+        "liberatedKm2": 42344,
+        "contestedKm2": 885,
+        "crossBorderKm2": 511,
+        "totalRuKm2": 111408,
+        "pctOfUkraine": 18.46,
+        "deltaFromStartKm2": 68044,
+        "deltaFromPrevMonthKm2": 582,
+        "prevMonthDate": "2024-11-16"
+      }
+    },
+    {
+      "date": "2024-12-21",
+      "year": "2024",
+      "dsmId": 1734816028,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 67589,
+        "liberatedKm2": 42327,
+        "contestedKm2": 899,
+        "crossBorderKm2": 484,
+        "totalRuKm2": 111477,
+        "pctOfUkraine": 18.47,
+        "deltaFromStartKm2": 68113,
+        "deltaFromPrevMonthKm2": 460,
+        "prevMonthDate": "2024-11-23"
+      }
+    },
+    {
+      "date": "2024-12-28",
+      "year": "2024",
+      "dsmId": 1735422153,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 67673,
+        "liberatedKm2": 42313,
+        "contestedKm2": 886,
+        "crossBorderKm2": 483,
+        "totalRuKm2": 111561,
+        "pctOfUkraine": 18.48,
+        "deltaFromStartKm2": 68197,
+        "deltaFromPrevMonthKm2": 359,
+        "prevMonthDate": "2024-11-30"
+      }
+    },
+    {
+      "date": "2025-01-04",
+      "year": "2025",
+      "dsmId": 1736026910,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 67726,
+        "liberatedKm2": 42308,
+        "contestedKm2": 876,
+        "crossBorderKm2": 483,
+        "totalRuKm2": 111614,
+        "pctOfUkraine": 18.49,
+        "deltaFromStartKm2": 68250,
+        "deltaFromPrevMonthKm2": 320,
+        "prevMonthDate": "2024-12-07"
+      }
+    },
+    {
+      "date": "2025-01-06",
+      "year": "2025",
+      "dsmId": 1736197748,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 67743,
+        "liberatedKm2": 42291,
+        "contestedKm2": 903,
+        "crossBorderKm2": 483,
+        "totalRuKm2": 111631,
+        "pctOfUkraine": 18.5,
+        "deltaFromStartKm2": 68267,
+        "deltaFromPrevMonthKm2": 337,
+        "prevMonthDate": "2024-12-07"
+      }
+    },
+    {
+      "date": "2025-01-11",
+      "year": "2025",
+      "dsmId": 1736623460,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 67795,
+        "liberatedKm2": 42282,
+        "contestedKm2": 922,
+        "crossBorderKm2": 426,
+        "totalRuKm2": 111683,
+        "pctOfUkraine": 18.5,
+        "deltaFromStartKm2": 68319,
+        "deltaFromPrevMonthKm2": 275,
+        "prevMonthDate": "2024-12-14"
+      }
+    },
+    {
+      "date": "2025-01-18",
+      "year": "2025",
+      "dsmId": 1737234261,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 67875,
+        "liberatedKm2": 42276,
+        "contestedKm2": 920,
+        "crossBorderKm2": 426,
+        "totalRuKm2": 111763,
+        "pctOfUkraine": 18.52,
+        "deltaFromStartKm2": 68399,
+        "deltaFromPrevMonthKm2": 286,
+        "prevMonthDate": "2024-12-21"
+      }
+    },
+    {
+      "date": "2025-01-25",
+      "year": "2025",
+      "dsmId": 1737841304,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 67968,
+        "liberatedKm2": 42227,
+        "contestedKm2": 932,
+        "crossBorderKm2": 430,
+        "totalRuKm2": 111856,
+        "pctOfUkraine": 18.53,
+        "deltaFromStartKm2": 68492,
+        "deltaFromPrevMonthKm2": 295,
+        "prevMonthDate": "2024-12-28"
+      }
+    },
+    {
+      "date": "2025-01-27",
+      "year": "2025",
+      "dsmId": 1738012520,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 67980,
+        "liberatedKm2": 42212,
+        "contestedKm2": 926,
+        "crossBorderKm2": 430,
+        "totalRuKm2": 111868,
+        "pctOfUkraine": 18.54,
+        "deltaFromStartKm2": 68504,
+        "deltaFromPrevMonthKm2": 307,
+        "prevMonthDate": "2024-12-28"
+      }
+    },
+    {
+      "date": "2025-02-01",
+      "year": "2025",
+      "dsmId": 1738446489,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68024,
+        "liberatedKm2": 42205,
+        "contestedKm2": 930,
+        "crossBorderKm2": 430,
+        "totalRuKm2": 111912,
+        "pctOfUkraine": 18.54,
+        "deltaFromStartKm2": 68548,
+        "deltaFromPrevMonthKm2": 298,
+        "prevMonthDate": "2025-01-04"
+      }
+    },
+    {
+      "date": "2025-02-08",
+      "year": "2025",
+      "dsmId": 1739050074,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68050,
+        "liberatedKm2": 42189,
+        "contestedKm2": 922,
+        "crossBorderKm2": 439,
+        "totalRuKm2": 111938,
+        "pctOfUkraine": 18.55,
+        "deltaFromStartKm2": 68574,
+        "deltaFromPrevMonthKm2": 255,
+        "prevMonthDate": "2025-01-11"
+      }
+    },
+    {
+      "date": "2025-02-15",
+      "year": "2025",
+      "dsmId": 1739656164,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68102,
+        "liberatedKm2": 42173,
+        "contestedKm2": 923,
+        "crossBorderKm2": 422,
+        "totalRuKm2": 111990,
+        "pctOfUkraine": 18.56,
+        "deltaFromStartKm2": 68626,
+        "deltaFromPrevMonthKm2": 227,
+        "prevMonthDate": "2025-01-18"
+      }
+    },
+    {
+      "date": "2025-02-22",
+      "year": "2025",
+      "dsmId": 1740258639,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68190,
+        "liberatedKm2": 42171,
+        "contestedKm2": 904,
+        "crossBorderKm2": 417,
+        "totalRuKm2": 112078,
+        "pctOfUkraine": 18.57,
+        "deltaFromStartKm2": 68714,
+        "deltaFromPrevMonthKm2": 222,
+        "prevMonthDate": "2025-01-25"
+      }
+    },
+    {
+      "date": "2025-03-01",
+      "year": "2025",
+      "dsmId": 1740817796,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68216,
+        "liberatedKm2": 42177,
+        "contestedKm2": 897,
+        "crossBorderKm2": 396,
+        "totalRuKm2": 112104,
+        "pctOfUkraine": 18.57,
+        "deltaFromStartKm2": 68740,
+        "deltaFromPrevMonthKm2": 192,
+        "prevMonthDate": "2025-02-01"
+      }
+    },
+    {
+      "date": "2025-03-09",
+      "year": "2025",
+      "dsmId": 1741541766,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68230,
+        "liberatedKm2": 42210,
+        "contestedKm2": 870,
+        "crossBorderKm2": 288,
+        "totalRuKm2": 112118,
+        "pctOfUkraine": 18.58,
+        "deltaFromStartKm2": 68754,
+        "deltaFromPrevMonthKm2": 180,
+        "prevMonthDate": "2025-02-08"
+      }
+    },
+    {
+      "date": "2025-03-14",
+      "year": "2025",
+      "dsmId": 1741941622,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68246,
+        "liberatedKm2": 42215,
+        "contestedKm2": 812,
+        "crossBorderKm2": 139,
+        "totalRuKm2": 112134,
+        "pctOfUkraine": 18.58,
+        "deltaFromStartKm2": 68770,
+        "deltaFromPrevMonthKm2": 144,
+        "prevMonthDate": "2025-02-15"
+      }
+    },
+    {
+      "date": "2025-03-16",
+      "year": "2025",
+      "dsmId": 1742158739,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68253,
+        "liberatedKm2": 42204,
+        "contestedKm2": 817,
+        "crossBorderKm2": 108,
+        "totalRuKm2": 112141,
+        "pctOfUkraine": 18.58,
+        "deltaFromStartKm2": 68777,
+        "deltaFromPrevMonthKm2": 151,
+        "prevMonthDate": "2025-02-15"
+      }
+    },
+    {
+      "date": "2025-03-23",
+      "year": "2025",
+      "dsmId": 1742724340,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68303,
+        "liberatedKm2": 42165,
+        "contestedKm2": 821,
+        "crossBorderKm2": 79,
+        "totalRuKm2": 112191,
+        "pctOfUkraine": 18.59,
+        "deltaFromStartKm2": 68827,
+        "deltaFromPrevMonthKm2": 113,
+        "prevMonthDate": "2025-02-22"
+      }
+    },
+    {
+      "date": "2025-03-30",
+      "year": "2025",
+      "dsmId": 1743364685,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68351,
+        "liberatedKm2": 42138,
+        "contestedKm2": 824,
+        "crossBorderKm2": 67,
+        "totalRuKm2": 112239,
+        "pctOfUkraine": 18.6,
+        "deltaFromStartKm2": 68875,
+        "deltaFromPrevMonthKm2": 135,
+        "prevMonthDate": "2025-03-01"
+      }
+    },
+    {
+      "date": "2025-04-06",
+      "year": "2025",
+      "dsmId": 1743967548,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68373,
+        "liberatedKm2": 42112,
+        "contestedKm2": 853,
+        "crossBorderKm2": 62,
+        "totalRuKm2": 112261,
+        "pctOfUkraine": 18.6,
+        "deltaFromStartKm2": 68897,
+        "deltaFromPrevMonthKm2": 143,
+        "prevMonthDate": "2025-03-09"
+      }
+    },
+    {
+      "date": "2025-04-13",
+      "year": "2025",
+      "dsmId": 1744575638,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68442,
+        "liberatedKm2": 42087,
+        "contestedKm2": 872,
+        "crossBorderKm2": 37,
+        "totalRuKm2": 112330,
+        "pctOfUkraine": 18.61,
+        "deltaFromStartKm2": 68966,
+        "deltaFromPrevMonthKm2": 196,
+        "prevMonthDate": "2025-03-14"
+      }
+    },
+    {
+      "date": "2025-04-20",
+      "year": "2025",
+      "dsmId": 1745161527,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68489,
+        "liberatedKm2": 42070,
+        "contestedKm2": 861,
+        "crossBorderKm2": 32,
+        "totalRuKm2": 112377,
+        "pctOfUkraine": 18.62,
+        "deltaFromStartKm2": 69013,
+        "deltaFromPrevMonthKm2": 186,
+        "prevMonthDate": "2025-03-23"
+      }
+    },
+    {
+      "date": "2025-04-27",
+      "year": "2025",
+      "dsmId": 1745772313,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68514,
+        "liberatedKm2": 42068,
+        "contestedKm2": 852,
+        "crossBorderKm2": 17,
+        "totalRuKm2": 112402,
+        "pctOfUkraine": 18.62,
+        "deltaFromStartKm2": 69038,
+        "deltaFromPrevMonthKm2": 163,
+        "prevMonthDate": "2025-03-30"
+      }
+    },
+    {
+      "date": "2025-05-04",
+      "year": "2025",
+      "dsmId": 1746346970,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68572,
+        "liberatedKm2": 42045,
+        "contestedKm2": 904,
+        "crossBorderKm2": 17,
+        "totalRuKm2": 112460,
+        "pctOfUkraine": 18.63,
+        "deltaFromStartKm2": 69096,
+        "deltaFromPrevMonthKm2": 199,
+        "prevMonthDate": "2025-04-06"
+      }
+    },
+    {
+      "date": "2025-05-11",
+      "year": "2025",
+      "dsmId": 1746992459,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68616,
+        "liberatedKm2": 42036,
+        "contestedKm2": 931,
+        "crossBorderKm2": 17,
+        "totalRuKm2": 112504,
+        "pctOfUkraine": 18.64,
+        "deltaFromStartKm2": 69140,
+        "deltaFromPrevMonthKm2": 174,
+        "prevMonthDate": "2025-04-13"
+      }
+    },
+    {
+      "date": "2025-05-18",
+      "year": "2025",
+      "dsmId": 1747600193,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68682,
+        "liberatedKm2": 42020,
+        "contestedKm2": 955,
+        "crossBorderKm2": 17,
+        "totalRuKm2": 112570,
+        "pctOfUkraine": 18.65,
+        "deltaFromStartKm2": 69206,
+        "deltaFromPrevMonthKm2": 193,
+        "prevMonthDate": "2025-04-20"
+      }
+    },
+    {
+      "date": "2025-05-25",
+      "year": "2025",
+      "dsmId": 1748205549,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68874,
+        "liberatedKm2": 42014,
+        "contestedKm2": 930,
+        "crossBorderKm2": 17,
+        "totalRuKm2": 112762,
+        "pctOfUkraine": 18.68,
+        "deltaFromStartKm2": 69398,
+        "deltaFromPrevMonthKm2": 360,
+        "prevMonthDate": "2025-04-27"
+      }
+    },
+    {
+      "date": "2025-06-01",
+      "year": "2025",
+      "dsmId": 1748806839,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 68998,
+        "liberatedKm2": 41960,
+        "contestedKm2": 970,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 112886,
+        "pctOfUkraine": 18.7,
+        "deltaFromStartKm2": 69522,
+        "deltaFromPrevMonthKm2": 426,
+        "prevMonthDate": "2025-05-04"
+      }
+    },
+    {
+      "date": "2025-06-08",
+      "year": "2025",
+      "dsmId": 1749408349,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 69144,
+        "liberatedKm2": 41947,
+        "contestedKm2": 973,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 113032,
+        "pctOfUkraine": 18.73,
+        "deltaFromStartKm2": 69668,
+        "deltaFromPrevMonthKm2": 528,
+        "prevMonthDate": "2025-05-11"
+      }
+    },
+    {
+      "date": "2025-06-15",
+      "year": "2025",
+      "dsmId": 1750017641,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 69252,
+        "liberatedKm2": 41918,
+        "contestedKm2": 1013,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 113140,
+        "pctOfUkraine": 18.75,
+        "deltaFromStartKm2": 69776,
+        "deltaFromPrevMonthKm2": 570,
+        "prevMonthDate": "2025-05-18"
+      }
+    },
+    {
+      "date": "2025-06-22",
+      "year": "2025",
+      "dsmId": 1750589573,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 69358,
+        "liberatedKm2": 41913,
+        "contestedKm2": 1054,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 113246,
+        "pctOfUkraine": 18.76,
+        "deltaFromStartKm2": 69882,
+        "deltaFromPrevMonthKm2": 484,
+        "prevMonthDate": "2025-05-25"
+      }
+    },
+    {
+      "date": "2025-06-29",
+      "year": "2025",
+      "dsmId": 1751229744,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 69472,
+        "liberatedKm2": 41891,
+        "contestedKm2": 1031,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 113360,
+        "pctOfUkraine": 18.78,
+        "deltaFromStartKm2": 69996,
+        "deltaFromPrevMonthKm2": 474,
+        "prevMonthDate": "2025-06-01"
+      }
+    },
+    {
+      "date": "2025-07-06",
+      "year": "2025",
+      "dsmId": 1751832373,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 69694,
+        "liberatedKm2": 41801,
+        "contestedKm2": 972,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 113582,
+        "pctOfUkraine": 18.82,
+        "deltaFromStartKm2": 70218,
+        "deltaFromPrevMonthKm2": 550,
+        "prevMonthDate": "2025-06-08"
+      }
+    },
+    {
+      "date": "2025-07-13",
+      "year": "2025",
+      "dsmId": 1752434269,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 69848,
+        "liberatedKm2": 41753,
+        "contestedKm2": 975,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 113736,
+        "pctOfUkraine": 18.84,
+        "deltaFromStartKm2": 70372,
+        "deltaFromPrevMonthKm2": 596,
+        "prevMonthDate": "2025-06-15"
+      }
+    },
+    {
+      "date": "2025-07-20",
+      "year": "2025",
+      "dsmId": 1753041538,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 69939,
+        "liberatedKm2": 41736,
+        "contestedKm2": 1002,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 113827,
+        "pctOfUkraine": 18.86,
+        "deltaFromStartKm2": 70463,
+        "deltaFromPrevMonthKm2": 581,
+        "prevMonthDate": "2025-06-22"
+      }
+    },
+    {
+      "date": "2025-07-27",
+      "year": "2025",
+      "dsmId": 1753646472,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70044,
+        "liberatedKm2": 41701,
+        "contestedKm2": 1026,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 113932,
+        "pctOfUkraine": 18.88,
+        "deltaFromStartKm2": 70568,
+        "deltaFromPrevMonthKm2": 572,
+        "prevMonthDate": "2025-06-29"
+      }
+    },
+    {
+      "date": "2025-08-03",
+      "year": "2025",
+      "dsmId": 1754251105,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70143,
+        "liberatedKm2": 41685,
+        "contestedKm2": 1028,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114031,
+        "pctOfUkraine": 18.89,
+        "deltaFromStartKm2": 70667,
+        "deltaFromPrevMonthKm2": 449,
+        "prevMonthDate": "2025-07-06"
+      }
+    },
+    {
+      "date": "2025-08-10",
+      "year": "2025",
+      "dsmId": 1754856012,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70288,
+        "liberatedKm2": 41672,
+        "contestedKm2": 1014,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114176,
+        "pctOfUkraine": 18.92,
+        "deltaFromStartKm2": 70812,
+        "deltaFromPrevMonthKm2": 440,
+        "prevMonthDate": "2025-07-13"
+      }
+    },
+    {
+      "date": "2025-08-15",
+      "year": "2025",
+      "dsmId": 1755275833,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70340,
+        "liberatedKm2": 41702,
+        "contestedKm2": 1013,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114228,
+        "pctOfUkraine": 18.93,
+        "deltaFromStartKm2": 70864,
+        "deltaFromPrevMonthKm2": 492,
+        "prevMonthDate": "2025-07-13"
+      }
+    },
+    {
+      "date": "2025-08-17",
+      "year": "2025",
+      "dsmId": 1755448336,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70364,
+        "liberatedKm2": 41678,
+        "contestedKm2": 1021,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114252,
+        "pctOfUkraine": 18.93,
+        "deltaFromStartKm2": 70888,
+        "deltaFromPrevMonthKm2": 425,
+        "prevMonthDate": "2025-07-20"
+      }
+    },
+    {
+      "date": "2025-08-24",
+      "year": "2025",
+      "dsmId": 1756066782,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70485,
+        "liberatedKm2": 41633,
+        "contestedKm2": 1014,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114373,
+        "pctOfUkraine": 18.95,
+        "deltaFromStartKm2": 71009,
+        "deltaFromPrevMonthKm2": 441,
+        "prevMonthDate": "2025-07-27"
+      }
+    },
+    {
+      "date": "2025-08-31",
+      "year": "2025",
+      "dsmId": 1756672011,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70562,
+        "liberatedKm2": 41622,
+        "contestedKm2": 1001,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114450,
+        "pctOfUkraine": 18.96,
+        "deltaFromStartKm2": 71086,
+        "deltaFromPrevMonthKm2": 419,
+        "prevMonthDate": "2025-08-03"
+      }
+    },
+    {
+      "date": "2025-09-07",
+      "year": "2025",
+      "dsmId": 1757274956,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70630,
+        "liberatedKm2": 41549,
+        "contestedKm2": 1090,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114518,
+        "pctOfUkraine": 18.97,
+        "deltaFromStartKm2": 71154,
+        "deltaFromPrevMonthKm2": 342,
+        "prevMonthDate": "2025-08-10"
+      }
+    },
+    {
+      "date": "2025-09-14",
+      "year": "2025",
+      "dsmId": 1757882511,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70671,
+        "liberatedKm2": 41528,
+        "contestedKm2": 1149,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114559,
+        "pctOfUkraine": 18.98,
+        "deltaFromStartKm2": 71195,
+        "deltaFromPrevMonthKm2": 331,
+        "prevMonthDate": "2025-08-15"
+      }
+    },
+    {
+      "date": "2025-09-21",
+      "year": "2025",
+      "dsmId": 1758484976,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70733,
+        "liberatedKm2": 41495,
+        "contestedKm2": 1168,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114621,
+        "pctOfUkraine": 18.99,
+        "deltaFromStartKm2": 71257,
+        "deltaFromPrevMonthKm2": 248,
+        "prevMonthDate": "2025-08-24"
+      }
+    },
+    {
+      "date": "2025-09-28",
+      "year": "2025",
+      "dsmId": 1759085767,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70796,
+        "liberatedKm2": 41474,
+        "contestedKm2": 1208,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114684,
+        "pctOfUkraine": 19,
+        "deltaFromStartKm2": 71320,
+        "deltaFromPrevMonthKm2": 234,
+        "prevMonthDate": "2025-08-31"
+      }
+    },
+    {
+      "date": "2025-10-05",
+      "year": "2025",
+      "dsmId": 1759690867,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70864,
+        "liberatedKm2": 41469,
+        "contestedKm2": 1180,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114752,
+        "pctOfUkraine": 19.01,
+        "deltaFromStartKm2": 71388,
+        "deltaFromPrevMonthKm2": 234,
+        "prevMonthDate": "2025-09-07"
+      }
+    },
+    {
+      "date": "2025-10-12",
+      "year": "2025",
+      "dsmId": 1760298328,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70920,
+        "liberatedKm2": 41454,
+        "contestedKm2": 1199,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114808,
+        "pctOfUkraine": 19.02,
+        "deltaFromStartKm2": 71444,
+        "deltaFromPrevMonthKm2": 249,
+        "prevMonthDate": "2025-09-14"
+      }
+    },
+    {
+      "date": "2025-10-19",
+      "year": "2025",
+      "dsmId": 1760901401,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 70980,
+        "liberatedKm2": 41411,
+        "contestedKm2": 1251,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114868,
+        "pctOfUkraine": 19.03,
+        "deltaFromStartKm2": 71504,
+        "deltaFromPrevMonthKm2": 247,
+        "prevMonthDate": "2025-09-21"
+      }
+    },
+    {
+      "date": "2025-10-26",
+      "year": "2025",
+      "dsmId": 1761509874,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43888,
+        "occupiedKm2": 71042,
+        "liberatedKm2": 41403,
+        "contestedKm2": 1291,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 114930,
+        "pctOfUkraine": 19.04,
+        "deltaFromStartKm2": 71566,
+        "deltaFromPrevMonthKm2": 246,
+        "prevMonthDate": "2025-09-28"
+      }
+    },
+    {
+      "date": "2025-11-02",
+      "year": "2025",
+      "dsmId": 1762119044,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 71109,
+        "liberatedKm2": 41392,
+        "contestedKm2": 1302,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 115000,
+        "pctOfUkraine": 19.05,
+        "deltaFromStartKm2": 71636,
+        "deltaFromPrevMonthKm2": 248,
+        "prevMonthDate": "2025-10-05"
+      }
+    },
+    {
+      "date": "2025-11-09",
+      "year": "2025",
+      "dsmId": 1762719959,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 71206,
+        "liberatedKm2": 41353,
+        "contestedKm2": 1387,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 115097,
+        "pctOfUkraine": 19.07,
+        "deltaFromStartKm2": 71733,
+        "deltaFromPrevMonthKm2": 289,
+        "prevMonthDate": "2025-10-12"
+      }
+    },
+    {
+      "date": "2025-11-16",
+      "year": "2025",
+      "dsmId": 1763328823,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 71359,
+        "liberatedKm2": 41337,
+        "contestedKm2": 1382,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 115250,
+        "pctOfUkraine": 19.1,
+        "deltaFromStartKm2": 71886,
+        "deltaFromPrevMonthKm2": 382,
+        "prevMonthDate": "2025-10-19"
+      }
+    },
+    {
+      "date": "2025-11-23",
+      "year": "2025",
+      "dsmId": 1763932290,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 71475,
+        "liberatedKm2": 41265,
+        "contestedKm2": 1390,
+        "crossBorderKm2": 5,
+        "totalRuKm2": 115366,
+        "pctOfUkraine": 19.11,
+        "deltaFromStartKm2": 72002,
+        "deltaFromPrevMonthKm2": 436,
+        "prevMonthDate": "2025-10-26"
+      }
+    },
+    {
+      "date": "2025-11-30",
+      "year": "2025",
+      "dsmId": 1764536962,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 71577,
+        "liberatedKm2": 41254,
+        "contestedKm2": 1391,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 115468,
+        "pctOfUkraine": 19.13,
+        "deltaFromStartKm2": 72104,
+        "deltaFromPrevMonthKm2": 468,
+        "prevMonthDate": "2025-11-02"
+      }
+    },
+    {
+      "date": "2025-12-07",
+      "year": "2025",
+      "dsmId": 1765139894,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 71666,
+        "liberatedKm2": 41237,
+        "contestedKm2": 1397,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 115557,
+        "pctOfUkraine": 19.15,
+        "deltaFromStartKm2": 72193,
+        "deltaFromPrevMonthKm2": 460,
+        "prevMonthDate": "2025-11-09"
+      }
+    },
+    {
+      "date": "2025-12-14",
+      "year": "2025",
+      "dsmId": 1765710682,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 71751,
+        "liberatedKm2": 41241,
+        "contestedKm2": 1371,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 115642,
+        "pctOfUkraine": 19.16,
+        "deltaFromStartKm2": 72278,
+        "deltaFromPrevMonthKm2": 392,
+        "prevMonthDate": "2025-11-16"
+      }
+    },
+    {
+      "date": "2025-12-20",
+      "year": "2025",
+      "dsmId": 1766265776,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 71885,
+        "liberatedKm2": 41230,
+        "contestedKm2": 1362,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 115776,
+        "pctOfUkraine": 19.18,
+        "deltaFromStartKm2": 72412,
+        "deltaFromPrevMonthKm2": 410,
+        "prevMonthDate": "2025-11-23"
+      }
+    },
+    {
+      "date": "2025-12-21",
+      "year": "2025",
+      "dsmId": 1766350032,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 71905,
+        "liberatedKm2": 41229,
+        "contestedKm2": 1371,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 115796,
+        "pctOfUkraine": 19.19,
+        "deltaFromStartKm2": 72432,
+        "deltaFromPrevMonthKm2": 430,
+        "prevMonthDate": "2025-11-23"
+      }
+    },
+    {
+      "date": "2025-12-28",
+      "year": "2025",
+      "dsmId": 1766956853,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72002,
+        "liberatedKm2": 41203,
+        "contestedKm2": 1389,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 115893,
+        "pctOfUkraine": 19.2,
+        "deltaFromStartKm2": 72529,
+        "deltaFromPrevMonthKm2": 425,
+        "prevMonthDate": "2025-11-30"
+      }
+    },
+    {
+      "date": "2026-01-04",
+      "year": "2026",
+      "dsmId": 1767559428,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72050,
+        "liberatedKm2": 41191,
+        "contestedKm2": 1392,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 115941,
+        "pctOfUkraine": 19.21,
+        "deltaFromStartKm2": 72577,
+        "deltaFromPrevMonthKm2": 384,
+        "prevMonthDate": "2025-12-07"
+      }
+    },
+    {
+      "date": "2026-01-11",
+      "year": "2026",
+      "dsmId": 1768165398,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72092,
+        "liberatedKm2": 41174,
+        "contestedKm2": 1415,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 115983,
+        "pctOfUkraine": 19.22,
+        "deltaFromStartKm2": 72619,
+        "deltaFromPrevMonthKm2": 341,
+        "prevMonthDate": "2025-12-14"
+      }
+    },
+    {
+      "date": "2026-01-18",
+      "year": "2026",
+      "dsmId": 1768768834,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72157,
+        "liberatedKm2": 41152,
+        "contestedKm2": 1425,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116048,
+        "pctOfUkraine": 19.23,
+        "deltaFromStartKm2": 72684,
+        "deltaFromPrevMonthKm2": 272,
+        "prevMonthDate": "2025-12-20"
+      }
+    },
+    {
+      "date": "2026-01-25",
+      "year": "2026",
+      "dsmId": 1769369665,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72183,
+        "liberatedKm2": 41117,
+        "contestedKm2": 1485,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116074,
+        "pctOfUkraine": 19.23,
+        "deltaFromStartKm2": 72710,
+        "deltaFromPrevMonthKm2": 181,
+        "prevMonthDate": "2025-12-28"
+      }
+    },
+    {
+      "date": "2026-02-01",
+      "year": "2026",
+      "dsmId": 1769976684,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72274,
+        "liberatedKm2": 41114,
+        "contestedKm2": 1488,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116165,
+        "pctOfUkraine": 19.25,
+        "deltaFromStartKm2": 72801,
+        "deltaFromPrevMonthKm2": 224,
+        "prevMonthDate": "2026-01-04"
+      }
+    },
+    {
+      "date": "2026-02-08",
+      "year": "2026",
+      "dsmId": 1770580270,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72336,
+        "liberatedKm2": 41100,
+        "contestedKm2": 1535,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116227,
+        "pctOfUkraine": 19.26,
+        "deltaFromStartKm2": 72863,
+        "deltaFromPrevMonthKm2": 244,
+        "prevMonthDate": "2026-01-11"
+      }
+    },
+    {
+      "date": "2026-02-15",
+      "year": "2026",
+      "dsmId": 1771187354,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72366,
+        "liberatedKm2": 41087,
+        "contestedKm2": 1544,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116257,
+        "pctOfUkraine": 19.26,
+        "deltaFromStartKm2": 72893,
+        "deltaFromPrevMonthKm2": 209,
+        "prevMonthDate": "2026-01-18"
+      }
+    },
+    {
+      "date": "2026-02-22",
+      "year": "2026",
+      "dsmId": 1771794872,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72382,
+        "liberatedKm2": 41077,
+        "contestedKm2": 1575,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116273,
+        "pctOfUkraine": 19.26,
+        "deltaFromStartKm2": 72909,
+        "deltaFromPrevMonthKm2": 199,
+        "prevMonthDate": "2026-01-25"
+      }
+    },
+    {
+      "date": "2026-03-01",
+      "year": "2026",
+      "dsmId": 1772400695,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72366,
+        "liberatedKm2": 41077,
+        "contestedKm2": 1610,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116257,
+        "pctOfUkraine": 19.26,
+        "deltaFromStartKm2": 72893,
+        "deltaFromPrevMonthKm2": 92,
+        "prevMonthDate": "2026-02-01"
+      }
+    },
+    {
+      "date": "2026-03-08",
+      "year": "2026",
+      "dsmId": 1772998577,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72411,
+        "liberatedKm2": 41077,
+        "contestedKm2": 1621,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116302,
+        "pctOfUkraine": 19.27,
+        "deltaFromStartKm2": 72938,
+        "deltaFromPrevMonthKm2": 75,
+        "prevMonthDate": "2026-02-08"
+      }
+    },
+    {
+      "date": "2026-03-15",
+      "year": "2026",
+      "dsmId": 1773608060,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72444,
+        "liberatedKm2": 41071,
+        "contestedKm2": 1616,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116335,
+        "pctOfUkraine": 19.28,
+        "deltaFromStartKm2": 72971,
+        "deltaFromPrevMonthKm2": 78,
+        "prevMonthDate": "2026-02-15"
+      }
+    },
+    {
+      "date": "2026-03-22",
+      "year": "2026",
+      "dsmId": 1774202115,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72476,
+        "liberatedKm2": 41062,
+        "contestedKm2": 1615,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116367,
+        "pctOfUkraine": 19.28,
+        "deltaFromStartKm2": 73003,
+        "deltaFromPrevMonthKm2": 94,
+        "prevMonthDate": "2026-02-22"
+      }
+    },
+    {
+      "date": "2026-03-29",
+      "year": "2026",
+      "dsmId": 1774814902,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72546,
+        "liberatedKm2": 41061,
+        "contestedKm2": 1550,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116437,
+        "pctOfUkraine": 19.29,
+        "deltaFromStartKm2": 73073,
+        "deltaFromPrevMonthKm2": 180,
+        "prevMonthDate": "2026-03-01"
+      }
+    },
+    {
+      "date": "2026-04-05",
+      "year": "2026",
+      "dsmId": 1775429975,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72552,
+        "liberatedKm2": 41064,
+        "contestedKm2": 1541,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116443,
+        "pctOfUkraine": 19.29,
+        "deltaFromStartKm2": 73079,
+        "deltaFromPrevMonthKm2": 141,
+        "prevMonthDate": "2026-03-08"
+      }
+    },
+    {
+      "date": "2026-04-12",
+      "year": "2026",
+      "dsmId": 1776022752,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72593,
+        "liberatedKm2": 41056,
+        "contestedKm2": 1518,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116484,
+        "pctOfUkraine": 19.3,
+        "deltaFromStartKm2": 73120,
+        "deltaFromPrevMonthKm2": 149,
+        "prevMonthDate": "2026-03-15"
+      }
+    },
+    {
+      "date": "2026-04-19",
+      "year": "2026",
+      "dsmId": 1776622069,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72648,
+        "liberatedKm2": 41052,
+        "contestedKm2": 1544,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116539,
+        "pctOfUkraine": 19.31,
+        "deltaFromStartKm2": 73175,
+        "deltaFromPrevMonthKm2": 172,
+        "prevMonthDate": "2026-03-22"
+      }
+    },
+    {
+      "date": "2026-04-26",
+      "year": "2026",
+      "dsmId": 1777226146,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72677,
+        "liberatedKm2": 41041,
+        "contestedKm2": 1562,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116568,
+        "pctOfUkraine": 19.31,
+        "deltaFromStartKm2": 73204,
+        "deltaFromPrevMonthKm2": 131,
+        "prevMonthDate": "2026-03-29"
+      }
+    },
+    {
+      "date": "2026-05-03",
+      "year": "2026",
+      "dsmId": 1777837992,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72700,
+        "liberatedKm2": 41040,
+        "contestedKm2": 1554,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116591,
+        "pctOfUkraine": 19.32,
+        "deltaFromStartKm2": 73227,
+        "deltaFromPrevMonthKm2": 148,
+        "prevMonthDate": "2026-04-05"
+      }
+    },
+    {
+      "date": "2026-05-10",
+      "year": "2026",
+      "dsmId": 1778441521,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72716,
+        "liberatedKm2": 41031,
+        "contestedKm2": 1556,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116607,
+        "pctOfUkraine": 19.32,
+        "deltaFromStartKm2": 73243,
+        "deltaFromPrevMonthKm2": 123,
+        "prevMonthDate": "2026-04-12"
+      }
+    },
+    {
+      "date": "2026-05-17",
+      "year": "2026",
+      "dsmId": 1779046519,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72718,
+        "liberatedKm2": 41041,
+        "contestedKm2": 1554,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116609,
+        "pctOfUkraine": 19.32,
+        "deltaFromStartKm2": 73245,
+        "deltaFromPrevMonthKm2": 70,
+        "prevMonthDate": "2026-04-19"
+      }
+    },
+    {
+      "date": "2026-05-24",
+      "year": "2026",
+      "dsmId": 1779656107,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72731,
+        "liberatedKm2": 41034,
+        "contestedKm2": 1550,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116622,
+        "pctOfUkraine": 19.32,
+        "deltaFromStartKm2": 73258,
+        "deltaFromPrevMonthKm2": 54,
+        "prevMonthDate": "2026-04-26"
+      }
+    },
+    {
+      "date": "2026-05-31",
+      "year": "2026",
+      "dsmId": 1780237830,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72712,
+        "liberatedKm2": 41043,
+        "contestedKm2": 1592,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116603,
+        "pctOfUkraine": 19.32,
+        "deltaFromStartKm2": 73239,
+        "deltaFromPrevMonthKm2": 12,
+        "prevMonthDate": "2026-05-03"
+      }
+    },
+    {
+      "date": "2026-06-07",
+      "year": "2026",
+      "dsmId": 1780863861,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72727,
+        "liberatedKm2": 41042,
+        "contestedKm2": 1593,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116618,
+        "pctOfUkraine": 19.32,
+        "deltaFromStartKm2": 73254,
+        "deltaFromPrevMonthKm2": 11,
+        "prevMonthDate": "2026-05-10"
+      }
+    },
+    {
+      "date": "2026-06-14",
+      "year": "2026",
+      "dsmId": 1781464256,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72743,
+        "liberatedKm2": 41042,
+        "contestedKm2": 1585,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116634,
+        "pctOfUkraine": 19.32,
+        "deltaFromStartKm2": 73270,
+        "deltaFromPrevMonthKm2": 25,
+        "prevMonthDate": "2026-05-17"
+      }
+    },
+    {
+      "date": "2026-06-15",
+      "year": "2026",
+      "dsmId": 1781555142,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72745,
+        "liberatedKm2": 41036,
+        "contestedKm2": 1591,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116636,
+        "pctOfUkraine": 19.32,
+        "deltaFromStartKm2": 73272,
+        "deltaFromPrevMonthKm2": 27,
+        "prevMonthDate": "2026-05-17"
+      }
+    },
+    {
+      "date": "2026-06-21",
+      "year": "2026",
+      "dsmId": 1782064607,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72768,
+        "liberatedKm2": 41019,
+        "contestedKm2": 1604,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116659,
+        "pctOfUkraine": 19.33,
+        "deltaFromStartKm2": 73295,
+        "deltaFromPrevMonthKm2": 37,
+        "prevMonthDate": "2026-05-24"
+      }
+    },
+    {
+      "date": "2026-06-28",
+      "year": "2026",
+      "dsmId": 1782666911,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72782,
+        "liberatedKm2": 40997,
+        "contestedKm2": 1626,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116673,
+        "pctOfUkraine": 19.33,
+        "deltaFromStartKm2": 73309,
+        "deltaFromPrevMonthKm2": 70,
+        "prevMonthDate": "2026-05-31"
+      }
+    },
+    {
+      "date": "2026-07-06",
+      "year": "2026",
+      "dsmId": 1783369413,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72805,
+        "liberatedKm2": 40981,
+        "contestedKm2": 1664,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116696,
+        "pctOfUkraine": 19.33,
+        "deltaFromStartKm2": 73332,
+        "deltaFromPrevMonthKm2": 78,
+        "prevMonthDate": "2026-06-07"
+      }
+    },
+    {
+      "date": "2026-07-13",
+      "year": "2026",
+      "dsmId": 1783945128,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72832,
+        "liberatedKm2": 40971,
+        "contestedKm2": 1699,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116723,
+        "pctOfUkraine": 19.34,
+        "deltaFromStartKm2": 73359,
+        "deltaFromPrevMonthKm2": 89,
+        "prevMonthDate": "2026-06-14"
+      }
+    },
+    {
+      "date": "2026-07-20",
+      "year": "2026",
+      "dsmId": 1784570746,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72806,
+        "liberatedKm2": 40964,
+        "contestedKm2": 1751,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116697,
+        "pctOfUkraine": 19.34,
+        "deltaFromStartKm2": 73333,
+        "deltaFromPrevMonthKm2": 38,
+        "prevMonthDate": "2026-06-21"
+      }
+    },
+    {
+      "date": "2026-07-27",
+      "year": "2026",
+      "dsmId": 1785181439,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72816,
+        "liberatedKm2": 40934,
+        "contestedKm2": 1783,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116707,
+        "pctOfUkraine": 19.34,
+        "deltaFromStartKm2": 73343,
+        "deltaFromPrevMonthKm2": 34,
+        "prevMonthDate": "2026-06-28"
+      }
+    },
+    {
+      "date": "2026-08-03",
+      "year": "2026",
+      "dsmId": 1785787328,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72835,
+        "liberatedKm2": 40928,
+        "contestedKm2": 1805,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116726,
+        "pctOfUkraine": 19.34,
+        "deltaFromStartKm2": 73362,
+        "deltaFromPrevMonthKm2": 30,
+        "prevMonthDate": "2026-07-06"
+      }
+    },
+    {
+      "date": "2026-08-10",
+      "year": "2026",
+      "dsmId": 1786391167,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72870,
+        "liberatedKm2": 40905,
+        "contestedKm2": 1810,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116761,
+        "pctOfUkraine": 19.35,
+        "deltaFromStartKm2": 73397,
+        "deltaFromPrevMonthKm2": 38,
+        "prevMonthDate": "2026-07-13"
+      }
+    },
+    {
+      "date": "2026-08-17",
+      "year": "2026",
+      "dsmId": 1786979893,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72775,
+        "liberatedKm2": 41135,
+        "contestedKm2": 1621,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116666,
+        "pctOfUkraine": 19.33,
+        "deltaFromStartKm2": 73302,
+        "deltaFromPrevMonthKm2": -31,
+        "prevMonthDate": "2026-07-20"
+      }
+    },
+    {
+      "date": "2026-08-24",
+      "year": "2026",
+      "dsmId": 1787604618,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72814,
+        "liberatedKm2": 41096,
+        "contestedKm2": 1694,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116705,
+        "pctOfUkraine": 19.34,
+        "deltaFromStartKm2": 73341,
+        "deltaFromPrevMonthKm2": -2,
+        "prevMonthDate": "2026-07-27"
+      }
+    },
+    {
+      "date": "2026-08-31",
+      "year": "2026",
+      "dsmId": 1788206224,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72830,
+        "liberatedKm2": 41105,
+        "contestedKm2": 1699,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116721,
+        "pctOfUkraine": 19.34,
+        "deltaFromStartKm2": 73357,
+        "deltaFromPrevMonthKm2": -5,
+        "prevMonthDate": "2026-08-03"
+      }
+    },
+    {
+      "date": "2026-09-07",
+      "year": "2026",
+      "dsmId": 1788809235,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72900,
+        "liberatedKm2": 41101,
+        "contestedKm2": 1697,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116791,
+        "pctOfUkraine": 19.35,
+        "deltaFromStartKm2": 73427,
+        "deltaFromPrevMonthKm2": 30,
+        "prevMonthDate": "2026-08-10"
+      }
+    },
+    {
+      "date": "2026-09-14",
+      "year": "2026",
+      "dsmId": 1789423242,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72925,
+        "liberatedKm2": 41113,
+        "contestedKm2": 1674,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116816,
+        "pctOfUkraine": 19.35,
+        "deltaFromStartKm2": 73452,
+        "deltaFromPrevMonthKm2": 150,
+        "prevMonthDate": "2026-08-17"
+      }
+    },
+    {
+      "date": "2026-09-21",
+      "year": "2026",
+      "dsmId": 1790017572,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72902,
+        "liberatedKm2": 41151,
+        "contestedKm2": 1658,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116793,
+        "pctOfUkraine": 19.35,
+        "deltaFromStartKm2": 73429,
+        "deltaFromPrevMonthKm2": 88,
+        "prevMonthDate": "2026-08-24"
+      }
+    },
+    {
+      "date": "2026-09-29",
+      "year": "2026",
+      "dsmId": 1790655116,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72891,
+        "liberatedKm2": 41200,
+        "contestedKm2": 1636,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116782,
+        "pctOfUkraine": 19.35,
+        "deltaFromStartKm2": 73418,
+        "deltaFromPrevMonthKm2": 61,
+        "prevMonthDate": "2026-08-31"
+      }
+    },
+    {
+      "date": "2026-10-06",
+      "year": "2026",
+      "dsmId": 1791320049,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72922,
+        "liberatedKm2": 41188,
+        "contestedKm2": 1643,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116813,
+        "pctOfUkraine": 19.35,
+        "deltaFromStartKm2": 73449,
+        "deltaFromPrevMonthKm2": 22,
+        "prevMonthDate": "2026-09-07"
+      }
+    },
+    {
+      "date": "2026-10-13",
+      "year": "2026",
+      "dsmId": 1791915013,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72972,
+        "liberatedKm2": 41172,
+        "contestedKm2": 1655,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116863,
+        "pctOfUkraine": 19.36,
+        "deltaFromStartKm2": 73499,
+        "deltaFromPrevMonthKm2": 47,
+        "prevMonthDate": "2026-09-14"
+      }
+    },
+    {
+      "date": "2026-10-21",
+      "year": "2026",
+      "dsmId": 1792616213,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72927,
+        "liberatedKm2": 41244,
+        "contestedKm2": 1672,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116818,
+        "pctOfUkraine": 19.36,
+        "deltaFromStartKm2": 73454,
+        "deltaFromPrevMonthKm2": 25,
+        "prevMonthDate": "2026-09-21"
+      }
+    },
+    {
+      "date": "2026-10-28",
+      "year": "2026",
+      "dsmId": 1793223200,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72948,
+        "liberatedKm2": 41244,
+        "contestedKm2": 1680,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116839,
+        "pctOfUkraine": 19.36,
+        "deltaFromStartKm2": 73475,
+        "deltaFromPrevMonthKm2": 57,
+        "prevMonthDate": "2026-09-29"
+      }
+    },
+    {
+      "date": "2026-11-04",
+      "year": "2026",
+      "dsmId": 1793824024,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72979,
+        "liberatedKm2": 41215,
+        "contestedKm2": 1690,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116870,
+        "pctOfUkraine": 19.36,
+        "deltaFromStartKm2": 73506,
+        "deltaFromPrevMonthKm2": 57,
+        "prevMonthDate": "2026-10-06"
+      }
+    },
+    {
+      "date": "2026-11-12",
+      "year": "2026",
+      "dsmId": 1794516484,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72998,
+        "liberatedKm2": 41214,
+        "contestedKm2": 1695,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116889,
+        "pctOfUkraine": 19.37,
+        "deltaFromStartKm2": 73525,
+        "deltaFromPrevMonthKm2": 26,
+        "prevMonthDate": "2026-10-13"
+      }
+    },
+    {
+      "date": "2026-11-20",
+      "year": "2026",
+      "dsmId": 1795206250,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 73030,
+        "liberatedKm2": 41212,
+        "contestedKm2": 1690,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116921,
+        "pctOfUkraine": 19.37,
+        "deltaFromStartKm2": 73557,
+        "deltaFromPrevMonthKm2": 103,
+        "prevMonthDate": "2026-10-21"
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "year": "2026",
+      "dsmId": 1795815685,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 73056,
+        "liberatedKm2": 41178,
+        "contestedKm2": 1728,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116947,
+        "pctOfUkraine": 19.38,
+        "deltaFromStartKm2": 73583,
+        "deltaFromPrevMonthKm2": 108,
+        "prevMonthDate": "2026-10-28"
+      }
+    },
+    {
+      "date": "2026-12-04",
+      "year": "2026",
+      "dsmId": 1796381030,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72902,
+        "liberatedKm2": 41400,
+        "contestedKm2": 1646,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116793,
+        "pctOfUkraine": 19.35,
+        "deltaFromStartKm2": 73429,
+        "deltaFromPrevMonthKm2": -77,
+        "prevMonthDate": "2026-11-04"
+      }
+    },
+    {
+      "date": "2026-12-11",
+      "year": "2026",
+      "dsmId": 1797025553,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72921,
+        "liberatedKm2": 41384,
+        "contestedKm2": 1659,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116812,
+        "pctOfUkraine": 19.35,
+        "deltaFromStartKm2": 73448,
+        "deltaFromPrevMonthKm2": -77,
+        "prevMonthDate": "2026-11-12"
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "year": "2026",
+      "dsmId": 1797708718,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72938,
+        "liberatedKm2": 41378,
+        "contestedKm2": 1662,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116829,
+        "pctOfUkraine": 19.36,
+        "deltaFromStartKm2": 73465,
+        "deltaFromPrevMonthKm2": -92,
+        "prevMonthDate": "2026-11-20"
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "year": "2026",
+      "dsmId": 1798318066,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72858,
+        "liberatedKm2": 41450,
+        "contestedKm2": 1675,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116749,
+        "pctOfUkraine": 19.34,
+        "deltaFromStartKm2": 73385,
+        "deltaFromPrevMonthKm2": -198,
+        "prevMonthDate": "2026-11-27"
+      }
+    },
+    {
+      "date": "2026-12-27",
+      "year": "2026",
+      "dsmId": 1798405417,
+      "source": "DeepStateMap Public History API",
+      "note": null,
+      "stats": {
+        "pre2022Km2": 43891,
+        "occupiedKm2": 72859,
+        "liberatedKm2": 41445,
+        "contestedKm2": 1679,
+        "crossBorderKm2": 0,
+        "totalRuKm2": 116750,
+        "pctOfUkraine": 19.34,
+        "deltaFromStartKm2": 73386,
+        "deltaFromPrevMonthKm2": -197,
+        "prevMonthDate": "2026-11-27"
+      }
+    }
+  ]
+}
