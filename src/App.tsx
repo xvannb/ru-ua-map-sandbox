@@ -474,7 +474,7 @@ export default function App() {
         </div>
       )}
 
-      {!battlesOpen && (
+      {!battlesOpen && !compareActive && (
         <div className="legend-bar hud-panel" aria-label="态势图例">
           <span className="legend-item">
             <span className="legend-swatch" style={{ backgroundColor: 'var(--zone-occupied)' }} />

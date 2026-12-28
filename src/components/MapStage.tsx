@@ -57,8 +57,8 @@ const RIVER_LABELS: { nameZh: string; nameEn: string; coords: [number, number] }
 ];
 
 const WATER_SEA_LABELS: { nameZh: string; nameEn: string; coords: [number, number] }[] = [
-  { nameZh: '黑海', nameEn: 'Black Sea', coords: [32.4, 43.9] },
-  { nameZh: '亚速海', nameEn: 'Sea of Azov', coords: [36.55, 46.12] },
+  { nameZh: '黑海', nameEn: 'Black Sea', coords: [31.9, 44.75] },
+  { nameZh: '亚速海', nameEn: 'Sea of Azov', coords: [36.4, 46.02] },
 ];
 
 function applyLayerVisibility(
@@ -202,8 +202,28 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
       }
 
       const pt = map.project(coords);
-      const boxW = kind === 'sea' ? 76 : 92;
-      const boxH = 26;
+      const containerRect = map.getContainer().getBoundingClientRect();
+      const boxW = kind === 'sea' ? 84 : 102;
+      const boxH = 30;
+      // Cull map labels that would fall behind floating HUD chrome (zero text occlusion)
+      const safeTop = 64;
+      const safeBottom = containerRect.height - 148;
+      const safeLeft = 16;
+      const safeRight = containerRect.width - 16;
+      const inStatsBox = pt.x < 312 && pt.y < Math.min(containerRect.height - 150, 500);
+      const inLegendBox = pt.x > containerRect.width - 440 && pt.y < 112;
+      if (
+        pt.y < safeTop ||
+        pt.y > safeBottom ||
+        pt.x < safeLeft ||
+        pt.x > safeRight ||
+        inStatsBox ||
+        inLegendBox
+      ) {
+        el.style.display = 'none';
+        continue;
+      }
+
       const box = {
         x1: pt.x - boxW / 2,
         y1: pt.y - boxH / 2,

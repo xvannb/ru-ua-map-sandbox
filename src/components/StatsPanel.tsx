@@ -197,15 +197,25 @@ export function StatsPanel({
               <path d={chart.path} fill="none" stroke="var(--chart-line)" strokeWidth="1.8" />
 
               {hoverPoint && (
-                <line
-                  x1={hoverPoint.x}
-                  y1="0"
-                  x2={hoverPoint.x}
-                  y2="76"
-                  stroke="var(--chart-hover)"
-                  strokeWidth="1"
-                  strokeDasharray="2 2"
-                />
+                <>
+                  <line
+                    x1={hoverPoint.x}
+                    y1="0"
+                    x2={hoverPoint.x}
+                    y2="76"
+                    stroke="var(--chart-hover)"
+                    strokeWidth="1"
+                    strokeDasharray="2 2"
+                  />
+                  <circle
+                    cx={hoverPoint.x}
+                    cy={hoverPoint.y}
+                    r="3"
+                    fill="var(--chart-line)"
+                    stroke="var(--bg-surface-solid)"
+                    strokeWidth="1.2"
+                  />
+                </>
               )}
               {activePoint && (
                 <>

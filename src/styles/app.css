@@ -4,7 +4,16 @@
   box-sizing: border-box;
 }
 
-html,
+html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow-x: clip;
+  font-size: 16px;
+}
+
 body,
 #root {
   margin: 0;
@@ -113,6 +122,7 @@ button:disabled {
   bottom: 0;
   width: 2px;
   background-color: var(--accent-primary);
+  box-shadow: 0 0 0 1px var(--bg-surface-solid);
   z-index: 25;
   cursor: ew-resize;
   transform: translateX(-50%);
@@ -228,11 +238,12 @@ button:disabled {
 
 .brand-title {
   margin: 0;
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--ink-primary);
   white-space: nowrap;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .brand-sub {
@@ -504,7 +515,7 @@ button:disabled {
   left: var(--space-3);
   z-index: 24;
   width: 284px;
-  max-height: calc(100vh - 196px);
+  max-height: calc(100vh - 236px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -551,6 +562,7 @@ button:disabled {
 .stat-primary-value {
   font-size: var(--text-xl);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-primary);
   letter-spacing: -0.02em;
 }
@@ -1157,11 +1169,11 @@ button:disabled {
   white-space: nowrap;
 }
 
-/* Map Legend strip */
+/* Map Legend strip — anchored cleanly top-right below toolbar (zero attribution/sea overlap) */
 .legend-bar {
   position: absolute;
-  right: 56px;
-  bottom: 128px;
+  top: 64px;
+  right: var(--space-3);
   z-index: 22;
   padding: var(--space-2) var(--space-3);
   display: flex;
@@ -1173,7 +1185,9 @@ button:disabled {
 }
 
 .app-shell.is-compare .legend-bar {
+  top: auto;
   bottom: var(--space-4);
+  right: 56px;
 }
 
 .legend-item {
@@ -1304,20 +1318,25 @@ button:disabled {
   gap: var(--space-3);
 }
 
-/* MapLibre control theming & timeline clearance */
+/* MapLibre control theming & exact 12px outer edge alignment with timeline dock */
 .app-shell .maplibregl-ctrl-bottom-right {
   bottom: 124px;
-  right: var(--space-2);
+  right: var(--space-3);
 }
 
 .app-shell .maplibregl-ctrl-bottom-left {
   bottom: 124px;
-  left: var(--space-2);
+  left: var(--space-3);
 }
 
 .app-shell.is-compare .maplibregl-ctrl-bottom-right,
 .app-shell.is-compare .maplibregl-ctrl-bottom-left {
-  bottom: var(--space-2);
+  bottom: var(--space-3);
+}
+
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl,
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl {
+  margin: 0 0 var(--space-2) 0 !important;
 }
 
 .maplibregl-ctrl-scale {
@@ -1325,8 +1344,8 @@ button:disabled {
   color: var(--ink-secondary) !important;
   border-color: var(--border-strong) !important;
   font-family: var(--font-mono) !important;
-  font-size: 10px !important;
-  padding: 2px var(--space-1) !important;
+  font-size: 11px !important;
+  padding: 2px var(--space-2) !important;
 }
 
 .maplibregl-ctrl-group {
@@ -1343,62 +1362,59 @@ button:disabled {
   border-top: 1px solid var(--border-subtle) !important;
 }
 
-/* Atlas bilingual map labels — light editorial ink by default, auto-invert on satellite */
+/* Atlas bilingual map labels — >= 11px WCAG AA floor, light ink default, auto-invert on satellite */
 .atlas-label {
   pointer-events: none;
   display: none;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  line-height: 1.15;
+  line-height: 1.2;
   user-select: none;
   text-shadow: 0 0 3px var(--bg-surface-solid), 0 1px 2px var(--bg-surface-solid);
 }
 
 .atlas-label-zh {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-primary);
 }
 
 .atlas-label-en {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--ink-secondary);
 }
 
 .atlas-label.is-tier-1 .atlas-label-zh {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .atlas-label.is-tier-3 .atlas-label-zh {
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--zone-occupied);
 }
 
 .atlas-label.is-river .atlas-label-zh {
-  font-size: 10.5px;
-  font-weight: 500;
-  color: var(--zone-crossborder);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-river);
 }
 
 .atlas-label.is-river .atlas-label-en {
-  font-size: 9px;
-  color: var(--zone-crossborder);
-  opacity: 0.82;
+  font-size: 11px;
+  color: var(--ink-river);
 }
 
 .atlas-label.is-sea .atlas-label-zh {
   font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-secondary);
-  opacity: 0.78;
+  font-weight: 700;
+  color: var(--ink-sea);
 }
 
 .atlas-label.is-sea .atlas-label-en {
-  font-size: 10px;
-  color: var(--ink-muted);
-  opacity: 0.74;
+  font-size: 11px;
+  color: var(--ink-sea);
 }
 
 .app-shell.is-satellite .atlas-label {
@@ -1407,19 +1423,21 @@ button:disabled {
 
 .app-shell.is-satellite .atlas-label-zh,
 .app-shell.is-satellite .atlas-label.is-tier-3 .atlas-label-zh,
+.app-shell.is-satellite .atlas-label.is-river .atlas-label-zh,
 .app-shell.is-satellite .atlas-label.is-sea .atlas-label-zh {
   color: var(--ink-inverse);
 }
 
 .app-shell.is-satellite .atlas-label-en,
+.app-shell.is-satellite .atlas-label.is-river .atlas-label-en,
 .app-shell.is-satellite .atlas-label.is-sea .atlas-label-en {
   color: var(--bg-elevated);
 }
 
 .maplibregl-ctrl-attrib {
   background-color: var(--bg-ctrl-attrib) !important;
-  color: var(--ink-muted) !important;
-  font-size: 10px !important;
+  color: var(--ink-secondary) !important;
+  font-size: 11px !important;
 }
 
 .maplibregl-ctrl-attrib a {
@@ -1505,6 +1523,18 @@ button:disabled {
   }
   .legend-bar {
     display: none;
+  }
+  .phase-strip {
+    display: none;
+  }
+}
+
+@media (max-height: 760px) {
+  .stats-dock {
+    max-height: calc(100vh - 240px);
+  }
+  .trend-svg {
+    height: 64px;
   }
 }
 
