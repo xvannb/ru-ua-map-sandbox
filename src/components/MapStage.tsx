@@ -245,7 +245,7 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
 
-    map.on('load', () => {
+    map.once('style.load', () => {
       setPrimaryReady(true);
     });
 
@@ -436,7 +436,7 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
       attributionControl: false,
     });
 
-    secondary.on('load', () => {
+    secondary.once('style.load', () => {
       setCompareReady(true);
     });
 
@@ -544,9 +544,9 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
         : battles.filter((b) => b.category === battleCategoryFilter);
 
     const iconHtml: Record<BattleCategory, string> = {
-      ground: renderToStaticMarkup(<Shield size={12} />),
-      raid: renderToStaticMarkup(<Zap size={12} />),
-      milestone: renderToStaticMarkup(<Target size={12} />),
+      ground: renderToStaticMarkup(<Shield size={10} />),
+      raid: renderToStaticMarkup(<Zap size={10} />),
+      milestone: renderToStaticMarkup(<Target size={10} />),
     };
 
     for (const ev of visibleBattles) {

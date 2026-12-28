@@ -38,24 +38,23 @@ export function buildBaseMapStyle(
     version: 8,
     name: 'OSINT Tactical Command Dark',
     sources: {
-      // External raster basemaps — always paired with local offline vector fallback underneath
+      // External raster basemaps (watermark-free Esri services) paired with local offline vector fallback
       'raster-dark': {
         type: 'raster',
         tiles: [
-          'https://a.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}@2x.png',
-          'https://b.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}@2x.png',
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
         ],
         tileSize: 256,
         maxzoom: 16,
-        attribution: '© OpenStreetMap · © CARTO',
+        attribution: '© Esri · HERE · Garmin · OpenStreetMap',
       },
       'raster-terrain': {
         type: 'raster',
         tiles: [
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}',
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',
         ],
         tileSize: 256,
-        maxzoom: 12,
+        maxzoom: 13,
         attribution: '© Esri · US National Park Service',
       },
       'raster-satellite': {
@@ -118,9 +117,10 @@ export function buildBaseMapStyle(
         source: 'raster-dark',
         layout: { visibility: vis(initialMode === 'dark') },
         paint: {
-          'raster-opacity': 0.72,
-          'raster-contrast': 0.08,
-          'raster-saturation': -0.2,
+          'raster-opacity': 0.68,
+          'raster-brightness-max': 0.54,
+          'raster-contrast': 0.18,
+          'raster-saturation': -0.25,
         },
       },
       {
@@ -129,10 +129,10 @@ export function buildBaseMapStyle(
         source: 'raster-terrain',
         layout: { visibility: vis(initialMode === 'terrain') },
         paint: {
-          'raster-opacity': 0.76,
-          'raster-brightness-max': 0.72,
-          'raster-saturation': -0.32,
-          'raster-contrast': 0.14,
+          'raster-opacity': 0.78,
+          'raster-brightness-max': 0.68,
+          'raster-saturation': -0.35,
+          'raster-contrast': 0.2,
         },
       },
       {

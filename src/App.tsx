@@ -331,7 +331,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${compareActive ? 'is-compare' : ''}`}>
       <MapStage
         ref={mapRef}
         geo={geo}

@@ -79,4 +79,7 @@
 
   /* Elevation shadow for floating HUD */
   --shadow-hud: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --shadow-marker: 0 2px 6px rgba(0, 0, 0, 0.55);
+  --bg-ctrl-scale: rgba(16, 21, 28, 0.88);
+  --bg-ctrl-attrib: rgba(11, 15, 20, 0.78);
 }
