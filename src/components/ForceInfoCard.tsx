@@ -30,7 +30,7 @@ export function ForceInfoCard({ unit, onClose }: ForceInfoCardProps) {
   const isRu = unit.side === 'RU';
 
   return (
-    <section
+    <aside
       className={`force-info-card ${isRu ? 'is-ru' : 'is-ua'}`}
       aria-label={`兵力态势卡：${unit.nameZh}`}
       data-testid="force-info-card"
@@ -61,7 +61,7 @@ export function ForceInfoCard({ unit, onClose }: ForceInfoCardProps) {
         </button>
       </div>
 
-      <dl className="force-info-meta">
+      <dl className="force-info-ledger">
         <div className="force-info-row">
           <dt>适用阶段</dt>
           <dd className="mono">{unit.periodZh}</dd>
@@ -73,13 +73,13 @@ export function ForceInfoCard({ unit, onClose }: ForceInfoCardProps) {
       </dl>
 
       <div className="force-info-mission">
-        <h4 className="dossier-section-title">当期主要任务与兵力特征</h4>
+        <p className="dossier-section-title">当期主要任务与兵力特征</p>
         <p className="force-info-text">{unit.missionZh}</p>
       </div>
 
       <p className="force-info-note">
         注：作战集群部署为基于公开 OSINT 资料整理的阶段态势示意。
       </p>
-    </section>
+    </aside>
   );
 }

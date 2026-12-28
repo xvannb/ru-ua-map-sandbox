@@ -339,7 +339,7 @@ export default function App() {
     statsCollapsed ? 'sc1' : 'sc0',
     legendExpanded ? 'le1' : 'le0',
     battlesOpen ? 'bo1' : 'bo0',
-    compareActive ? 'ca1' : 'ca0',
+    compareActive ? `ca1-${compareMode}-${computingDiff ? 'c1' : 'c0'}-${compareDiff ? compareDiff.ruGainKm2 : 'x'}` : 'ca0',
     selectedForce?.id ?? 'nf',
     measureActive ? 'ma1' : 'ma0',
   ].join('|');

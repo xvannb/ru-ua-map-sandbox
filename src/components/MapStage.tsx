@@ -312,18 +312,21 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     const containerRect = container.getBoundingClientRect();
     if (containerRect.width <= 0 || containerRect.height <= 0) return;
 
-    // 1. Live-measure every mounted HUD obstacle box relative to map container
+    // 1. Live-measure every mounted HUD obstacle box relative to map container (+10px safety margin)
     const hudBoxes: Box[] = [];
     const shell = container.closest('.app-shell') ?? document;
     const hudSelectors = [
       '.top-hud',
       '.stats-dock',
+      '.stats-panel',
       '.legend-card',
       '.battle-drawer',
       '.compare-panel',
+      '.compare-bar',
       '.timeline-dock',
       '.force-info-card',
       '.measure-hud',
+      '.swipe-badge',
       '.maplibregl-ctrl-bottom-right',
       '.maplibregl-ctrl-bottom-left',
     ];
@@ -333,10 +336,10 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
         const r = node.getBoundingClientRect();
         if (r.width <= 0 || r.height <= 0) return;
         hudBoxes.push({
-          x1: r.left - containerRect.left - 8,
-          y1: r.top - containerRect.top - 8,
-          x2: r.right - containerRect.left + 8,
-          y2: r.bottom - containerRect.top + 8,
+          x1: r.left - containerRect.left - 10,
+          y1: r.top - containerRect.top - 10,
+          x2: r.right - containerRect.left + 10,
+          y2: r.bottom - containerRect.top + 10,
         });
       });
     }
@@ -518,8 +521,8 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
 
       const pt = map.project(coords);
       const { w, h } = measureElementSize(el, 'flex');
-      const halfW = w / 2 + 4;
-      const halfH = h / 2 + 4;
+      const halfW = w / 2 + 5;
+      const halfH = h / 2 + 5;
 
       const candidates: [number, number][] =
         kind === 'sea' || kind === 'river'
@@ -720,19 +723,56 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo]);
 
-  // Attach map move/zoom/resize listeners & re-run layout whenever HUD state changes
+  // Attach map move/zoom/resize listeners + ResizeObserver/MutationObserver on live HUD panels
   useEffect(() => {
     const map = primaryMapRef.current;
     if (!map || !primaryReady) return;
-    const raf = window.requestAnimationFrame(() => refreshScreenSpaceLayout());
+    let rafId = 0;
+    const scheduleRefresh = () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        refreshScreenSpaceLayout();
+      });
+    };
+
+    scheduleRefresh();
     map.on('move', refreshScreenSpaceLayout);
     map.on('zoom', refreshScreenSpaceLayout);
-    map.on('resize', refreshScreenSpaceLayout);
+    map.on('resize', scheduleRefresh);
+
+    const shell = map.getContainer().closest('.app-shell');
+    const observedSelector =
+      '.top-hud, .stats-dock, .stats-panel, .legend-card, .battle-drawer, .compare-panel, .compare-bar, .timeline-dock, .force-info-card, .measure-hud, .swipe-badge';
+
+    let ro: ResizeObserver | null = null;
+    const attachResizeTargets = () => {
+      if (!ro || !shell) return;
+      ro.disconnect();
+      shell.querySelectorAll(observedSelector).forEach((el) => ro?.observe(el));
+    };
+
+    if (typeof ResizeObserver !== 'undefined' && shell) {
+      ro = new ResizeObserver(() => scheduleRefresh());
+      attachResizeTargets();
+    }
+
+    let mo: MutationObserver | null = null;
+    if (typeof MutationObserver !== 'undefined' && shell) {
+      mo = new MutationObserver(() => {
+        attachResizeTargets();
+        scheduleRefresh();
+      });
+      mo.observe(shell, { childList: true });
+    }
+
     return () => {
-      window.cancelAnimationFrame(raf);
+      if (rafId) window.cancelAnimationFrame(rafId);
       map.off('move', refreshScreenSpaceLayout);
       map.off('zoom', refreshScreenSpaceLayout);
-      map.off('resize', refreshScreenSpaceLayout);
+      map.off('resize', scheduleRefresh);
+      ro?.disconnect();
+      mo?.disconnect();
     };
   }, [primaryReady, refreshScreenSpaceLayout, hudLayoutKey]);
 
