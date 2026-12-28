@@ -133,7 +133,7 @@ export function CompareBar({
       <div className="compare-diff-summary">
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           {computing ? (
-            <span style={{ color: 'var(--ink-muted)' }}>正在以 Turf.js 计算多边形差集...</span>
+            <span style={{ color: 'var(--ink-muted)' }}>正在以 Turf.js 计算多边形差集…</span>
           ) : diffResult ? (
             <>
               <span className="legend-item">

@@ -94,7 +94,7 @@ export function StatsPanel({
             <div className="stat-primary-row">
               <div className="stat-primary-value mono" data-testid="stat-total-ru">
                 {formatNumber(stats.totalRuKm2)}
-                <span className="stat-primary-unit">km²</span>
+                <span className="stat-primary-unit">&nbsp;km²</span>
               </div>
               <span className="stat-pct-badge mono" data-testid="stat-pct-ukr">
                 {stats.pctOfUkraine.toFixed(2)}%
@@ -105,26 +105,26 @@ export function StatsPanel({
             </div>
           </div>
 
-          <div className="stat-meta-grid">
-            <div className="stat-cell">
-              <div className="stat-cell-label">
+          <dl className="stat-ledger">
+            <div className="stat-ledger-cell">
+              <dt className="stat-cell-label">
                 <span className="legend-swatch" style={{ backgroundColor: 'var(--zone-occupied)' }} />
                 <span>2022后新占</span>
-              </div>
-              <div className="stat-cell-value mono">{formatNumber(stats.occupiedKm2)} km²</div>
+              </dt>
+              <dd className="stat-cell-value mono">{formatNumber(stats.occupiedKm2)} km²</dd>
             </div>
 
-            <div className="stat-cell">
-              <div className="stat-cell-label">
+            <div className="stat-ledger-cell">
+              <dt className="stat-cell-label">
                 <span className="legend-swatch" style={{ backgroundColor: 'var(--zone-pre2022)' }} />
                 <span>2014既控区</span>
-              </div>
-              <div className="stat-cell-value mono">{formatNumber(stats.pre2022Km2)} km²</div>
+              </dt>
+              <dd className="stat-cell-value mono">{formatNumber(stats.pre2022Km2)} km²</dd>
             </div>
 
-            <div className="stat-cell">
-              <div className="stat-cell-label">较开战日净变</div>
-              <div
+            <div className="stat-ledger-cell">
+              <dt className="stat-cell-label">较开战日净变</dt>
+              <dd
                 className={`stat-cell-value mono ${
                   stats.deltaFromStartKm2 > 0
                     ? 'stat-delta-pos'
@@ -134,12 +134,12 @@ export function StatsPanel({
                 }`}
               >
                 {formatSignedKm2(stats.deltaFromStartKm2)}
-              </div>
+              </dd>
             </div>
 
-            <div className="stat-cell">
-              <div className="stat-cell-label">近30日净变</div>
-              <div
+            <div className="stat-ledger-cell">
+              <dt className="stat-cell-label">近30日净变</dt>
+              <dd
                 className={`stat-cell-value mono ${
                   stats.deltaFromPrevMonthKm2 > 0
                     ? 'stat-delta-pos'
@@ -149,25 +149,25 @@ export function StatsPanel({
                 }`}
               >
                 {formatSignedKm2(stats.deltaFromPrevMonthKm2)}
-              </div>
+              </dd>
             </div>
 
-            <div className="stat-cell">
-              <div className="stat-cell-label">
+            <div className="stat-ledger-cell">
+              <dt className="stat-cell-label">
                 <span className="legend-swatch" style={{ backgroundColor: 'var(--zone-contested)' }} />
                 <span>争议灰区</span>
-              </div>
-              <div className="stat-cell-value mono">{formatNumber(stats.contestedKm2)} km²</div>
+              </dt>
+              <dd className="stat-cell-value mono">{formatNumber(stats.contestedKm2)} km²</dd>
             </div>
 
-            <div className="stat-cell">
-              <div className="stat-cell-label">
+            <div className="stat-ledger-cell">
+              <dt className="stat-cell-label">
                 <span className="legend-swatch" style={{ backgroundColor: 'var(--zone-crossborder)' }} />
                 <span>库尔斯克跨境</span>
-              </div>
-              <div className="stat-cell-value mono">{formatNumber(stats.crossBorderKm2)} km²</div>
+              </dt>
+              <dd className="stat-cell-value mono">{formatNumber(stats.crossBorderKm2)} km²</dd>
             </div>
-          </div>
+          </dl>
 
           <div className="trend-box">
             <div className="trend-head">
@@ -189,12 +189,12 @@ export function StatsPanel({
               onMouseLeave={() => setHoverIdx(null)}
               onClick={(e) => handleChartPointer(e, true)}
             >
-              <line x1="0" y1="18" x2="260" y2="18" stroke="rgba(148,163,184,0.12)" strokeWidth="1" />
-              <line x1="0" y1="42" x2="260" y2="42" stroke="rgba(148,163,184,0.12)" strokeWidth="1" />
-              <line x1="0" y1="66" x2="260" y2="66" stroke="rgba(148,163,184,0.12)" strokeWidth="1" />
+              <line x1="0" y1="18" x2="260" y2="18" stroke="var(--chart-grid)" strokeWidth="1" />
+              <line x1="0" y1="42" x2="260" y2="42" stroke="var(--chart-grid)" strokeWidth="1" />
+              <line x1="0" y1="66" x2="260" y2="66" stroke="var(--chart-grid)" strokeWidth="1" />
 
-              <path d={chart.areaPath} fill="rgba(209, 69, 69, 0.16)" />
-              <path d={chart.path} fill="none" stroke="#d14545" strokeWidth="1.75" />
+              <path d={chart.areaPath} fill="var(--chart-area)" />
+              <path d={chart.path} fill="none" stroke="var(--chart-line)" strokeWidth="1.8" />
 
               {hoverPoint && (
                 <line
@@ -202,7 +202,7 @@ export function StatsPanel({
                   y1="0"
                   x2={hoverPoint.x}
                   y2="76"
-                  stroke="rgba(237,242,247,0.4)"
+                  stroke="var(--chart-hover)"
                   strokeWidth="1"
                   strokeDasharray="2 2"
                 />
@@ -214,15 +214,15 @@ export function StatsPanel({
                     y1="0"
                     x2={activePoint.x}
                     y2="76"
-                    stroke="#d9a036"
-                    strokeWidth="1.25"
+                    stroke="var(--accent-primary)"
+                    strokeWidth="1.35"
                   />
                   <circle
                     cx={activePoint.x}
                     cy={activePoint.y}
-                    r="3.5"
-                    fill="#d9a036"
-                    stroke="#0b0f14"
+                    r="3.8"
+                    fill="var(--accent-primary)"
+                    stroke="var(--bg-surface-solid)"
                     strokeWidth="1.5"
                   />
                 </>
@@ -231,7 +231,7 @@ export function StatsPanel({
             <div className="trend-hint">
               <span>点击曲线可直跳日期</span>
               <span className="mono">
-                {snapshots[0]?.date.slice(0, 4)}–{snapshots[snapshots.length - 1]?.date.slice(0, 4)}
+                {snapshots[0]?.date.slice(0, 4)} ~ {snapshots[snapshots.length - 1]?.date.slice(0, 4)}
               </span>
             </div>
           </div>

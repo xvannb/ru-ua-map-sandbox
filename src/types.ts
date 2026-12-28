@@ -2,7 +2,7 @@ import type { FeatureCollection, Geometry } from 'geojson';
 
 export type ZoneType = 'pre2022' | 'occupied' | 'liberated' | 'contested' | 'crossBorder';
 
-export type BasemapMode = 'dark' | 'terrain' | 'satellite' | 'offline';
+export type BasemapMode = 'light' | 'terrain' | 'satellite' | 'offline';
 
 export type BattleCategory = 'ground' | 'raid' | 'milestone';
 

@@ -67,8 +67,8 @@ export default function App() {
   const [measurePoints, setMeasurePoints] = useState<[number, number][]>([]);
   const [searchPin, setSearchPin] = useState<PlaceItem | null>(null);
 
-  // Basemap & Reference layers
-  const [basemapMode, setBasemapMode] = useState<BasemapMode>('dark');
+  // Basemap & Reference layers (default: Light Editorial Cartography)
+  const [basemapMode, setBasemapMode] = useState<BasemapMode>('light');
   const [effectiveOffline, setEffectiveOffline] = useState<boolean>(
     typeof navigator !== 'undefined' ? !navigator.onLine : false
   );
@@ -323,7 +323,7 @@ export default function App() {
         <div className="status-panel">
           <h2 style={{ margin: 0, fontSize: 'var(--text-md)' }}>正在载入离线战线与矢量地理包…</h2>
           <p style={{ margin: 0, fontSize: 'var(--text-xs)', color: 'var(--ink-muted)' }}>
-            无需外网连接 · 本地加载 2022–2026 历史态势快照
+            无需外网连接 · 本地加载 2022 至 2026 历史态势快照
           </p>
         </div>
       </div>
@@ -331,7 +331,11 @@ export default function App() {
   }
 
   return (
-    <div className={`app-shell ${compareActive ? 'is-compare' : ''}`}>
+    <div
+      className={`app-shell ${compareActive ? 'is-compare' : ''} ${
+        basemapMode === 'satellite' ? 'is-satellite' : ''
+      }`}
+    >
       <MapStage
         ref={mapRef}
         geo={geo}

@@ -36,13 +36,13 @@ export function buildBaseMapStyle(
 
   return {
     version: 8,
-    name: 'OSINT Tactical Command Dark',
+    name: 'Light Editorial Cartography — OSINT Strategic Atlas',
     sources: {
-      // External raster basemaps (watermark-free Esri services) paired with local offline vector fallback
-      'raster-dark': {
+      // Watermark-free external raster basemaps paired with light offline vector atlas underneath
+      'raster-light': {
         type: 'raster',
         tiles: [
-          'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
         ],
         tileSize: 256,
         maxzoom: 16,
@@ -66,7 +66,7 @@ export function buildBaseMapStyle(
         maxzoom: 16,
         attribution: '© Esri · Maxar · Earthstar Geographics',
       },
-      // Local offline vector basemap & tactical reference sources
+      // Local offline light vector atlas & tactical reference sources
       countries: { type: 'geojson', data: geo.countries },
       oblasts: { type: 'geojson', data: geo.oblasts },
       rivers: { type: 'geojson', data: geo.rivers },
@@ -81,22 +81,22 @@ export function buildBaseMapStyle(
       'search-pin': { type: 'geojson', data: EMPTY_FC },
     },
     layers: [
-      // 1. Offline deep sea background (never blank white)
+      // 1. Offline pale cartographic sea background (Black Sea & Sea of Azov, never blank white)
       {
         id: 'offline-sea-bg',
         type: 'background',
         paint: {
-          'background-color': '#09111a',
+          'background-color': '#d7e3ee',
         },
       },
-      // 2. Offline country land polygons (always present underneath rasters)
+      // 2. Offline land polygons — cool archival stone neighbors vs crisp ivory Ukraine
       {
         id: 'offline-land-other',
         type: 'fill',
         source: 'countries',
         filter: ['!=', ['get', 'isUkraine'], true],
         paint: {
-          'fill-color': '#111822',
+          'fill-color': '#e7e9e6',
           'fill-opacity': 1,
         },
       },
@@ -106,21 +106,20 @@ export function buildBaseMapStyle(
         source: 'countries',
         filter: ['==', ['get', 'isUkraine'], true],
         paint: {
-          'fill-color': '#16202d',
+          'fill-color': '#f5f4ef',
           'fill-opacity': 1,
         },
       },
-      // 3. Optional external raster tiles (gracefully fall back to layers above when offline/blocked)
+      // 3. Optional external raster tiles (gracefully fall back to light offline vector layers above)
       {
-        id: 'basemap-dark-raster',
+        id: 'basemap-light-raster',
         type: 'raster',
-        source: 'raster-dark',
-        layout: { visibility: vis(initialMode === 'dark') },
+        source: 'raster-light',
+        layout: { visibility: vis(initialMode === 'light') },
         paint: {
-          'raster-opacity': 0.68,
-          'raster-brightness-max': 0.54,
-          'raster-contrast': 0.18,
-          'raster-saturation': -0.25,
+          'raster-opacity': 0.72,
+          'raster-contrast': 0.06,
+          'raster-saturation': -0.15,
         },
       },
       {
@@ -129,10 +128,10 @@ export function buildBaseMapStyle(
         source: 'raster-terrain',
         layout: { visibility: vis(initialMode === 'terrain') },
         paint: {
-          'raster-opacity': 0.78,
-          'raster-brightness-max': 0.68,
-          'raster-saturation': -0.35,
-          'raster-contrast': 0.2,
+          'raster-opacity': 0.62,
+          'raster-brightness-min': 0.12,
+          'raster-saturation': -0.22,
+          'raster-contrast': 0.14,
         },
       },
       {
@@ -141,9 +140,9 @@ export function buildBaseMapStyle(
         source: 'raster-satellite',
         layout: { visibility: vis(initialMode === 'satellite') },
         paint: {
-          'raster-opacity': 0.82,
-          'raster-brightness-max': 0.76,
-          'raster-saturation': -0.18,
+          'raster-opacity': 0.88,
+          'raster-brightness-max': 0.86,
+          'raster-saturation': -0.1,
         },
       },
       // 4. Offline international borders & Ukraine 1991 sovereign border
@@ -152,9 +151,9 @@ export function buildBaseMapStyle(
         type: 'line',
         source: 'countries',
         paint: {
-          'line-color': '#354558',
-          'line-width': 1,
-          'line-opacity': 0.85,
+          'line-color': '#9aa6b4',
+          'line-width': 1.0,
+          'line-opacity': 0.88,
         },
       },
       {
@@ -163,7 +162,7 @@ export function buildBaseMapStyle(
         source: 'countries',
         filter: ['==', ['get', 'isUkraine'], true],
         paint: {
-          'line-color': '#647991',
+          'line-color': '#495a6d',
           'line-width': 1.75,
           'line-opacity': 0.92,
         },
@@ -175,22 +174,22 @@ export function buildBaseMapStyle(
         source: 'oblasts',
         layout: { visibility: vis(initialLayers.oblasts) },
         paint: {
-          'line-color': '#495b70',
-          'line-width': 0.9,
+          'line-color': '#909eab',
+          'line-width': 0.85,
           'line-dasharray': [3, 2],
-          'line-opacity': 0.75,
+          'line-opacity': 0.82,
         },
       },
-      // 6. Reference layer: Strategic Rivers (always visible gently in offline mode, toggleable)
+      // 6. Reference layer: Strategic Rivers (Dnieper, Dniester, Siverskyi Donets, etc.)
       {
         id: 'ref-rivers-line',
         type: 'line',
         source: 'rivers',
         layout: { visibility: vis(initialLayers.rivers) },
         paint: {
-          'line-color': ['case', ['==', ['get', 'major'], true], '#3a79a8', '#295778'],
+          'line-color': ['case', ['==', ['get', 'major'], true], '#5290bf', '#7db0d6'],
           'line-width': ['case', ['==', ['get', 'major'], true], 2.2, 1.15],
-          'line-opacity': 0.88,
+          'line-opacity': 0.92,
         },
       },
       // 7. Reference layer: Major Railways
@@ -200,21 +199,21 @@ export function buildBaseMapStyle(
         source: 'railways',
         layout: { visibility: vis(initialLayers.railways) },
         paint: {
-          'line-color': '#c79c52',
-          'line-width': 1.15,
-          'line-dasharray': [4, 3],
-          'line-opacity': 0.65,
+          'line-color': '#7d6340',
+          'line-width': 1.1,
+          'line-dasharray': [4, 2.5],
+          'line-opacity': 0.72,
         },
       },
-      // 8. Frontline Control Polygons (ordered bottom -> top)
+      // 8. Frontline Control Polygons (editorial cartography palette — crisp on light paper)
       {
         id: 'zone-liberated-fill',
         type: 'fill',
         source: 'frontline',
         filter: ['==', ['get', 'zone'], 'liberated'],
         paint: {
-          'fill-color': '#2e9e86',
-          'fill-opacity': 0.28,
+          'fill-color': '#218b72',
+          'fill-opacity': 0.22,
         },
       },
       {
@@ -223,8 +222,8 @@ export function buildBaseMapStyle(
         source: 'frontline',
         filter: ['==', ['get', 'zone'], 'liberated'],
         paint: {
-          'line-color': '#42ba9f',
-          'line-width': 1.1,
+          'line-color': '#18725d',
+          'line-width': 1.05,
           'line-opacity': 0.72,
         },
       },
@@ -234,8 +233,8 @@ export function buildBaseMapStyle(
         source: 'frontline',
         filter: ['==', ['get', 'zone'], 'contested'],
         paint: {
-          'fill-color': '#9c958b',
-          'fill-opacity': 0.34,
+          'fill-color': '#968772',
+          'fill-opacity': 0.30,
         },
       },
       {
@@ -244,10 +243,10 @@ export function buildBaseMapStyle(
         source: 'frontline',
         filter: ['==', ['get', 'zone'], 'contested'],
         paint: {
-          'line-color': '#c2bab0',
-          'line-width': 1,
+          'line-color': '#6f614e',
+          'line-width': 1.0,
           'line-dasharray': [2, 2],
-          'line-opacity': 0.78,
+          'line-opacity': 0.80,
         },
       },
       {
@@ -256,8 +255,8 @@ export function buildBaseMapStyle(
         source: 'frontline',
         filter: ['==', ['get', 'zone'], 'pre2022'],
         paint: {
-          'fill-color': '#8c2d4d',
-          'fill-opacity': 0.48,
+          'fill-color': '#852847',
+          'fill-opacity': 0.34,
         },
       },
       {
@@ -266,7 +265,7 @@ export function buildBaseMapStyle(
         source: 'frontline',
         filter: ['==', ['get', 'zone'], 'pre2022'],
         paint: {
-          'line-color': '#b84269',
+          'line-color': '#6e1d38',
           'line-width': 1.35,
           'line-opacity': 0.88,
         },
@@ -277,8 +276,8 @@ export function buildBaseMapStyle(
         source: 'frontline',
         filter: ['==', ['get', 'zone'], 'occupied'],
         paint: {
-          'fill-color': '#c93e3e',
-          'fill-opacity': 0.44,
+          'fill-color': '#c73636',
+          'fill-opacity': 0.30,
         },
       },
       {
@@ -287,8 +286,8 @@ export function buildBaseMapStyle(
         source: 'frontline',
         filter: ['==', ['get', 'zone'], 'occupied'],
         paint: {
-          'line-color': '#e85d5d',
-          'line-width': 1.5,
+          'line-color': '#a62020',
+          'line-width': 1.55,
           'line-opacity': 0.94,
         },
       },
@@ -298,8 +297,8 @@ export function buildBaseMapStyle(
         source: 'frontline',
         filter: ['==', ['get', 'zone'], 'crossBorder'],
         paint: {
-          'fill-color': '#4282c4',
-          'fill-opacity': 0.42,
+          'fill-color': '#2665a8',
+          'fill-opacity': 0.28,
         },
       },
       {
@@ -308,7 +307,7 @@ export function buildBaseMapStyle(
         source: 'frontline',
         filter: ['==', ['get', 'zone'], 'crossBorder'],
         paint: {
-          'line-color': '#6ba8e8',
+          'line-color': '#1a4f8a',
           'line-width': 1.6,
           'line-opacity': 0.95,
         },
@@ -319,8 +318,8 @@ export function buildBaseMapStyle(
         type: 'fill',
         source: 'diff-ru-gain',
         paint: {
-          'fill-color': '#f05252',
-          'fill-opacity': 0.65,
+          'fill-color': '#d93232',
+          'fill-opacity': 0.56,
         },
       },
       {
@@ -328,8 +327,8 @@ export function buildBaseMapStyle(
         type: 'line',
         source: 'diff-ru-gain',
         paint: {
-          'line-color': '#ff8a8a',
-          'line-width': 2.0,
+          'line-color': '#8f1717',
+          'line-width': 1.85,
         },
       },
       {
@@ -337,8 +336,8 @@ export function buildBaseMapStyle(
         type: 'fill',
         source: 'diff-ua-gain',
         paint: {
-          'fill-color': '#2fa88a',
-          'fill-opacity': 0.65,
+          'fill-color': '#188f6e',
+          'fill-opacity': 0.56,
         },
       },
       {
@@ -346,8 +345,8 @@ export function buildBaseMapStyle(
         type: 'line',
         source: 'diff-ua-gain',
         paint: {
-          'line-color': '#6fe0c4',
-          'line-width': 2.0,
+          'line-color': '#0d5e48',
+          'line-width': 1.85,
         },
       },
       // 10. Reference layer: Fortifications (Surovikin Line & UA Donbas belt)
@@ -357,13 +356,13 @@ export function buildBaseMapStyle(
         source: 'fortifications',
         layout: { visibility: vis(initialLayers.fortifications) },
         paint: {
-          'line-color': ['case', ['==', ['get', 'side'], 'UA'], '#5da0db', '#e2993b'],
-          'line-width': ['case', ['==', ['get', 'tier'], 'primary'], 2.4, 1.6],
-          'line-dasharray': [2, 1.5],
+          'line-color': ['case', ['==', ['get', 'side'], 'UA'], '#1f5da3', '#b85a18'],
+          'line-width': ['case', ['==', ['get', 'tier'], 'primary'], 2.4, 1.65],
+          'line-dasharray': [2.5, 1.5],
           'line-opacity': 0.92,
         },
       },
-      // 11. City & Frontline Hub Markers (pure vector dots + zoom-filtered clean labels via HTML/circle)
+      // 11. City & Frontline Hub Dots (crisp editorial ink on white halo)
       {
         id: 'ref-city-dots',
         type: 'circle',
@@ -372,8 +371,8 @@ export function buildBaseMapStyle(
         filter: ['<=', ['get', 'tier'], 2],
         paint: {
           'circle-radius': ['case', ['==', ['get', 'tier'], 1], 4, 2.8],
-          'circle-color': '#edf2f7',
-          'circle-stroke-color': '#0b0f14',
+          'circle-color': '#1f2937',
+          'circle-stroke-color': '#f8f9fa',
           'circle-stroke-width': 1.5,
         },
       },
@@ -386,9 +385,9 @@ export function buildBaseMapStyle(
         filter: ['==', ['get', 'tier'], 3],
         paint: {
           'circle-radius': 2.6,
-          'circle-color': '#d9a036',
-          'circle-stroke-color': '#0b0f14',
-          'circle-stroke-width': 1.2,
+          'circle-color': '#8f3024',
+          'circle-stroke-color': '#f8f9fa',
+          'circle-stroke-width': 1.25,
         },
       },
       // 12. Distance measurement line & vertices
@@ -398,7 +397,7 @@ export function buildBaseMapStyle(
         source: 'measure',
         filter: ['==', ['geometry-type'], 'LineString'],
         paint: {
-          'line-color': '#f0be59',
+          'line-color': '#1f4e8c',
           'line-width': 2.5,
           'line-dasharray': [3, 2],
         },
@@ -410,8 +409,8 @@ export function buildBaseMapStyle(
         filter: ['==', ['geometry-type'], 'Point'],
         paint: {
           'circle-radius': 5,
-          'circle-color': '#f0be59',
-          'circle-stroke-color': '#0b0f14',
+          'circle-color': '#1f4e8c',
+          'circle-stroke-color': '#f8f9fa',
           'circle-stroke-width': 2,
         },
       },
@@ -422,8 +421,8 @@ export function buildBaseMapStyle(
         source: 'search-pin',
         paint: {
           'circle-radius': 14,
-          'circle-color': 'rgba(217, 160, 54, 0.16)',
-          'circle-stroke-color': '#f0be59',
+          'circle-color': 'rgba(31, 78, 140, 0.16)',
+          'circle-stroke-color': '#1f4e8c',
           'circle-stroke-width': 2,
         },
       },
@@ -433,8 +432,8 @@ export function buildBaseMapStyle(
         source: 'search-pin',
         paint: {
           'circle-radius': 4,
-          'circle-color': '#f0be59',
-          'circle-stroke-color': '#0b0f14',
+          'circle-color': '#1f4e8c',
+          'circle-stroke-color': '#f8f9fa',
           'circle-stroke-width': 1.5,
         },
       },

@@ -32,19 +32,19 @@ interface TopHudProps {
 }
 
 const BASEMAP_OPTIONS: { mode: BasemapMode; name: string; desc: string }[] = [
-  { mode: 'dark', name: '暗色战术', desc: '暗色调军情底图' },
+  { mode: 'light', name: '浅色战略', desc: '浅灰智库图集底图' },
   { mode: 'terrain', name: '地形等高', desc: '自然地貌与起伏' },
   { mode: 'satellite', name: '卫星影像', desc: '遥感正射影像' },
-  { mode: 'offline', name: '纯离线矢量', desc: '零外网本地矢量' },
+  { mode: 'offline', name: '纯离线矢量', desc: '零外网浅色矢量' },
 ];
 
 const LAYER_OPTIONS: { key: keyof ReferenceLayerState; label: string; color: string }[] = [
-  { key: 'oblasts', label: '乌克兰州界（27州）', color: '#647991' },
-  { key: 'rivers', label: '战略水系（第聂伯河等）', color: '#3a79a8' },
-  { key: 'railways', label: '主要铁路干线', color: '#c79c52' },
-  { key: 'fortifications', label: '防御工事参考线', color: '#e2993b' },
-  { key: 'cityLabels', label: '中英双语城市标注', color: '#edf2f7' },
-  { key: 'battles', label: '重大战役地图标记', color: '#d9a036' },
+  { key: 'oblasts', label: '乌克兰州界（27州）', color: '#495a6d' },
+  { key: 'rivers', label: '战略水系（第聂伯河等）', color: '#5290bf' },
+  { key: 'railways', label: '主要铁路干线', color: '#7d6340' },
+  { key: 'fortifications', label: '防御工事参考线', color: '#b85a18' },
+  { key: 'cityLabels', label: '中英双语城市标注', color: '#1f2937' },
+  { key: 'battles', label: '重大战役地图标记', color: '#2665a8' },
 ];
 
 export function TopHud({
@@ -95,7 +95,7 @@ export function TopHud({
             <Compass size={15} />
           </span>
           <h1 className="brand-title">俄乌冲突历史态势沙盘</h1>
-          <span className="brand-sub mono">2022–2026 OSINT</span>
+          <span className="brand-sub mono">2022 ~ 2026 OSINT</span>
         </div>
 
         <div className="search-box">
@@ -105,7 +105,7 @@ export function TopHud({
               type="text"
               className="search-input"
               value={query}
-              placeholder="搜地名：巴赫穆特 / Pokrovsk..."
+              placeholder="搜地名：巴赫穆特 / Pokrovsk…"
               aria-label="中英双语地名快搜"
               data-testid="place-search-input"
               onFocus={() => setSearchOpen(true)}

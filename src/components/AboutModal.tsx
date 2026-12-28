@@ -35,22 +35,22 @@ export function AboutModal({ manifest, onClose }: AboutModalProps) {
           </button>
         </div>
 
-        <div className="stat-meta-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-          <div className="stat-cell">
-            <div className="stat-cell-label">时间覆盖跨度</div>
-            <div className="stat-cell-value mono">
+        <dl className="metric-ledger">
+          <div className="metric-ledger-item">
+            <dt className="stat-cell-label">时间覆盖跨度</dt>
+            <dd className="stat-cell-value mono">
               {manifest.dateRange.start} ~ {manifest.dateRange.end}
-            </div>
+            </dd>
           </div>
-          <div className="stat-cell">
-            <div className="stat-cell-label">离线历史快照总数</div>
-            <div className="stat-cell-value mono">{manifest.snapshotCount} 帧（按周+节点）</div>
+          <div className="metric-ledger-item">
+            <dt className="stat-cell-label">离线历史快照总数</dt>
+            <dd className="stat-cell-value mono">{manifest.snapshotCount} 帧（按周+节点）</dd>
           </div>
-          <div className="stat-cell">
-            <div className="stat-cell-label">精编重大战役档案</div>
-            <div className="stat-cell-value mono">{BATTLE_EVENTS.length} 个核心节点</div>
+          <div className="metric-ledger-item">
+            <dt className="stat-cell-label">精编重大战役档案</dt>
+            <dd className="stat-cell-value mono">{BATTLE_EVENTS.length} 个核心节点</dd>
           </div>
-        </div>
+        </dl>
 
         <div>
           <h3 className="dossier-section-title">公开 OSINT 与基础地理数据源</h3>

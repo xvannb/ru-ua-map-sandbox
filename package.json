@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "俄乌冲突历史态势地图沙盘 — OSINT Tactical Command Dark Historical Frontline Sandbox",
+  "description": "俄乌冲突历史态势地图沙盘 — Light Editorial Cartography OSINT Historical Frontline Sandbox",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

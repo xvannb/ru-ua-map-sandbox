@@ -72,7 +72,7 @@ function applyLayerVisibility(
       map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
     }
   };
-  setVis('basemap-dark-raster', basemapMode === 'dark');
+  setVis('basemap-light-raster', basemapMode === 'light');
   setVis('basemap-terrain-raster', basemapMode === 'terrain');
   setVis('basemap-satellite-raster', basemapMode === 'satellite');
 
@@ -302,38 +302,17 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
     const labelItems: typeof labelMarkersRef.current = [];
     const makeLabelEl = (zh: string, en: string, kind: string, tier: number) => {
       const el = document.createElement('div');
-      el.style.pointerEvents = 'none';
-      el.style.display = 'none';
-      el.style.flexDirection = 'column';
-      el.style.alignItems = 'center';
-      el.style.textAlign = 'center';
-      el.style.lineHeight = '1.15';
-      el.style.userSelect = 'none';
-      el.style.textShadow = '0 1px 3px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.85)';
+      el.className = [
+        'atlas-label',
+        kind === 'sea' ? 'is-sea' : kind === 'river' ? 'is-river' : `is-tier-${tier}`,
+      ].join(' ');
 
       const zhSpan = document.createElement('span');
+      zhSpan.className = 'atlas-label-zh';
       zhSpan.textContent = zh;
       const enSpan = document.createElement('span');
+      enSpan.className = 'atlas-label-en';
       enSpan.textContent = en;
-
-      if (kind === 'sea') {
-        zhSpan.style.fontSize = '12px';
-        zhSpan.style.color = 'rgba(130, 168, 204, 0.72)';
-        zhSpan.style.fontWeight = '500';
-        enSpan.style.fontSize = '10px';
-        enSpan.style.color = 'rgba(130, 168, 204, 0.55)';
-      } else if (kind === 'river') {
-        zhSpan.style.fontSize = '10.5px';
-        zhSpan.style.color = 'rgba(122, 186, 232, 0.85)';
-        enSpan.style.fontSize = '9.5px';
-        enSpan.style.color = 'rgba(122, 186, 232, 0.65)';
-      } else {
-        zhSpan.style.fontSize = tier === 1 ? '12px' : tier === 2 ? '11px' : '10.5px';
-        zhSpan.style.fontWeight = tier === 1 ? '600' : '500';
-        zhSpan.style.color = tier === 3 ? '#f0d49a' : '#edf2f7';
-        enSpan.style.fontSize = tier === 1 ? '10px' : '9.5px';
-        enSpan.style.color = 'rgba(186, 200, 218, 0.82)';
-      }
 
       el.appendChild(zhSpan);
       el.appendChild(enSpan);
@@ -614,7 +593,7 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
           />
 
           <div
-            className="swipe-divider"
+            className={`swipe-divider ${draggingSwipe ? 'is-dragging' : ''}`}
             style={{ left: `${swipePct}%` }}
             role="slider"
             aria-label="左右拖动卷帘对比两个日期战线"
