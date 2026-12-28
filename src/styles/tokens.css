@@ -1,0 +1,82 @@
+/* Hallmark · shape: app screen · genre: atmospheric · theme: osint-tactical-dark (custom) · contrast: pass · v2.0.0 */
+/* Critique: restrained dark cartographic command surface prioritizing unobstructed map viewport (>82%), crisp 1px hairlines, tabular numerals, and colorblind-safe tactical semantics. */
+
+:root {
+  /* Core neutral surfaces — dark slate cartographic hierarchy */
+  --bg-canvas: #0b0f14;
+  --bg-water: #09111a;
+  --bg-surface: rgba(16, 21, 28, 0.92);
+  --bg-surface-solid: #11161e;
+  --bg-elevated: #18202b;
+  --bg-elevated-hover: #202a38;
+  --bg-inset: #0d1218;
+  --bg-overlay: rgba(8, 12, 17, 0.72);
+
+  /* Crisp 1px borders — elevation declared once via border, no neon halos */
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-default: rgba(148, 163, 184, 0.24);
+  --border-strong: rgba(148, 163, 184, 0.40);
+
+  /* Ink & typography contrast (>= 4.5:1 body, >= 3:1 subtle labels) */
+  --ink-primary: #edf2f7;
+  --ink-secondary: #a8b5c6;
+  --ink-muted: #7c8b9e;
+  --ink-inverse: #0b0f14;
+
+  /* Single restrained tactical accent (amber-brass command highlight) */
+  --accent-primary: #d9a036;
+  --accent-primary-hover: #e6b24c;
+  --accent-primary-soft: rgba(217, 160, 54, 0.16);
+  --accent-focus: #f0be59;
+
+  /* Cartographic zone semantics (aligned with MapLibre layers) */
+  --zone-pre2022: #9b3556;
+  --zone-pre2022-soft: rgba(155, 53, 86, 0.22);
+  --zone-occupied: #d14545;
+  --zone-occupied-soft: rgba(209, 69, 69, 0.20);
+  --zone-liberated: #2e9e86;
+  --zone-liberated-soft: rgba(46, 158, 134, 0.20);
+  --zone-contested: #9c958b;
+  --zone-contested-soft: rgba(156, 149, 139, 0.20);
+  --zone-crossborder: #4889cc;
+  --zone-crossborder-soft: rgba(72, 137, 204, 0.22);
+
+  /* Net change & status indicators */
+  --diff-ru-gain: #e5534b;
+  --diff-ua-gain: #2fa88a;
+  --status-offline: #d9a036;
+  --status-error: #e5534b;
+  --status-ok: #2e9e86;
+
+  /* Typography families */
+  --font-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+
+  /* Fixed operational type scale (1.15 ratio) */
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.8125rem;   /* 13px */
+  --text-base: 0.875rem;  /* 14px */
+  --text-md: 1rem;        /* 16px */
+  --text-lg: 1.1875rem;   /* 19px */
+  --text-xl: 1.375rem;    /* 22px */
+
+  /* Radii & Spacing */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+
+  /* Motion — fast operational state transitions only */
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Elevation shadow for floating HUD */
+  --shadow-hud: 0 8px 24px rgba(0, 0, 0, 0.42);
+}
