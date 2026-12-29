@@ -5,6 +5,7 @@ import {
   Info,
   Layers,
   Map as MapIcon,
+  RefreshCw,
   Ruler,
   Search,
   ShieldAlert,
@@ -22,12 +23,14 @@ interface TopHudProps {
   compareActive: boolean;
   battlesOpen: boolean;
   measureActive: boolean;
+  isSyncing: boolean;
   onSelectPlace: (place: PlaceItem) => void;
   onToggleCompare: () => void;
   onToggleBattles: () => void;
   onToggleMeasure: () => void;
   onToggleLayer: (key: keyof ReferenceLayerState) => void;
   onBasemapChange: (mode: BasemapMode) => void;
+  onSyncFrontline: () => void;
   onOpenAbout: () => void;
 }
 
@@ -57,12 +60,14 @@ export function TopHud({
   compareActive,
   battlesOpen,
   measureActive,
+  isSyncing,
   onSelectPlace,
   onToggleCompare,
   onToggleBattles,
   onToggleMeasure,
   onToggleLayer,
   onBasemapChange,
+  onSyncFrontline,
   onOpenAbout,
 }: TopHudProps) {
   const [query, setQuery] = useState('');
@@ -288,6 +293,27 @@ export function TopHud({
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            className={`tool-btn ${isSyncing ? 'is-active' : ''}`}
+            onClick={() => {
+              setActivePopover(null);
+              onSyncFrontline();
+            }}
+            disabled={isSyncing}
+            aria-busy={isSyncing}
+            title={isSyncing ? '正在同步最新历史战线…' : '一键追更最新历史战线'}
+            aria-label={isSyncing ? '正在同步最新历史战线' : '一键追更最新历史战线'}
+            data-testid="btn-sync-frontline"
+          >
+            <RefreshCw
+              size={14}
+              className={isSyncing ? 'sync-icon-spin' : ''}
+              aria-hidden="true"
+            />
+            <span>追更</span>
+          </button>
 
           <button
             type="button"

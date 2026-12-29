@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RotateCcw, Trash2, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Info,
+  RotateCcw,
+  Trash2,
+  WifiOff,
+  X,
+} from 'lucide-react';
 import { BATTLE_EVENTS } from './data/battles';
 import { getOperationsForDate } from './data/operations';
 import { PLACES } from './data/places';
@@ -9,6 +17,8 @@ import {
   loadSnapshot,
   loadStaticGeoBundle,
   preloadAllYears,
+  reloadFrontlineData,
+  requestFrontlineSync,
   type StaticGeoBundle,
 } from './lib/dataLoader';
 import {
@@ -34,6 +44,8 @@ import type {
   PlaceItem,
   ReferenceLayerState,
   SnapshotFeatureCollection,
+  SyncToastState,
+  SyncToastTone,
   WarPhase,
 } from './types';
 
@@ -72,6 +84,14 @@ export default function App() {
   const [measureActive, setMeasureActive] = useState(false);
   const [measurePoints, setMeasurePoints] = useState<[number, number][]>([]);
   const [searchPin, setSearchPin] = useState<PlaceItem | null>(null);
+
+  // One-click frontline sync & hot-reload state
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncToast, setSyncToast] = useState<SyncToastState | null>(null);
+  const [dataRevision, setDataRevision] = useState(0);
+  const syncInFlightRef = useRef(false);
+  const syncToastTimerRef = useRef<number | null>(null);
+  const syncToastSeqRef = useRef(0);
 
   // Basemap & Reference layers (default: Esri World Topo detailed light atlas + 4-color frontline + forces/arrows)
   const [basemapMode, setBasemapMode] = useState<BasemapMode>('light');
@@ -129,6 +149,35 @@ export default function App() {
       window.removeEventListener('offline', onOffline);
       window.removeEventListener('online', onOnline);
     };
+  }, []);
+
+  // Cleanup toast auto-dismiss timer on unmount
+  useEffect(() => {
+    return () => {
+      if (syncToastTimerRef.current !== null) {
+        window.clearTimeout(syncToastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const dismissSyncToast = useCallback(() => {
+    if (syncToastTimerRef.current !== null) {
+      window.clearTimeout(syncToastTimerRef.current);
+      syncToastTimerRef.current = null;
+    }
+    setSyncToast(null);
+  }, []);
+
+  const showSyncToast = useCallback((tone: SyncToastTone, message: string) => {
+    if (syncToastTimerRef.current !== null) {
+      window.clearTimeout(syncToastTimerRef.current);
+    }
+    syncToastSeqRef.current += 1;
+    setSyncToast({ id: syncToastSeqRef.current, tone, message });
+    syncToastTimerRef.current = window.setTimeout(() => {
+      setSyncToast(null);
+      syncToastTimerRef.current = null;
+    }, 4800);
   }, []);
 
   const currentMeta = manifest?.snapshots[currentIndex] ?? null;
@@ -225,11 +274,12 @@ export default function App() {
           setMeasureActive(false);
           setMeasurePoints([]);
         } else if (selectedBattle) setSelectedBattle(null);
+        else if (syncToast) dismissSyncToast();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [manifest, currentIndex, aboutOpen, measureActive, selectedBattle, selectedForce]);
+  }, [manifest, currentIndex, aboutOpen, measureActive, selectedBattle, selectedForce, syncToast, dismissSyncToast]);
 
   // Load & compute dual-date compare snapshots + Turf.js net difference
   useEffect(() => {
@@ -256,7 +306,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [compareActive, compareDateA, compareDateB]);
+  }, [compareActive, compareDateA, compareDateB, dataRevision]);
 
   const findNearestDateIndex = useCallback(
     (targetDate: string): number => {
@@ -330,6 +380,51 @@ export default function App() {
     setMeasurePoints((prev) => [...prev, pt]);
   }, []);
 
+  const handleSyncFrontline = useCallback(async () => {
+    if (syncInFlightRef.current) return;
+    syncInFlightRef.current = true;
+    setIsSyncing(true);
+    try {
+      const outcome = await requestFrontlineSync();
+      if (outcome.kind === 'static-unavailable') {
+        showSyncToast('warning', outcome.message);
+        return;
+      }
+      if (outcome.kind === 'busy') {
+        showSyncToast('info', outcome.message);
+        return;
+      }
+      if (outcome.kind === 'error') {
+        showSyncToast('error', outcome.message);
+        return;
+      }
+
+      const previousEnd = manifest?.dateRange.end ?? '';
+      const reloaded = await reloadFrontlineData(
+        outcome.result.updated ? undefined : currentDate
+      );
+      setIsPlaying(false);
+      setManifest(reloaded.manifest);
+      setCurrentIndex(reloaded.targetIndex);
+      setActiveSnapshot(reloaded.snapshot);
+      setDataRevision((v) => v + 1);
+
+      if (outcome.result.updated || compareDateB === previousEnd || !compareDateB) {
+        setCompareDateB(reloaded.manifest.dateRange.end);
+      }
+
+      showSyncToast(
+        outcome.result.updated ? 'success' : 'info',
+        outcome.message
+      );
+    } catch {
+      showSyncToast('error', '最新战线数据重载失败，继续使用当前本地缓存');
+    } finally {
+      syncInFlightRef.current = false;
+      setIsSyncing(false);
+    }
+  }, [compareDateB, currentDate, manifest, showSyncToast]);
+
   const distanceInfo = useMemo(
     () => calculateGeodesicDistanceKm(measurePoints),
     [measurePoints]
@@ -342,6 +437,7 @@ export default function App() {
     compareActive ? `ca1-${compareMode}-${computingDiff ? 'c1' : 'c0'}-${compareDiff ? compareDiff.ruGainKm2 : 'x'}` : 'ca0',
     selectedForce?.id ?? 'nf',
     measureActive ? 'ma1' : 'ma0',
+    syncToast ? `st${syncToast.id}` : 'st0',
   ].join('|');
 
   if (loadError) {
@@ -425,6 +521,7 @@ export default function App() {
         compareActive={compareActive}
         battlesOpen={battlesOpen}
         measureActive={measureActive}
+        isSyncing={isSyncing}
         onSelectPlace={handleSelectPlace}
         onToggleCompare={() => {
           setIsPlaying(false);
@@ -444,8 +541,38 @@ export default function App() {
             setEffectiveOffline(false);
           }
         }}
+        onSyncFrontline={() => {
+          void handleSyncFrontline();
+        }}
         onOpenAbout={() => setAboutOpen(true)}
       />
+
+      {syncToast && (
+        <div
+          className={`sync-toast is-${syncToast.tone}`}
+          role={syncToast.tone === 'error' ? 'alert' : 'status'}
+          aria-live="polite"
+          data-testid="sync-toast"
+          data-tone={syncToast.tone}
+        >
+          <span className={`sync-toast-icon is-${syncToast.tone}`} aria-hidden="true">
+            {syncToast.tone === 'success' && <CheckCircle2 size={15} />}
+            {syncToast.tone === 'info' && <Info size={15} />}
+            {syncToast.tone === 'warning' && <AlertTriangle size={15} />}
+            {syncToast.tone === 'error' && <WifiOff size={15} />}
+          </span>
+          <span className="sync-toast-text">{syncToast.message}</span>
+          <button
+            type="button"
+            className="tool-btn tool-btn-icon"
+            onClick={dismissSyncToast}
+            aria-label="关闭同步提示"
+            data-testid="btn-dismiss-sync-toast"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       {!compareActive && (
         <StatsPanel

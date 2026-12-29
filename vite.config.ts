@@ -1,8 +1,66 @@
-import { defineConfig } from 'vite';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { createSyncService, handleSyncApiRequest } from './scripts/lib/syncService.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+function frontlineSyncApiPlugin(): Plugin {
+  const syncService = createSyncService({ rootDir: __dirname });
+
+  const attachMiddlewares = (middlewares: {
+    use: (
+      fn: (
+        req: import('node:http').IncomingMessage,
+        res: import('node:http').ServerResponse,
+        next: () => void
+      ) => void
+    ) => void;
+  }) => {
+    middlewares.use((req, res, next) => {
+      const pathname = (req.url || '/').split('?')[0];
+      if (pathname.startsWith('/data/') && pathname.endsWith('.json')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+      if (pathname === '/api/sync-status' || pathname === '/api/sync-data') {
+        void handleSyncApiRequest(req, res, syncService).catch(() => {
+          if (!res.headersSent) {
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(
+              JSON.stringify({
+                ok: false,
+                syncing: false,
+                updated: false,
+                previousLatestDate: '',
+                latestDate: '',
+                snapshotCount: 0,
+                addedSnapshots: 0,
+                message: '战线同步暂时失败，继续使用当前本地离线缓存',
+                syncedAt: new Date().toISOString(),
+              })
+            );
+          }
+        });
+        return;
+      }
+      next();
+    });
+  };
+
+  return {
+    name: 'ru-ua-frontline-sync-api',
+    configureServer(server) {
+      attachMiddlewares(server.middlewares);
+    },
+    configurePreviewServer(server) {
+      attachMiddlewares(server.middlewares);
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), frontlineSyncApiPlugin()],
   server: {
     host: '127.0.0.1',
     port: 5173,

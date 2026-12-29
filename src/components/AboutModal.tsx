@@ -111,10 +111,10 @@ export function AboutModal({ manifest, onClose }: AboutModalProps) {
         </div>
 
         <div>
-          <h3 className="dossier-section-title">一键手动追更命令</h3>
-          <div className="code-block">npm run sync:data</div>
+          <h3 className="dossier-section-title">双轨战线追更（页面一键 + 每日自动）</h3>
+          <div className="code-block">npm run sync:data &amp;&amp; npm run sync:daily</div>
           <p style={{ margin: '6px 0 0', fontSize: 'var(--text-xs)', color: 'var(--ink-muted)' }}>
-            脚本位置：scripts/sync-frontline.mjs（内置 20s 请求超时、有限重试、本地缓存与 GeoJSON 完整性校验，拉新后自动重算 Turf.js 面积与年度分片包）。
+            通过桌面快捷方式或 start.bat 启动时，点击顶栏「追更」按钮即可免重启热重载最新历史战线；也可运行 scripts/daily-auto-sync.mjs（支持 --check-remote 预检与 --no-push 本地验证）执行幂等每日自动追更。
           </p>
         </div>
 

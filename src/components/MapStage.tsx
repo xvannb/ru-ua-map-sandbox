@@ -327,6 +327,7 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
       '.force-info-card',
       '.measure-hud',
       '.swipe-badge',
+      '.sync-toast',
       '.maplibregl-ctrl-bottom-right',
       '.maplibregl-ctrl-bottom-left',
     ];
@@ -743,7 +744,7 @@ export const MapStage = forwardRef<MapStageHandle, MapStageProps>(function MapSt
 
     const shell = map.getContainer().closest('.app-shell');
     const observedSelector =
-      '.top-hud, .stats-dock, .stats-panel, .legend-card, .battle-drawer, .compare-panel, .compare-bar, .timeline-dock, .force-info-card, .measure-hud, .swipe-badge';
+      '.top-hud, .stats-dock, .stats-panel, .legend-card, .battle-drawer, .compare-panel, .compare-bar, .timeline-dock, .force-info-card, .measure-hud, .swipe-badge, .sync-toast';
 
     let ro: ResizeObserver | null = null;
     const attachResizeTargets = () => {

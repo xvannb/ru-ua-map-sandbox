@@ -749,12 +749,47 @@ async function main() {
   validateBundle(manifest, yearChunks);
 
   await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(path.join(DATA_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2));
+
+  let anyChunkChanged = false;
   for (const yr of years) {
     const outPath = path.join(DATA_DIR, `snapshots-${yr}.json`);
-    await fs.writeFile(outPath, JSON.stringify(yearChunks[yr]));
+    const nextChunkJson = JSON.stringify(yearChunks[yr]);
+    let prevChunkJson = null;
+    try {
+      prevChunkJson = await fs.readFile(outPath, 'utf8');
+    } catch {
+      prevChunkJson = null;
+    }
+    if (prevChunkJson !== nextChunkJson) {
+      await fs.writeFile(outPath, nextChunkJson);
+      anyChunkChanged = true;
+    }
     const stat = await fs.stat(outPath);
-    console.log(`[sync] Wrote public/data/snapshots-${yr}.json (${(stat.size / 1024).toFixed(1)} KB, ${Object.keys(yearChunks[yr]).length} frames)`);
+    console.log(
+      `[sync] ${prevChunkJson === nextChunkJson ? 'Unchanged' : 'Wrote'} public/data/snapshots-${yr}.json (${(stat.size / 1024).toFixed(1)} KB, ${Object.keys(yearChunks[yr]).length} frames)`
+    );
+  }
+
+  const manifestPath = path.join(DATA_DIR, 'manifest.json');
+  let preserveGeneratedAt = null;
+  if (!anyChunkChanged) {
+    try {
+      const prevManifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+      const prevNorm = JSON.stringify({ ...prevManifest, generatedAt: '' });
+      const nextNorm = JSON.stringify({ ...manifest, generatedAt: '' });
+      if (prevNorm === nextNorm && typeof prevManifest.generatedAt === 'string') {
+        preserveGeneratedAt = prevManifest.generatedAt;
+      }
+    } catch {
+      preserveGeneratedAt = null;
+    }
+  }
+
+  if (preserveGeneratedAt) {
+    manifest.generatedAt = preserveGeneratedAt;
+    console.log('[sync] No frontline data changes detected; kept public/data/manifest.json unchanged.');
+  } else {
+    await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
   }
 
   console.log(

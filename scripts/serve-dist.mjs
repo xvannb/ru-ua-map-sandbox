@@ -2,22 +2,19 @@
 /**
  * serve-dist.mjs
  * Lightweight, zero-dependency local HTTP server for serving the built dist/
- * directory offline. Used by start.ps1 / start.bat so a single process owns
- * the port and exits cleanly with zero orphan child processes.
+ * directory offline, with built-in /api/sync-status and /api/sync-data endpoints
+ * for in-page one-click frontline synchronization without server restart.
  */
 
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createSyncService, handleSyncApiRequest } from './lib/syncService.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DIST_DIR = path.resolve(__dirname, '..', 'dist');
-
-const args = process.argv.slice(2);
-const portFlagIdx = args.indexOf('--port');
-const PORT = portFlagIdx >= 0 ? Number(args[portFlagIdx + 1]) || 4173 : Number(process.env.PORT) || 4173;
-const HOST = '127.0.0.1';
+const ROOT_DIR = path.resolve(__dirname, '..');
+const DIST_DIR = path.join(ROOT_DIR, 'dist');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -34,43 +31,75 @@ const MIME = {
   '.ico': 'image/x-icon',
 };
 
-if (!fs.existsSync(path.join(DIST_DIR, 'index.html'))) {
-  console.error('[serve-dist] dist/index.html not found. Please run `npm run build` first.');
-  process.exit(1);
-}
+export function createDistServer(options = {}) {
+  const rootDir = options.rootDir || ROOT_DIR;
+  const distDir = options.distDir || path.join(rootDir, 'dist');
+  const syncService = options.syncService || createSyncService({ rootDir });
 
-const server = http.createServer((req, res) => {
-  const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
-  const safePath = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
-  let filePath = path.join(DIST_DIR, safePath === '/' || safePath === '\\' ? 'index.html' : safePath);
+  return http.createServer(async (req, res) => {
+    try {
+      const handled = await handleSyncApiRequest(req, res, syncService);
+      if (handled) return;
 
-  if (!filePath.startsWith(DIST_DIR)) {
-    res.writeHead(403);
-    res.end('Forbidden');
-    return;
-  }
+      const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      const safePath = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
+      let filePath = path.join(distDir, safePath === '/' || safePath === '\\' ? 'index.html' : safePath);
 
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    filePath = path.join(DIST_DIR, 'index.html');
-  }
+      if (!filePath.startsWith(distDir)) {
+        res.writeHead(403);
+        res.end('Forbidden');
+        return;
+      }
 
-  const ext = path.extname(filePath).toLowerCase();
-  const contentType = MIME[ext] || 'application/octet-stream';
-  res.writeHead(200, {
-    'Content-Type': contentType,
-    'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
+      if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+        filePath = path.join(distDir, 'index.html');
+      }
+
+      const ext = path.extname(filePath).toLowerCase();
+      const contentType = MIME[ext] || 'application/octet-stream';
+      const isLiveData = ext === '.html' || urlPath.startsWith('/data/');
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Cache-Control': isLiveData ? 'no-cache' : 'public, max-age=3600',
+      });
+      fs.createReadStream(filePath).pipe(res);
+    } catch (err) {
+      if (!res.headersSent) {
+        res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, message: '本地服务处理请求时出错' }));
+      } else {
+        res.end();
+      }
+      console.error('[serve-dist] Request error:', err?.message || err);
+    }
   });
-  fs.createReadStream(filePath).pipe(res);
-});
-
-function shutdown() {
-  server.close(() => process.exit(0));
-  setTimeout(() => process.exit(0), 1500).unref();
 }
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-server.listen(PORT, HOST, () => {
-  console.log(`[serve-dist] READY http://${HOST}:${PORT}`);
-});
+if (isMain) {
+  const args = process.argv.slice(2);
+  const portFlagIdx = args.indexOf('--port');
+  const PORT =
+    portFlagIdx >= 0 ? Number(args[portFlagIdx + 1]) || 4173 : Number(process.env.PORT) || 4173;
+  const HOST = '127.0.0.1';
+
+  if (!fs.existsSync(path.join(DIST_DIR, 'index.html'))) {
+    console.error('[serve-dist] dist/index.html not found. Please run `npm run build` first.');
+    process.exit(1);
+  }
+
+  const server = createDistServer({ rootDir: ROOT_DIR, distDir: DIST_DIR });
+
+  function shutdown() {
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 1500).unref();
+  }
+
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+
+  server.listen(PORT, HOST, () => {
+    console.log(`[serve-dist] READY http://${HOST}:${PORT}`);
+  });
+}

@@ -155,3 +155,31 @@ export interface CompareDiffResult {
   ruGainFc: FeatureCollection;
   uaGainFc: FeatureCollection;
 }
+
+export interface SyncApiResult {
+  ok: boolean;
+  syncing: boolean;
+  updated: boolean;
+  previousLatestDate: string;
+  latestDate: string;
+  snapshotCount: number;
+  addedSnapshots: number;
+  message: string;
+  syncedAt: string;
+}
+
+export interface SyncStatusResponse {
+  available: boolean;
+  syncing: boolean;
+  latestDate: string;
+  snapshotCount: number;
+  lastResult: SyncApiResult | null;
+}
+
+export type SyncToastTone = 'success' | 'info' | 'warning' | 'error';
+
+export interface SyncToastState {
+  id: number;
+  tone: SyncToastTone;
+  message: string;
+}

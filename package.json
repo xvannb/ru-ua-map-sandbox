@@ -1,6 +1,6 @@
 {
   "name": "ru-ua-map-sandbox",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "俄乌冲突历史态势地图沙盘 — Light Editorial Cartography OSINT Historical Frontline Sandbox",
@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "sync:data": "node scripts/sync-frontline.mjs",
+    "sync:daily": "node scripts/daily-auto-sync.mjs",
     "sync:basemap": "node scripts/build-basemap.mjs"
   },
   "dependencies": {

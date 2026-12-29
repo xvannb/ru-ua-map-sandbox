@@ -1,6 +1,6 @@
-# 俄乌冲突历史态势地图沙盘（ru-ua-map-sandbox）v1.1
+# 俄乌冲突历史态势地图沙盘（ru-ua-map-sandbox）v1.2
 
-基于公开 OSINT 历史战线数据的离线可用 2D WebGL 态势复盘沙盘（MapLibre GL JS + Turf.js + React + TypeScript），聚焦 **2022-02-24 全面开战至今** 的历史战线演变、7 阶段俄乌兵力布置与推进方向、双时间点对比、重大战役档案与控制区面积统计。
+基于公开 OSINT 历史战线数据的离线可用 2D WebGL 态势复盘沙盘（MapLibre GL JS + Turf.js + React + TypeScript），聚焦 **2022-02-24 全面开战至今** 的历史战线演变、7 阶段俄乌兵力布置与推进方向、双时间点对比、重大战役档案、控制区面积统计，以及 **v1.2 新增的「页面一键追更 + 每日自动追更」双轨战线同步机制**。
 
 ## 核心功能
 
@@ -19,23 +19,26 @@
    - 任意选择日期 A 与日期 B 进行**左右卷帘拉杆（Swipe Curtain）**或 **Turf.js 净变化高亮**对比。
    - 精编 28 个核心战役节点（含公开信源链接），按乌克兰 1991 年领土基准（`603,550 km²`）及 `@turf/area` 球面测地算法实时计算控制面积、占比与可点击联动趋势图。
    - 附多点测地测距工具、键盘快捷键（`Space` 播放/暂停，`←/→` 逐帧步进，`Esc` 退出当前工具或卡片）。
+5. **双轨战线追更（v1.2 新增）**
+   - **页面内一键手动追更**：通过桌面快捷方式、`start.bat` / `start.ps1` 或 `npm run dev` 启动时，点击顶栏「**追更**」按钮即调用本地 `/api/sync-data` 拉取最新公开战线、自动校验并原子热刷新 `dist/data/`，前端免重启、无刷新热重载时间轴与面积趋势并弹出高对比反馈条；断网或纯静态托管环境下自动给出友好离线/降级提示。
+   - **幂等每日自动追更并推 GitHub**：提供 `npm run sync:daily` 与 `--check-remote` 预检模式，无新战线或断网时静默跳过、零空提交；有新战线时自动校验、构建 `dist/`、仅提交 `public/data/` 并推送至 `origin/main`。
 
 ## 快速启动
 
 ### Windows 一键启动（推荐）
-直接双击项目根目录的 `start.bat`（或在 PowerShell 中运行 `.\start.ps1`），将自动检测构建产物、启动本地离线预览服务并打开默认浏览器；按 `Ctrl+C` 或关闭窗口即自动终止服务进程、无端口残留。
+直接双击项目根目录的 `start.bat`（或在 PowerShell 中运行 `.\start.ps1`），将自动检测构建产物、启动内置追更接口的本地离线服务（`scripts/serve-dist.mjs`）并打开默认浏览器；按 `Ctrl+C` 或关闭窗口即自动终止服务进程、无端口残留。
 
 ### 命令行开发与构建
 ```bash
 npm install
-npm run dev        # 启动开发服务器
+npm run dev        # 启动开发服务器（含 /api/sync-status 与 /api/sync-data）
 npm run typecheck  # TypeScript 类型检查
 npm run build      # TypeScript 类型检查 + 生产构建
 npm run preview    # 本地预览构建产物
 npm run test       # 运行自动化单元测试与数据完整性校验
 ```
 
-## 数据源与手动追更说明
+## 数据源与双轨追更说明
 
 | 数据源 | 覆盖范围 | 说明 |
 | :--- | :--- | :--- |
@@ -45,13 +48,16 @@ npm run test       # 运行自动化单元测试与数据完整性校验
 | [Natural Earth 10m/50m](https://www.naturalearthdata.com/)（Public Domain） | 离线底图与参考层 | 周边国界、海岸线、主要水系与铁路干线 |
 | [geoBoundaries UKR ADM1](https://www.geoboundaries.org/)（ODbL 1.0） | 离线参考层 | 乌克兰 27 个省级行政区划边界 |
 
-### 手动追更最新历史战线
+### 追更命令速查
 ```bash
-npm run sync:data                         # 拉取最新公开战线，自动清洗、简化、计算面积并更新 public/data/
-node scripts/sync-frontline.mjs --check   # 离线校验本地数据包完整性
-npm run sync:basemap                      # （可选）重新生成本地离线底图与参考矢量图层
+npm run sync:data                                  # 拉取最新公开战线，自动清洗、简化、计算面积并更新 public/data/
+node scripts/sync-frontline.mjs --check            # 离线校验本地数据包完整性
+node scripts/daily-auto-sync.mjs --check-remote    # 轻量远端预检（20s 超时；有新战线/本地待提交返回 0，否则返回 1）
+npm run sync:daily                                 # 幂等每日自动追更：拉新 + 校验 + 构建 dist/ + 仅提交 public/data/ + 推送
+node scripts/daily-auto-sync.mjs --no-push         # 本地验证每日自动追更流程（不执行 git push）
+npm run sync:basemap                               # （可选）重新生成本地离线底图与参考矢量图层
 ```
-> 追更脚本内置 20s 请求超时、有限重试、本地 `.cache/` 缓存复用与 GeoJSON/Schema 强校验，不会出现死循环卡死。
+> 所有网络请求与子进程均内置明确超时（单次请求 20s、同步子进程 90s/120s、推送 60s）、并发互斥锁、`.cache/` 缓存复用与 GeoJSON/Schema 强校验，断网或上游超时不会阻塞或崩溃。
 
 ## 免责声明
 
