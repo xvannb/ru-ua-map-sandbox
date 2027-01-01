@@ -1,15 +1,18 @@
 import type { FeatureCollection } from 'geojson';
 import type {
   DataManifest,
+  ResolvedTacticalFrame,
   SnapshotFeatureCollection,
   SyncApiResult,
   SyncStatusResponse,
+  TacticalYearBundle,
 } from '../types';
 
 export interface StaticGeoBundle {
   countries: FeatureCollection;
   oblasts: FeatureCollection;
   rivers: FeatureCollection;
+  waterbodies: FeatureCollection;
   railways: FeatureCollection;
   fortifications: FeatureCollection;
 }
@@ -33,6 +36,10 @@ export const OFFLINE_SYNC_ERROR_MESSAGE = '网络不可达，继续使用离线�
 
 const yearCache = new Map<string, Record<string, SnapshotFeatureCollection>>();
 const inflightYears = new Map<string, Promise<Record<string, SnapshotFeatureCollection>>>();
+
+const tacticalYearCache = new Map<string, TacticalYearBundle>();
+const inflightTacticalYears = new Map<string, Promise<TacticalYearBundle>>();
+
 let manifestCache: DataManifest | null = null;
 let activeCacheBust: string | null = null;
 
@@ -57,6 +64,8 @@ export function clearFrontlineCache(nextCacheBust?: string | number): void {
   manifestCache = null;
   yearCache.clear();
   inflightYears.clear();
+  tacticalYearCache.clear();
+  inflightTacticalYears.clear();
   activeCacheBust =
     nextCacheBust !== undefined && nextCacheBust !== null ? String(nextCacheBust) : String(Date.now());
 }
@@ -75,14 +84,18 @@ export async function loadManifest(options?: DataFetchOptions): Promise<DataMani
 }
 
 export async function loadStaticGeoBundle(): Promise<StaticGeoBundle> {
-  const [countries, oblasts, rivers, railways, fortifications] = await Promise.all([
+  const [countries, oblasts, rivers, waterbodies, railways, fortifications] = await Promise.all([
     fetchLocalJson<FeatureCollection>('/data/geo/countries.geojson'),
     fetchLocalJson<FeatureCollection>('/data/geo/oblasts.geojson'),
     fetchLocalJson<FeatureCollection>('/data/geo/rivers.geojson'),
+    fetchLocalJson<FeatureCollection>('/data/geo/waterbodies.geojson').catch(() => ({
+      type: 'FeatureCollection' as const,
+      features: [],
+    })),
     fetchLocalJson<FeatureCollection>('/data/geo/railways.geojson'),
     fetchLocalJson<FeatureCollection>('/data/geo/fortifications.geojson'),
   ]);
-  return { countries, oblasts, rivers, railways, fortifications };
+  return { countries, oblasts, rivers, waterbodies, railways, fortifications };
 }
 
 export async function loadYearChunk(
@@ -115,9 +128,52 @@ export async function loadYearChunk(
   return req;
 }
 
+export async function loadTacticalYearChunk(
+  year: string,
+  options?: DataFetchOptions
+): Promise<TacticalYearBundle> {
+  if (!options?.forceRefresh) {
+    const existing = tacticalYearCache.get(year);
+    if (existing) return existing;
+
+    const pending = inflightTacticalYears.get(year);
+    if (pending) return pending;
+  }
+
+  const req = fetchLocalJson<TacticalYearBundle>(`/data/tactical-${year}.json`, options)
+    .then((data) => {
+      tacticalYearCache.set(year, data);
+      inflightTacticalYears.delete(year);
+      return data;
+    })
+    .catch((err) => {
+      inflightTacticalYears.delete(year);
+      throw err;
+    });
+
+  inflightTacticalYears.set(year, req);
+  return req;
+}
+
 export function getCachedSnapshot(date: string): SnapshotFeatureCollection | null {
   const yr = date.slice(0, 4);
   return yearCache.get(yr)?.[date] ?? null;
+}
+
+export function getCachedTacticalFrame(date: string): ResolvedTacticalFrame | null {
+  const yr = date.slice(0, 4);
+  const bundle = tacticalYearCache.get(yr);
+  if (!bundle) return null;
+  const frame = bundle.frames?.[date];
+  if (!frame) return null;
+  const uaUnits = frame.owlDate ? bundle.owlSnapshots?.[frame.owlDate] ?? [] : [];
+  return {
+    date,
+    owlDate: frame.owlDate ?? null,
+    ruUnits: frame.ruUnits ?? [],
+    uaUnits,
+    arrows: frame.arrows ?? [],
+  };
 }
 
 export async function loadSnapshot(
@@ -137,12 +193,44 @@ export async function loadSnapshot(
   return fc;
 }
 
+export async function loadTacticalFrame(
+  date: string,
+  options?: DataFetchOptions
+): Promise<ResolvedTacticalFrame> {
+  if (!options?.forceRefresh) {
+    const cached = getCachedTacticalFrame(date);
+    if (cached) return cached;
+  }
+  const yr = date.slice(0, 4);
+  try {
+    const bundle = await loadTacticalYearChunk(yr, options);
+    const frame = bundle.frames?.[date];
+    if (!frame) {
+      return { date, owlDate: null, ruUnits: [], uaUnits: [], arrows: [] };
+    }
+    const uaUnits = frame.owlDate ? bundle.owlSnapshots?.[frame.owlDate] ?? [] : [];
+    return {
+      date,
+      owlDate: frame.owlDate ?? null,
+      ruUnits: frame.ruUnits ?? [],
+      uaUnits,
+      arrows: frame.arrows ?? [],
+    };
+  } catch {
+    return { date, owlDate: null, ruUnits: [], uaUnits: [], arrows: [] };
+  }
+}
+
 export function preloadAllYears(years: string[]): void {
   for (const yr of years) {
     void loadYearChunk(yr).catch(() => {
       // Background preload failure is handled gracefully on demand
     });
   }
+}
+
+export async function ensureAllYearsLoaded(years: string[]): Promise<void> {
+  await Promise.all(years.map((yr) => loadYearChunk(yr).catch(() => ({}))));
 }
 
 export async function fetchSyncStatus(): Promise<SyncStatusResponse | null> {
@@ -225,6 +313,7 @@ export async function requestFrontlineSync(): Promise<FrontlineSyncOutcome> {
 export async function reloadFrontlineData(preferredDate?: string): Promise<{
   manifest: DataManifest;
   snapshot: SnapshotFeatureCollection;
+  tactical: ResolvedTacticalFrame;
   targetDate: string;
   targetIndex: number;
 }> {
@@ -240,12 +329,11 @@ export async function reloadFrontlineData(preferredDate?: string): Promise<{
     }
   }
   const targetDate = manifest.snapshots[targetIndex]?.date ?? manifest.dateRange.end;
-  const snapshot = await loadSnapshot(targetDate, {
-    cacheBust: token,
-    noStore: true,
-    forceRefresh: true,
-  });
+  const [snapshot, tactical] = await Promise.all([
+    loadSnapshot(targetDate, { cacheBust: token, noStore: true, forceRefresh: true }),
+    loadTacticalFrame(targetDate, { cacheBust: token, noStore: true, forceRefresh: true }),
+  ]);
   preloadAllYears(manifest.years);
 
-  return { manifest, snapshot, targetDate, targetIndex };
+  return { manifest, snapshot, tactical, targetDate, targetIndex };
 }

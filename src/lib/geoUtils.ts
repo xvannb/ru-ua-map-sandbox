@@ -1,9 +1,10 @@
 import area from '@turf/area';
+import bbox from '@turf/bbox';
 import difference from '@turf/difference';
 import union from '@turf/union';
 import length from '@turf/length';
 import { featureCollection, lineString } from '@turf/helpers';
-import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
+import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import type { CompareDiffResult, PlaceItem, SnapshotFeatureCollection, ZoneType } from '../types';
 
 export const UKRAINE_1991_AREA_KM2 = 603550;
@@ -56,33 +57,35 @@ export function calculateGeodesicDistanceKm(points: [number, number][]): {
   };
 }
 
-function mergeRussianControlPolygon(
-  fc: SnapshotFeatureCollection
+export function mergeZonesPolygon(
+  fc: SnapshotFeatureCollection,
+  zones: ZoneType[]
 ): Feature<Polygon | MultiPolygon> | null {
-  const ruFeatures: Feature<Polygon | MultiPolygon>[] = [];
+  const zoneSet = new Set(zones);
+  const matching: Feature<Polygon | MultiPolygon>[] = [];
   for (const feat of fc.features) {
     const zone = feat.properties?.zone;
-    if (zone !== 'pre2022' && zone !== 'occupied') continue;
+    if (!zone || !zoneSet.has(zone)) continue;
     if (feat.geometry.type === 'Polygon' || feat.geometry.type === 'MultiPolygon') {
-      ruFeatures.push({
+      matching.push({
         type: 'Feature',
         properties: {},
         geometry: feat.geometry,
       });
     }
   }
-  if (ruFeatures.length === 0) return null;
-  if (ruFeatures.length === 1) return ruFeatures[0];
+  if (matching.length === 0) return null;
+  if (matching.length === 1) return matching[0];
 
   try {
-    const merged = union(featureCollection(ruFeatures));
+    const merged = union(featureCollection(matching));
     if (merged) return merged;
   } catch {
     // Fallback: assemble MultiPolygon coordinates directly
   }
 
   const coords: Polygon['coordinates'][] = [];
-  for (const f of ruFeatures) {
+  for (const f of matching) {
     if (f.geometry.type === 'Polygon') coords.push(f.geometry.coordinates);
     else coords.push(...f.geometry.coordinates);
   }
@@ -93,11 +96,67 @@ function mergeRussianControlPolygon(
   };
 }
 
+function safeDiff(
+  a: Feature<Polygon | MultiPolygon> | null,
+  b: Feature<Polygon | MultiPolygon> | null
+): Feature<Polygon | MultiPolygon> | null {
+  if (!a) return null;
+  if (!b) return a;
+  try {
+    return difference(featureCollection([a, b]));
+  } catch {
+    return null;
+  }
+}
+
+function findLargestChangeBbox(
+  features: Feature<Polygon | MultiPolygon>[]
+): [number, number, number, number] | null {
+  let bestPoly: Feature<Polygon> | null = null;
+  let bestKm2 = 0;
+
+  for (const f of features) {
+    if (!f?.geometry) continue;
+    if (f.geometry.type === 'Polygon') {
+      const km2 = area(f) / 1e6;
+      if (km2 > bestKm2) {
+        bestKm2 = km2;
+        bestPoly = f as Feature<Polygon>;
+      }
+    } else if (f.geometry.type === 'MultiPolygon') {
+      for (const coords of f.geometry.coordinates) {
+        const sub: Feature<Polygon> = {
+          type: 'Feature',
+          properties: {},
+          geometry: { type: 'Polygon', coordinates: coords },
+        };
+        const km2 = area(sub) / 1e6;
+        if (km2 > bestKm2) {
+          bestKm2 = km2;
+          bestPoly = sub;
+        }
+      }
+    }
+  }
+
+  if (!bestPoly) return null;
+  const b = bbox(bestPoly);
+  // Ensure minimum span (~0.35 deg) so fitBounds doesn't zoom absurdly close on small changes
+  const padX = Math.max(0.18, (b[2] - b[0]) * 0.25);
+  const padY = Math.max(0.14, (b[3] - b[1]) * 0.25);
+  return [b[0] - padX, b[1] - padY, b[2] + padX, b[3] + padY];
+}
+
 /**
- * Computes exact net territorial changes between Date A and Date B using Turf.js
- * polygon difference:
- * - ruGain = RuControl(B) \ RuControl(A) (Russian newly occupied area between A and B)
- * - uaGain = RuControl(A) \ RuControl(B) (Ukrainian recaptured area between A and B)
+ * Computes zero-overlap net territorial changes between Date A and Date B using Turf.js:
+ * - Inside Ukraine:
+ *     ukraineRuGain = RuControl(B) \ RuControl(A)
+ *     ukraineUaGain = RuControl(A) \ RuControl(B)
+ * - Cross-border Kursk salient (independently accounted, never mixed with RU-occupied Ukraine):
+ *     uaKurskGain      = CrossBorder(B) \ CrossBorder(A)  (UA cross-border advance)
+ *     ruKurskRecapture = CrossBorder(A) \ CrossBorder(B)  (RU recapture of Kursk salient)
+ * - Also computes faded gray unchanged baseline (`unchangedFc`) and `maxChangeBbox`
+ *   for one-click camera focus to the largest changed theater sector.
  */
 export function computeNetTerritorialDiff(
   dateA: string,
@@ -105,62 +164,89 @@ export function computeNetTerritorialDiff(
   dateB: string,
   fcB: SnapshotFeatureCollection
 ): CompareDiffResult {
-  const polyA = mergeRussianControlPolygon(fcA);
-  const polyB = mergeRussianControlPolygon(fcB);
+  const ruPolyA = mergeZonesPolygon(fcA, ['pre2022', 'occupied']);
+  const ruPolyB = mergeZonesPolygon(fcB, ['pre2022', 'occupied']);
+  const cbPolyA = mergeZonesPolygon(fcA, ['crossBorder']);
+  const cbPolyB = mergeZonesPolygon(fcB, ['crossBorder']);
 
-  const emptyFc: FeatureCollection = featureCollection([]);
+  const ukrRuGainFeat = safeDiff(ruPolyB, ruPolyA);
+  const ukrUaGainFeat = safeDiff(ruPolyA, ruPolyB);
 
-  if (!polyA && !polyB) {
-    return {
-      dateA,
-      dateB,
-      ruGainKm2: 0,
-      uaGainKm2: 0,
-      netRuChangeKm2: 0,
-      ruGainFc: emptyFc,
-      uaGainFc: emptyFc,
-    };
+  const uaKurskGainFeat = safeDiff(cbPolyB, cbPolyA);
+  const ruKurskRecapFeat = safeDiff(cbPolyA, cbPolyB);
+
+  const ukraineRuGainKm2 = ukrRuGainFeat ? Math.round(area(ukrRuGainFeat) / 1e6) : 0;
+  const ukraineUaGainKm2 = ukrUaGainFeat ? Math.round(area(ukrUaGainFeat) / 1e6) : 0;
+
+  const crossBorderAKm2 = cbPolyA ? Math.round(area(cbPolyA) / 1e6) : 0;
+  const crossBorderBKm2 = cbPolyB ? Math.round(area(cbPolyB) / 1e6) : 0;
+  const crossBorderDeltaKm2 = crossBorderBKm2 - crossBorderAKm2;
+
+  const uaKurskGainKm2 = uaKurskGainFeat ? Math.round(area(uaKurskGainFeat) / 1e6) : 0;
+  const ruKurskRecaptureKm2 = ruKurskRecapFeat ? Math.round(area(ruKurskRecapFeat) / 1e6) : 0;
+
+  const ruGainFeatures: Feature<Polygon | MultiPolygon>[] = [];
+  if (ukrRuGainFeat && ukraineRuGainKm2 > 0) {
+    ruGainFeatures.push({
+      ...ukrRuGainFeat,
+      properties: { diffType: 'ruGain', sector: 'ukraine', km2: ukraineRuGainKm2 },
+    });
+  }
+  if (ruKurskRecapFeat && ruKurskRecaptureKm2 > 0) {
+    ruGainFeatures.push({
+      ...ruKurskRecapFeat,
+      properties: { diffType: 'ruGain', sector: 'kursk', km2: ruKurskRecaptureKm2 },
+    });
   }
 
-  let ruGainFeature: Feature<Polygon | MultiPolygon> | null = null;
-  let uaGainFeature: Feature<Polygon | MultiPolygon> | null = null;
-
-  if (polyB && !polyA) {
-    ruGainFeature = polyB;
-  } else if (polyA && !polyB) {
-    uaGainFeature = polyA;
-  } else if (polyA && polyB) {
-    try {
-      ruGainFeature = difference(featureCollection([polyB, polyA]));
-    } catch {
-      ruGainFeature = null;
-    }
-    try {
-      uaGainFeature = difference(featureCollection([polyA, polyB]));
-    } catch {
-      uaGainFeature = null;
-    }
+  const uaGainFeatures: Feature<Polygon | MultiPolygon>[] = [];
+  if (ukrUaGainFeat && ukraineUaGainKm2 > 0) {
+    uaGainFeatures.push({
+      ...ukrUaGainFeat,
+      properties: { diffType: 'uaGain', sector: 'ukraine', km2: ukraineUaGainKm2 },
+    });
+  }
+  if (uaKurskGainFeat && uaKurskGainKm2 > 0) {
+    uaGainFeatures.push({
+      ...uaKurskGainFeat,
+      properties: { diffType: 'uaGain', sector: 'kursk', km2: uaKurskGainKm2 },
+    });
   }
 
-  const ruGainKm2 = ruGainFeature ? Math.round(area(ruGainFeature) / 1e6) : 0;
-  const uaGainKm2 = uaGainFeature ? Math.round(area(uaGainFeature) / 1e6) : 0;
+  // Unchanged baseline: RuControl(A) minus what UA recaptured, plus unchanged Kursk crossBorder
+  const unchangedFeatures: Feature<Polygon | MultiPolygon>[] = [];
+  const unchangedRu = ruPolyA ? (ukrUaGainFeat ? safeDiff(ruPolyA, ukrUaGainFeat) : ruPolyA) : null;
+  if (unchangedRu) {
+    unchangedFeatures.push({ ...unchangedRu, properties: { baseType: 'unchangedRu' } });
+  }
+  const unchangedCb = cbPolyA ? (ruKurskRecapFeat ? safeDiff(cbPolyA, ruKurskRecapFeat) : cbPolyA) : null;
+  if (unchangedCb) {
+    unchangedFeatures.push({ ...unchangedCb, properties: { baseType: 'unchangedCrossBorder' } });
+  }
+
+  const ruGainKm2 = ukraineRuGainKm2 + ruKurskRecaptureKm2;
+  const uaGainKm2 = ukraineUaGainKm2 + uaKurskGainKm2;
+  const netRuChangeKm2 = ukraineRuGainKm2 - ukraineUaGainKm2;
+
+  const maxChangeBbox = findLargestChangeBbox([...ruGainFeatures, ...uaGainFeatures]);
 
   return {
     dateA,
     dateB,
     ruGainKm2,
     uaGainKm2,
-    netRuChangeKm2: ruGainKm2 - uaGainKm2,
-    ruGainFc: ruGainFeature
-      ? featureCollection([
-          { ...ruGainFeature, properties: { diffType: 'ruGain', km2: ruGainKm2 } },
-        ])
-      : emptyFc,
-    uaGainFc: uaGainFeature
-      ? featureCollection([
-          { ...uaGainFeature, properties: { diffType: 'uaGain', km2: uaGainKm2 } },
-        ])
-      : emptyFc,
+    netRuChangeKm2,
+    ukraineRuGainKm2,
+    ukraineUaGainKm2,
+    crossBorderAKm2,
+    crossBorderBKm2,
+    crossBorderDeltaKm2,
+    uaKurskGainKm2,
+    ruKurskRecaptureKm2,
+    ruGainFc: featureCollection(ruGainFeatures),
+    uaGainFc: featureCollection(uaGainFeatures),
+    unchangedFc: featureCollection(unchangedFeatures),
+    maxChangeBbox,
   };
 }
 
@@ -184,7 +270,6 @@ export function searchPlaces(places: PlaceItem[], query: string, limit = 8): Pla
     else if (reg.includes(q)) score = 25;
 
     if (score > 0) {
-      // Slight preference for higher-tier landmarks on ties
       scored.push({ item: p, score: score + (4 - p.tier) });
     }
   }

@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createSyncService, handleSyncApiRequest } from './lib/syncService.mjs';
+import { createTileCacheProxy, handleTileCacheRequest } from './lib/tileCacheProxy.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -35,9 +36,13 @@ export function createDistServer(options = {}) {
   const rootDir = options.rootDir || ROOT_DIR;
   const distDir = options.distDir || path.join(rootDir, 'dist');
   const syncService = options.syncService || createSyncService({ rootDir });
+  const tileProxy = options.tileProxy || createTileCacheProxy({ rootDir });
 
   return http.createServer(async (req, res) => {
     try {
+      const handledTile = await handleTileCacheRequest(req, res, tileProxy);
+      if (handledTile) return;
+
       const handled = await handleSyncApiRequest(req, res, syncService);
       if (handled) return;
 

@@ -3,11 +3,13 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { createSyncService, handleSyncApiRequest } from './scripts/lib/syncService.mjs';
+import { createTileCacheProxy, handleTileCacheRequest } from './scripts/lib/tileCacheProxy.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function frontlineSyncApiPlugin(): Plugin {
   const syncService = createSyncService({ rootDir: __dirname });
+  const tileProxy = createTileCacheProxy({ rootDir: __dirname });
 
   const attachMiddlewares = (middlewares: {
     use: (
@@ -22,6 +24,15 @@ function frontlineSyncApiPlugin(): Plugin {
       const pathname = (req.url || '/').split('?')[0];
       if (pathname.startsWith('/data/') && pathname.endsWith('.json')) {
         res.setHeader('Cache-Control', 'no-cache');
+      }
+      if (pathname.startsWith('/api/tile-cache/')) {
+        void handleTileCacheRequest(req, res, tileProxy).catch(() => {
+          if (!res.headersSent) {
+            res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end('{"ok":false,"error":"Tile cache proxy error"}');
+          }
+        });
+        return;
       }
       if (pathname === '/api/sync-status' || pathname === '/api/sync-data') {
         void handleSyncApiRequest(req, res, syncService).catch(() => {
