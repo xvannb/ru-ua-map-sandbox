@@ -1,161 +1,145 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-  SkipBack,
-  SkipForward,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
 import { WAR_PHASES, getPhaseForDate } from '../data/phases';
-import type { SnapshotMeta, WarPhase } from '../types';
+import type { PlaybackRange, SnapshotMeta, WarPhase } from '../types';
 
-export const PLAYBACK_SPEEDS = [0.5, 1, 2, 4] as const;
-export type PlaybackSpeed = (typeof PLAYBACK_SPEEDS)[number];
+export type PlaybackSpeed = 0.5 | 1 | 2 | 4;
 
 interface TimelineDockProps {
   snapshots: SnapshotMeta[];
   currentIndex: number;
   isPlaying: boolean;
   speed: PlaybackSpeed;
+  playbackRange: PlaybackRange | null;
   onIndexChange: (index: number) => void;
   onTogglePlay: () => void;
   onSpeedChange: (speed: PlaybackSpeed) => void;
   onPhaseJump: (phase: WarPhase) => void;
+  onClearPlaybackRange: () => void;
 }
+
+const SPEED_ORDER: PlaybackSpeed[] = [0.5, 1, 2, 4];
 
 export function TimelineDock({
   snapshots,
   currentIndex,
   isPlaying,
   speed,
+  playbackRange,
   onIndexChange,
   onTogglePlay,
   onSpeedChange,
   onPhaseJump,
+  onClearPlaybackRange,
 }: TimelineDockProps) {
   const current = snapshots[currentIndex];
-  if (!current) return null;
+  const activePhase = current ? getPhaseForDate(current.date) : WAR_PHASES[0];
 
-  const activePhase = getPhaseForDate(current.date);
-  const firstDate = snapshots[0]?.date ?? '2022-02-24';
-  const lastDate = snapshots[snapshots.length - 1]?.date ?? current.date;
+  const minIdx = playbackRange ? playbackRange.startIndex : 0;
+  const maxIdx = playbackRange ? playbackRange.endIndex : Math.max(0, snapshots.length - 1);
+
+  const cycleSpeed = () => {
+    const pos = SPEED_ORDER.indexOf(speed);
+    onSpeedChange(SPEED_ORDER[(pos + 1) % SPEED_ORDER.length]);
+  };
 
   return (
-    <section
-      className="timeline-dock hud-panel"
-      aria-label="历史战线时间轴控制条"
-      data-testid="timeline-dock"
-    >
-      <div className="timeline-top-row">
-        <div className="timeline-transport">
+    <div className="timeline-dock-wrap" data-testid="timeline-dock">
+      {playbackRange && (
+        <div className="range-lock-banner hud-surface" data-testid="campaign-range-banner">
+          <span className="range-lock-title">
+            战役区间回放：{playbackRange.campaignNameZh}
+          </span>
+          <span className="range-lock-dates mono">
+            {playbackRange.startDate} ~ {playbackRange.endDate}
+          </span>
           <button
             type="button"
-            className="step-btn"
-            onClick={() => onIndexChange(0)}
-            disabled={currentIndex <= 0}
-            title="回到开战首日 (2022-02-24)"
-            aria-label="回到开战首日"
+            className="range-exit-btn"
+            onClick={onClearPlaybackRange}
+            data-testid="btn-exit-range"
           >
-            <SkipBack size={14} />
+            <X size={13} />
+            <span>退出区间</span>
           </button>
+        </div>
+      )}
+
+      <footer className="timeline-dock hud-surface">
+        <div className="timeline-controls">
           <button
             type="button"
-            className="step-btn"
-            onClick={() => onIndexChange(Math.max(0, currentIndex - 1))}
-            disabled={currentIndex <= 0}
-            title="上一帧（键盘 ←）"
+            className="tl-btn"
+            onClick={() => onIndexChange(Math.max(minIdx, currentIndex - 1))}
+            disabled={currentIndex <= minIdx}
             aria-label="上一帧"
             data-testid="btn-prev-frame"
           >
-            <ChevronLeft size={15} />
+            <ChevronLeft size={16} />
           </button>
           <button
             type="button"
-            className="play-btn"
+            className="tl-btn tl-btn-play"
             onClick={onTogglePlay}
-            title={isPlaying ? '暂停播放（空格键）' : '播放演变（空格键）'}
-            aria-label={isPlaying ? '暂停播放' : '播放演变'}
-            data-testid="btn-play-toggle"
+            aria-label={isPlaying ? '暂停回放' : '开始回放'}
+            data-testid="btn-play-pause"
           >
-            {isPlaying ? <Pause size={16} /> : <Play size={16} />}
+            {isPlaying ? <Pause size={15} /> : <Play size={15} />}
           </button>
           <button
             type="button"
-            className="step-btn"
-            onClick={() => onIndexChange(Math.min(snapshots.length - 1, currentIndex + 1))}
-            disabled={currentIndex >= snapshots.length - 1}
-            title="下一帧（键盘 →）"
+            className="tl-btn"
+            onClick={() => onIndexChange(Math.min(maxIdx, currentIndex + 1))}
+            disabled={currentIndex >= maxIdx}
             aria-label="下一帧"
             data-testid="btn-next-frame"
           >
-            <ChevronRight size={15} />
+            <ChevronRight size={16} />
           </button>
           <button
             type="button"
-            className="step-btn"
-            onClick={() => onIndexChange(snapshots.length - 1)}
-            disabled={currentIndex >= snapshots.length - 1}
-            title="跳至最新快照"
-            aria-label="跳至最新快照"
+            className="tl-speed-btn mono"
+            onClick={cycleSpeed}
+            title="点击切换播放倍速"
+            data-testid="btn-speed-cycle"
           >
-            <SkipForward size={14} />
+            {speed}x
           </button>
-
-          <div className="segmented" role="group" aria-label="播放倍速">
-            {PLAYBACK_SPEEDS.map((s) => (
-              <button
-                key={s}
-                type="button"
-                className={`segmented-btn mono ${speed === s ? 'is-active' : ''}`}
-                onClick={() => onSpeedChange(s)}
-                data-testid={`speed-${s}`}
-              >
-                {s}x
-              </button>
-            ))}
-          </div>
-
-          <div className="date-readout">
-            <span className="date-main mono" data-testid="current-date">
-              {current.date}
-            </span>
-            <span className="date-phase">{activePhase.labelZh}</span>
-            <span className="date-frame-idx mono">
-              {currentIndex + 1} / {snapshots.length}
-            </span>
-          </div>
         </div>
 
-        <div className="phase-strip" role="group" aria-label="战争阶段快捷跳转">
-          {WAR_PHASES.map((phase) => (
-            <button
-              key={phase.id}
-              type="button"
-              className={`phase-btn ${activePhase.id === phase.id ? 'is-active' : ''}`}
-              onClick={() => onPhaseJump(phase)}
-              title={`${phase.labelZh} (${phase.startDate} ~ ${phase.endDate})`}
-              data-testid={`phase-${phase.id}`}
-            >
-              {phase.shortZh}
-            </button>
+        <span className="timeline-date mono" data-testid="timeline-current-date">
+          {current?.date ?? '--'}
+        </span>
+
+        <div className="timeline-slider-wrap">
+          <input
+            type="range"
+            className="timeline-range"
+            min={minIdx}
+            max={maxIdx}
+            value={Math.max(minIdx, Math.min(maxIdx, currentIndex))}
+            onChange={(e) => onIndexChange(Number(e.target.value))}
+            aria-label="历史战线时间轴"
+            data-testid="timeline-slider"
+          />
+        </div>
+
+        <select
+          className="phase-select"
+          value={activePhase.id}
+          aria-label="跳转战争阶段"
+          onChange={(e) => {
+            const p = WAR_PHASES.find((item) => item.id === e.target.value);
+            if (p) onPhaseJump(p);
+          }}
+          data-testid="phase-select"
+        >
+          {WAR_PHASES.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.shortZh}
+            </option>
           ))}
-        </div>
-      </div>
-
-      <div className="timeline-slider-row">
-        <span className="timeline-edge-date mono">{firstDate}</span>
-        <input
-          type="range"
-          className="timeline-range"
-          min={0}
-          max={Math.max(0, snapshots.length - 1)}
-          value={currentIndex}
-          onChange={(e) => onIndexChange(Number(e.target.value))}
-          aria-label="拖动切换历史日期"
-          data-testid="timeline-slider"
-        />
-        <span className="timeline-edge-date mono">{lastDate}</span>
-      </div>
-    </section>
+        </select>
+      </footer>
+    </div>
   );
 }

@@ -1,9 +1,9 @@
 {
   "name": "ru-ua-map-sandbox",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "俄乌冲突历史态势地图沙盘 — Light Editorial Cartography OSINT Historical Frontline Sandbox",
+  "description": "俄乌冲突历史态势地图沙盘 v2.0 — Light Editorial Cartography OSINT Historical Frontline Sandbox",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -29,6 +29,7 @@
     "@turf/union": "^7.2.0",
     "lucide-react": "^0.511.0",
     "maplibre-gl": "^5.5.0",
+    "milsymbol": "^3.0.7",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

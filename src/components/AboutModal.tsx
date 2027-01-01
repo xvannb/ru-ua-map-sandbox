@@ -1,5 +1,5 @@
 import { ExternalLink, X } from 'lucide-react';
-import { BATTLE_EVENTS } from '../data/battles';
+import { CAMPAIGNS } from '../data/campaigns';
 import { WAR_PHASES } from '../data/phases';
 import type { DataManifest } from '../types';
 
@@ -9,6 +9,8 @@ interface AboutModalProps {
 }
 
 export function AboutModal({ manifest, onClose }: AboutModalProps) {
+  const tac = manifest.tacticalSummary;
+
   return (
     <div
       className="modal-backdrop"
@@ -23,11 +25,11 @@ export function AboutModal({ manifest, onClose }: AboutModalProps) {
       <div className="modal-card">
         <div className="modal-head">
           <h2 id="about-modal-title" className="modal-title">
-            关于数据源、兵力态势口径与离线追更
+            关于数据源、双源兵力口径与自动同步（v2.0）
           </h2>
           <button
             type="button"
-            className="tool-btn tool-btn-icon"
+            className="hud-btn hud-btn-icon"
             onClick={onClose}
             aria-label="关闭弹窗"
             data-testid="btn-close-about"
@@ -38,25 +40,33 @@ export function AboutModal({ manifest, onClose }: AboutModalProps) {
 
         <dl className="metric-ledger">
           <div className="metric-ledger-item">
-            <dt className="stat-cell-label">时间覆盖跨度</dt>
-            <dd className="stat-cell-value mono">
+            <dt className="ledger-label">时间覆盖跨度</dt>
+            <dd className="ledger-value mono">
               {manifest.dateRange.start} ~ {manifest.dateRange.end}
             </dd>
           </div>
           <div className="metric-ledger-item">
-            <dt className="stat-cell-label">离线历史快照 / 阶段</dt>
-            <dd className="stat-cell-value mono">
-              {manifest.snapshotCount} 帧 · {WAR_PHASES.length} 大阶段
+            <dt className="ledger-label">历史快照与阶段</dt>
+            <dd className="ledger-value mono">
+              {manifest.snapshotCount} 帧 / {WAR_PHASES.length} 阶段
             </dd>
           </div>
           <div className="metric-ledger-item">
-            <dt className="stat-cell-label">精编重大战役档案</dt>
-            <dd className="stat-cell-value mono">{BATTLE_EVENTS.length} 个核心节点</dd>
+            <dt className="ledger-label">深度战役档案</dt>
+            <dd className="ledger-value mono">{CAMPAIGNS.length} 场决定性战役</dd>
           </div>
+          {tac && (
+            <div className="metric-ledger-item">
+              <dt className="ledger-label">逐帧战术资产</dt>
+              <dd className="ledger-value mono">
+                {tac.totalRuEnemyUnits.toLocaleString()} 俄军点位 / {tac.totalAttackArrows.toLocaleString()} 箭头 / {tac.owlSnapshotCount} 期 Owl 乌军
+              </dd>
+            </div>
+          )}
         </dl>
 
         <div>
-          <h3 className="dossier-section-title">公开 OSINT 与基础地理数据源</h3>
+          <h3 className="section-title">公开 OSINT 与基础地理数据源</h3>
           <table className="source-table">
             <thead>
               <tr>
@@ -73,13 +83,7 @@ export function AboutModal({ manifest, onClose }: AboutModalProps) {
                       href={s.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{
-                        color: 'var(--accent-primary)',
-                        textDecoration: 'none',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                      }}
+                      className="source-link"
                     >
                       <span>{s.name}</span>
                       <ExternalLink size={11} />
@@ -89,32 +93,26 @@ export function AboutModal({ manifest, onClose }: AboutModalProps) {
                   <td>{s.role}</td>
                 </tr>
               ))}
-              <tr>
-                <td>Esri World Topo Map</td>
-                <td className="mono">在线默认详图</td>
-                <td>高细节浅色地形、森林绿地、村庄与公路底图（断网自动回退本地矢量）</td>
-              </tr>
             </tbody>
           </table>
         </div>
 
         <div>
-          <h3 className="dossier-section-title">作战集群与攻防轴线口径</h3>
-          <p className="dossier-text">
-            地图中展示的 7 阶段俄乌主要作战集群（如俄军北部/西部/中部/南部/东部/第聂伯集群，乌军霍尔季察/塔夫里亚/北方防区/库尔斯克突击集群）与弧形推进/撤离方向箭头，均为基于公开 OSINT 资料（ISW、DeepStateMap 与公开战史评估）整理的阶段态势示意，用于直观辅助复盘各阶段战略重心与攻防轴线，不构成实时精确部队坐标。
+          <h3 className="section-title">俄乌双源兵力口径与时间对齐误差说明</h3>
+          <p className="body-copy">
+            地图采用 NATO APP-6 标准军标（milsymbol）在 GPU 图层分级渲染两套公开 OSINT 来源：俄军部队番号、集团军/军级司令部、军用机场及 16 方位进攻方向箭头来自 DeepStateMap 逐帧公开数据；乌军旅/团级防区点位来自开源 Project Owl（owlmaps/UAControlMapBackups）历史归档并按最近可用日期对齐（跨源存在约数日至两周时间对齐误差，2022-12 之前 Project Owl 无归档故不显示乌军点位）。
           </p>
         </div>
 
         <div>
-          <h3 className="dossier-section-title">面积计算口径</h3>
-          <p className="dossier-text">{manifest.methodology}</p>
+          <h3 className="section-title">面积计算与零重叠对比口径</h3>
+          <p className="body-copy">{manifest.methodology}</p>
         </div>
 
         <div>
-          <h3 className="dossier-section-title">双轨战线追更（页面一键 + 每日自动）</h3>
-          <div className="code-block">npm run sync:data &amp;&amp; npm run sync:daily</div>
-          <p style={{ margin: '6px 0 0', fontSize: 'var(--text-xs)', color: 'var(--ink-muted)' }}>
-            通过桌面快捷方式或 start.bat 启动时，点击顶栏「追更」按钮即可免重启热重载最新历史战线；也可运行 scripts/daily-auto-sync.mjs（支持 --check-remote 预检与 --no-push 本地验证）执行幂等每日自动追更。
+          <h3 className="section-title">双轨零交互自动追更与本地瓦片缓存</h3>
+          <p className="body-copy">
+            GitHub Actions 每日北京时间 09:00 自动同步最新战线与战术资产并提交主干；Windows 桌面快捷方式（start.bat / start.ps1）启动时在工作区干净且联网状态下自动执行非阻塞快进拉取，并内置 /api/tile-cache/ 本地磁盘瓦片缓存代理与 /api/sync-data 页内免重启追更。
           </p>
         </div>
 

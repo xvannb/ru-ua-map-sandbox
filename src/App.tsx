@@ -8,14 +8,17 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { BATTLE_EVENTS } from './data/battles';
-import { getOperationsForDate } from './data/operations';
+import type { Feature, MultiPolygon, Polygon } from 'geojson';
+import { CAMPAIGNS } from './data/campaigns';
 import { PLACES } from './data/places';
 import {
+  ensureAllYearsLoaded,
   getCachedSnapshot,
+  getCachedTacticalFrame,
   loadManifest,
   loadSnapshot,
   loadStaticGeoBundle,
+  loadTacticalFrame,
   preloadAllYears,
   reloadFrontlineData,
   requestFrontlineSync,
@@ -25,27 +28,39 @@ import {
   calculateGeodesicDistanceKm,
   computeNetTerritorialDiff,
 } from './lib/geoUtils';
+import {
+  CONTROL_STATE_LABEL_ZH,
+  classifyPointInSnapshot,
+  compassBearingToZh,
+  computeDistanceToFrontlineKm,
+  computeOblastStats,
+  computePointControlHistory,
+  findContainingOblast,
+} from './lib/spatialInspector';
 import { MapStage, type MapStageHandle } from './components/MapStage';
 import { TopHud } from './components/TopHud';
-import { StatsPanel } from './components/StatsPanel';
+import { UnifiedDrawer } from './components/UnifiedDrawer';
 import { TimelineDock, type PlaybackSpeed } from './components/TimelineDock';
-import { BattleDrawer } from './components/BattleDrawer';
-import { CompareBar, type CompareViewMode } from './components/CompareBar';
+import { CompareBar } from './components/CompareBar';
 import { AboutModal } from './components/AboutModal';
-import { LegendCard } from './components/LegendCard';
-import { ForceInfoCard } from './components/ForceInfoCard';
 import type {
   BasemapMode,
-  BattleCategory,
-  BattleEvent,
+  CampaignRecord,
   CompareDiffResult,
+  CompareDisplayMode,
+  ControlPolygonProps,
   DataManifest,
-  ForceUnit,
+  DrawerTab,
+  InspectionTarget,
   PlaceItem,
+  PlaybackRange,
   ReferenceLayerState,
+  ResolvedTacticalFrame,
   SnapshotFeatureCollection,
   SyncToastState,
   SyncToastTone,
+  TacticalArrow,
+  TacticalUnit,
   WarPhase,
 } from './types';
 
@@ -56,15 +71,17 @@ export default function App() {
   const [geo, setGeo] = useState<StaticGeoBundle | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Timeline state
+  // Timeline & Campaign Range Replay state
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState<PlaybackSpeed>(1);
   const [activeSnapshot, setActiveSnapshot] = useState<SnapshotFeatureCollection | null>(null);
+  const [tacticalFrame, setTacticalFrame] = useState<ResolvedTacticalFrame | null>(null);
+  const [playbackRange, setPlaybackRange] = useState<PlaybackRange | null>(null);
 
-  // Compare state
+  // Zero-Overlap Compare state (NO dual-instance swipe!)
   const [compareActive, setCompareActive] = useState(false);
-  const [compareMode, setCompareMode] = useState<CompareViewMode>('swipe');
+  const [compareDisplayMode, setCompareDisplayMode] = useState<CompareDisplayMode>('diff');
   const [compareDateA, setCompareDateA] = useState('2022-04-03');
   const [compareDateB, setCompareDateB] = useState('');
   const [compareSnapshotA, setCompareSnapshotA] = useState<SnapshotFeatureCollection | null>(null);
@@ -72,20 +89,21 @@ export default function App() {
   const [compareDiff, setCompareDiff] = useState<CompareDiffResult | null>(null);
   const [computingDiff, setComputingDiff] = useState(false);
 
-  // Panels & Tools state
-  const [statsCollapsed, setStatsCollapsed] = useState(false);
-  const [legendExpanded, setLegendExpanded] = useState(true);
-  const [battlesOpen, setBattlesOpen] = useState(false);
-  const [battleCategoryFilter, setBattleCategoryFilter] = useState<BattleCategory | 'all'>('all');
-  const [selectedBattle, setSelectedBattle] = useState<BattleEvent | null>(null);
-  const [selectedForce, setSelectedForce] = useState<ForceUnit | null>(null);
+  // Unified Left Drawer state (DEFAULT COLLAPSED -> >= 85% clear map canvas!)
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerTab, setDrawerTab] = useState<DrawerTab>('overview');
+  const [selectedCampaign, setSelectedCampaign] = useState<CampaignRecord | null>(null);
+  const [inspection, setInspection] = useState<InspectionTarget | null>(null);
+  const [selectedCoords, setSelectedCoords] = useState<[number, number] | null>(null);
+  const [selectedOblastId, setSelectedOblastId] = useState<string | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
 
+  // Tools & Search
   const [measureActive, setMeasureActive] = useState(false);
   const [measurePoints, setMeasurePoints] = useState<[number, number][]>([]);
   const [searchPin, setSearchPin] = useState<PlaceItem | null>(null);
 
-  // One-click frontline sync & hot-reload state
+  // Sync hot-reload state
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncToast, setSyncToast] = useState<SyncToastState | null>(null);
   const [dataRevision, setDataRevision] = useState(0);
@@ -93,7 +111,7 @@ export default function App() {
   const syncToastTimerRef = useRef<number | null>(null);
   const syncToastSeqRef = useRef(0);
 
-  // Basemap & Reference layers (default: Esri World Topo detailed light atlas + 4-color frontline + forces/arrows)
+  // Basemap & Tactical Reference Layers (Default: OpenFreeMap Liberty Vector + GPU milsymbol & 16-bearing arrows)
   const [basemapMode, setBasemapMode] = useState<BasemapMode>('light');
   const [effectiveOffline, setEffectiveOffline] = useState<boolean>(
     typeof navigator !== 'undefined' ? !navigator.onLine : false
@@ -104,12 +122,12 @@ export default function App() {
     railways: false,
     fortifications: false,
     cityLabels: true,
-    battles: true,
     forces: true,
+    uaForces: true,
     arrows: true,
   });
 
-  // Boot: load manifest & offline geo bundle
+  // Boot: load manifest, offline geo bundle, latest snapshot + latest tactical frame
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -125,8 +143,15 @@ export default function App() {
         setCompareDateA(m.snapshots[aprIdx >= 0 ? aprIdx : 0].date);
         setCompareDateB(m.snapshots[latestIdx].date);
 
-        const firstFc = await loadSnapshot(m.snapshots[latestIdx].date);
-        if (!cancelled) setActiveSnapshot(firstFc);
+        const latestDate = m.snapshots[latestIdx].date;
+        const [firstFc, firstTac] = await Promise.all([
+          loadSnapshot(latestDate),
+          loadTacticalFrame(latestDate),
+        ]);
+        if (!cancelled) {
+          setActiveSnapshot(firstFc);
+          setTacticalFrame(firstTac);
+        }
         preloadAllYears(m.years);
       } catch (err) {
         if (!cancelled) {
@@ -151,7 +176,6 @@ export default function App() {
     };
   }, []);
 
-  // Cleanup toast auto-dismiss timer on unmount
   useEffect(() => {
     return () => {
       if (syncToastTimerRef.current !== null) {
@@ -181,56 +205,51 @@ export default function App() {
   }, []);
 
   const currentMeta = manifest?.snapshots[currentIndex] ?? null;
-  const currentDate = currentMeta?.date ?? manifest?.dateRange.end ?? '2026-01-01';
+  const currentDate = currentMeta?.date ?? manifest?.dateRange.end ?? '2026-12-31';
 
-  // Active 7-phase Force Disposition & Thrust Arrows synchronized with timeline date
-  const phaseOperations = useMemo(() => getOperationsForDate(currentDate), [currentDate]);
-
-  // Auto-clear selected force card if phase changes or compare opens
-  useEffect(() => {
-    if (selectedForce && selectedForce.phaseId !== phaseOperations.phaseId) {
-      setSelectedForce(null);
-    }
-  }, [phaseOperations.phaseId, selectedForce]);
-
-  // Auto-collapse legend card whenever battle drawer or dual-date compare bar opens
-  useEffect(() => {
-    if (battlesOpen || compareActive) {
-      setLegendExpanded(false);
-    }
-    if (compareActive) {
-      setSelectedForce(null);
-    }
-  }, [battlesOpen, compareActive]);
-
-  // Load current timeline snapshot when index changes
+  // Load current timeline snapshot & per-frame tactical assets (lazy per-year!)
   useEffect(() => {
     if (!currentMeta) return;
-    const cached = getCachedSnapshot(currentMeta.date);
-    if (cached) {
-      setActiveSnapshot(cached);
-      return;
-    }
     let cancelled = false;
-    loadSnapshot(currentMeta.date)
-      .then((fc) => {
-        if (!cancelled) setActiveSnapshot(fc);
-      })
-      .catch(() => {
-        // Ignore stale fetch errors
-      });
+
+    const cachedSnap = getCachedSnapshot(currentMeta.date);
+    if (cachedSnap) setActiveSnapshot(cachedSnap);
+    else {
+      loadSnapshot(currentMeta.date)
+        .then((fc) => {
+          if (!cancelled) setActiveSnapshot(fc);
+        })
+        .catch(() => {});
+    }
+
+    const cachedTac = getCachedTacticalFrame(currentMeta.date);
+    if (cachedTac) setTacticalFrame(cachedTac);
+    else {
+      loadTacticalFrame(currentMeta.date)
+        .then((tac) => {
+          if (!cancelled) setTacticalFrame(tac);
+        })
+        .catch(() => {});
+    }
+
     return () => {
       cancelled = true;
     };
-  }, [currentMeta]);
+  }, [currentMeta, dataRevision]);
 
-  // Playback timer
+  // Playback timer (respects locked Campaign Playback Range when active!)
   useEffect(() => {
     if (!isPlaying || !manifest) return;
+    const minIdx = playbackRange ? playbackRange.startIndex : 0;
+    const maxIdx = playbackRange ? playbackRange.endIndex : manifest.snapshots.length - 1;
     const intervalMs = Math.max(120, Math.round(620 / speed));
+
     const timer = window.setInterval(() => {
       setCurrentIndex((prev) => {
-        if (prev >= manifest.snapshots.length - 1) {
+        if (prev >= maxIdx) {
+          if (playbackRange) {
+            return minIdx; // Smoothly loop locked campaign replay!
+          }
           setIsPlaying(false);
           return prev;
         }
@@ -238,9 +257,9 @@ export default function App() {
       });
     }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [isPlaying, speed, manifest]);
+  }, [isPlaying, speed, manifest, playbackRange]);
 
-  // Keyboard shortcuts: Space play/pause, Left/Right frame step, Escape close/cancel
+  // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -251,37 +270,37 @@ export default function App() {
         return;
       }
       if (!manifest) return;
+      const minIdx = playbackRange ? playbackRange.startIndex : 0;
+      const maxIdx = playbackRange ? playbackRange.endIndex : manifest.snapshots.length - 1;
+
       if (e.code === 'Space') {
         e.preventDefault();
         setIsPlaying((p) => {
-          if (!p && currentIndex >= manifest.snapshots.length - 1) {
-            setCurrentIndex(0);
-          }
+          if (!p && currentIndex >= maxIdx) setCurrentIndex(minIdx);
           return !p;
         });
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         setIsPlaying(false);
-        setCurrentIndex((prev) => Math.max(0, prev - 1));
+        setCurrentIndex((prev) => Math.max(minIdx, prev - 1));
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         setIsPlaying(false);
-        setCurrentIndex((prev) => Math.min(manifest.snapshots.length - 1, prev + 1));
+        setCurrentIndex((prev) => Math.min(maxIdx, prev + 1));
       } else if (e.key === 'Escape') {
         if (aboutOpen) setAboutOpen(false);
-        else if (selectedForce) setSelectedForce(null);
         else if (measureActive) {
           setMeasureActive(false);
           setMeasurePoints([]);
-        } else if (selectedBattle) setSelectedBattle(null);
-        else if (syncToast) dismissSyncToast();
+        } else if (syncToast) dismissSyncToast();
+        else if (drawerOpen) setDrawerOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [manifest, currentIndex, aboutOpen, measureActive, selectedBattle, selectedForce, syncToast, dismissSyncToast]);
+  }, [manifest, currentIndex, playbackRange, aboutOpen, measureActive, syncToast, drawerOpen, dismissSyncToast]);
 
-  // Load & compute dual-date compare snapshots + Turf.js net difference
+  // Zero-overlap dual-date diff computation (includes Kursk crossBorder & maxChangeBbox)
   useEffect(() => {
     if (!compareActive || !compareDateA || !compareDateB) return;
     let cancelled = false;
@@ -330,55 +349,298 @@ export default function App() {
     (phase: WarPhase) => {
       setIsPlaying(false);
       setCompareActive(false);
-      setSelectedForce(null);
+      setPlaybackRange(null);
       setCurrentIndex(findNearestDateIndex(phase.jumpDate));
       mapRef.current?.flyTo(phase.center, phase.zoom);
     },
     [findNearestDateIndex]
   );
 
-  const handleSelectBattle = useCallback((ev: BattleEvent) => {
-    setSelectedForce(null);
-    setSelectedBattle(ev);
-    setBattlesOpen(true);
-    mapRef.current?.flyTo(ev.coords, ev.zoom);
-  }, []);
-
-  const handleSelectForce = useCallback((unit: ForceUnit) => {
-    setSelectedForce(unit);
-    if (typeof window !== 'undefined' && window.innerHeight < 820) {
-      setLegendExpanded(false);
-    }
-  }, []);
-
-  const handleJumpToEventDate = useCallback(
-    (ev: BattleEvent) => {
+  const handleSelectDateString = useCallback(
+    (targetDate: string) => {
       setIsPlaying(false);
       setCompareActive(false);
-      setCurrentIndex(findNearestDateIndex(ev.date));
-      mapRef.current?.flyTo(ev.coords, ev.zoom);
+      setCurrentIndex(findNearestDateIndex(targetDate));
     },
     [findNearestDateIndex]
   );
 
-  const handleSelectPlace = useCallback((place: PlaceItem) => {
-    setSearchPin(place);
-    mapRef.current?.flyTo(place.coords, place.zoom);
+  // Campaign One-Click Replay: fly to campaign bbox + lock [startDate, endDate] + auto-play!
+  const handleReplayCampaign = useCallback(
+    (campaign: CampaignRecord) => {
+      if (!manifest) return;
+      const startIndex = findNearestDateIndex(campaign.startDate);
+      const endIndex = Math.max(startIndex, findNearestDateIndex(campaign.endDate));
+      setCompareActive(false);
+      setSelectedCampaign(campaign);
+      setPlaybackRange({
+        campaignId: campaign.id,
+        campaignNameZh: campaign.nameZh,
+        startDate: manifest.snapshots[startIndex]?.date ?? campaign.startDate,
+        endDate: manifest.snapshots[endIndex]?.date ?? campaign.endDate,
+        startIndex,
+        endIndex,
+      });
+      setCurrentIndex(startIndex);
+      setIsPlaying(true);
+      mapRef.current?.fitBounds(campaign.bbox, campaign.zoom);
+    },
+    [manifest, findNearestDateIndex]
+  );
+
+  const handleFlyToCampaign = useCallback((campaign: CampaignRecord) => {
+    mapRef.current?.fitBounds(campaign.bbox, campaign.zoom);
   }, []);
 
-  const handleToggleLayer = useCallback((key: keyof ReferenceLayerState) => {
-    setReferenceLayers((prev) => {
-      const nextVal = !prev[key];
-      if (key === 'forces' && !nextVal) {
-        setSelectedForce(null);
-      }
-      return { ...prev, [key]: nextVal };
+  const handleSelectCampaignById = useCallback((campaignId: string) => {
+    const found = CAMPAIGNS.find((c) => c.id === campaignId);
+    if (!found) return;
+    setSelectedCampaign(found);
+    setDrawerTab('campaigns');
+    setDrawerOpen(true);
+    mapRef.current?.fitBounds(found.bbox, found.zoom);
+  }, []);
+
+  // Global Click Inspection Bus Handlers
+  const handleInspectLocation = useCallback(
+    (coords: [number, number], polygonProps: ControlPolygonProps | null) => {
+      if (!manifest || !geo || !activeSnapshot) return;
+      setSelectedCoords(coords);
+
+      const oblastFeat = findContainingOblast(coords, geo.oblasts);
+      const oblastId = oblastFeat
+        ? String(oblastFeat.properties?.id || oblastFeat.properties?.nameEn || '')
+        : null;
+      const oblastNameZh = oblastFeat ? String(oblastFeat.properties?.nameZh || '') : null;
+      const isInsideUkraine = Boolean(oblastFeat);
+      setSelectedOblastId(oblastId);
+
+      const { state, matchedProps } = classifyPointInSnapshot(coords, activeSnapshot, isInsideUkraine);
+      const effectiveProps = polygonProps || matchedProps;
+      const distKm = computeDistanceToFrontlineKm(coords, activeSnapshot);
+
+      const buildTarget = () => {
+        const { transitions, scannedCount } = computePointControlHistory(
+          coords,
+          manifest.snapshots,
+          getCachedSnapshot,
+          isInsideUkraine
+        );
+        return {
+          kind: 'location' as const,
+          coords,
+          date: currentDate,
+          oblastId,
+          oblastNameZh,
+          currentState: state,
+          currentLabelZh: CONTROL_STATE_LABEL_ZH[state],
+          polygonName: effectiveProps?.name ? String(effectiveProps.name) : null,
+          polygonNameZh: effectiveProps?.nameZh ? String(effectiveProps.nameZh) : null,
+          libDate: effectiveProps?.libDate ? String(effectiveProps.libDate) : null,
+          description: effectiveProps?.description ? String(effectiveProps.description) : null,
+          polygonKm2:
+            typeof effectiveProps?.km2 === 'number' && Number.isFinite(effectiveProps.km2)
+              ? effectiveProps.km2
+              : null,
+          distanceToFrontlineKm: distKm,
+          history: transitions,
+          historyScannedCount: scannedCount,
+        };
+      };
+
+      setInspection(buildTarget());
+      setDrawerTab('inspector');
+      setDrawerOpen(true);
+
+      // Ensure all yearly snapshot chunks are loaded so Time Machine scans 100% of 274+ frames
+      void ensureAllYearsLoaded(manifest.years).then(() => {
+        setInspection((prev) => {
+          if (
+            prev?.kind === 'location' &&
+            prev.coords[0] === coords[0] &&
+            prev.coords[1] === coords[1]
+          ) {
+            return buildTarget();
+          }
+          return prev;
+        });
+      });
+    },
+    [manifest, geo, activeSnapshot, currentDate]
+  );
+
+  const handleInspectOblastById = useCallback(
+    async (oblastId: string) => {
+      if (!manifest || !geo || !activeSnapshot || !currentMeta) return;
+      const oblastFeat = (geo.oblasts.features || []).find(
+        (f) => String(f.properties?.id || f.properties?.nameEn) === oblastId
+      ) as Feature<Polygon | MultiPolygon> | undefined;
+      if (!oblastFeat) return;
+
+      setSelectedOblastId(oblastId);
+      const prevDate = currentMeta.stats.prevMonthDate;
+      const prevSnap = await loadSnapshot(prevDate).catch(() => null);
+      const stats = computeOblastStats(oblastFeat, currentDate, activeSnapshot, prevDate, prevSnap);
+      setInspection(stats);
+      setDrawerTab('inspector');
+      setDrawerOpen(true);
+    },
+    [manifest, geo, activeSnapshot, currentMeta, currentDate]
+  );
+
+  const handleInspectUnit = useCallback(
+    (unit: TacticalUnit) => {
+      setSelectedCoords([unit.lng, unit.lat]);
+      setSelectedOblastId(null);
+      setInspection({
+        kind: 'unit',
+        unit,
+        date: currentDate,
+      });
+      setDrawerTab('inspector');
+      setDrawerOpen(true);
+    },
+    [currentDate]
+  );
+
+  const handleInspectArrow = useCallback(
+    (arrow: TacticalArrow) => {
+      setSelectedCoords([arrow.lng, arrow.lat]);
+      const oblastFeat = geo ? findContainingOblast([arrow.lng, arrow.lat], geo.oblasts) : null;
+      setSelectedOblastId(
+        oblastFeat ? String(oblastFeat.properties?.id || oblastFeat.properties?.nameEn || '') : null
+      );
+      setInspection({
+        kind: 'arrow',
+        arrow,
+        date: currentDate,
+        compassZh: compassBearingToZh(arrow.bearing),
+        oblastNameZh: oblastFeat ? String(oblastFeat.properties?.nameZh || '') : null,
+      });
+      setDrawerTab('inspector');
+      setDrawerOpen(true);
+    },
+    [geo, currentDate]
+  );
+
+  const handleInspectPlace = useCallback(
+    (placeId: string) => {
+      const place = PLACES.find((p) => p.id === placeId);
+      if (!place || !manifest || !geo || !activeSnapshot) return;
+      setSelectedCoords(place.coords);
+      const oblastFeat = findContainingOblast(place.coords, geo.oblasts);
+      const isInsideUkraine = Boolean(oblastFeat);
+      setSelectedOblastId(
+        oblastFeat ? String(oblastFeat.properties?.id || oblastFeat.properties?.nameEn || '') : null
+      );
+      const { state } = classifyPointInSnapshot(place.coords, activeSnapshot, isInsideUkraine);
+      const distKm = computeDistanceToFrontlineKm(place.coords, activeSnapshot);
+
+      const buildPlaceTarget = () => {
+        const { transitions, scannedCount } = computePointControlHistory(
+          place.coords,
+          manifest.snapshots,
+          getCachedSnapshot,
+          isInsideUkraine
+        );
+        return {
+          kind: 'place' as const,
+          place,
+          date: currentDate,
+          currentState: state,
+          currentLabelZh: CONTROL_STATE_LABEL_ZH[state],
+          distanceToFrontlineKm: distKm,
+          history: transitions,
+          historyScannedCount: scannedCount,
+        };
+      };
+
+      setInspection(buildPlaceTarget());
+      setDrawerTab('inspector');
+      setDrawerOpen(true);
+
+      void ensureAllYearsLoaded(manifest.years).then(() => {
+        setInspection((prev) =>
+          prev?.kind === 'place' && prev.place.id === place.id ? buildPlaceTarget() : prev
+        );
+      });
+    },
+    [manifest, geo, activeSnapshot, currentDate]
+  );
+
+  const handleInspectFortification = useCallback((props: Record<string, string>) => {
+    setSelectedCoords(null);
+    setSelectedOblastId(null);
+    setInspection({
+      kind: 'fortification',
+      id: props.id || 'fort',
+      nameZh: props.nameZh || '防御工事带',
+      nameEn: props.nameEn || 'Fortification Line',
+      side: props.side || 'RU',
+      tier: props.tier || 'primary',
+      built: props.built || '2022–2025',
+      note: props.note || '公开 OSINT 卫星影像标绘防线参考轴线。',
     });
+    setDrawerTab('inspector');
+    setDrawerOpen(true);
+  }, []);
+
+  const handleInspectWater = useCallback((props: Record<string, string>, coords: [number, number]) => {
+    setSelectedCoords(coords);
+    setSelectedOblastId(null);
+    setInspection({
+      kind: 'water',
+      nameZh: props.nameZh || '乌克兰重要水系/水库',
+      nameEn: props.nameEn || 'Waterway',
+      detailZh:
+        props.kind === 'reservoir'
+          ? '第聂伯河梯级重要水库，构成天然水上机动障碍与能源/水文咽喉。'
+          : '乌克兰战区主要战略河道，多次在战役中构成天然防御屏障与渡河瓶颈。',
+      coords,
+    });
+    setDrawerTab('inspector');
+    setDrawerOpen(true);
+  }, []);
+
+  const handleInspectRailway = useCallback(
+    (props: Record<string, unknown>, coords: [number, number]) => {
+      setSelectedCoords(coords);
+      setSelectedOblastId(null);
+      setInspection({
+        kind: 'railway',
+        nameZh: '乌克兰主要铁路干线',
+        nameEn: `Railway (${String(props.category || 'Main')})`,
+        detailZh: '东欧宽轨（1520mm）干线铁路，承担重装备机动、炮弹运输与大纵深后勤补给。',
+        coords,
+      });
+      setDrawerTab('inspector');
+      setDrawerOpen(true);
+    },
+    []
+  );
+
+  const handleSelectPlaceFromSearch = useCallback(
+    (place: PlaceItem) => {
+      setSearchPin(place);
+      mapRef.current?.flyTo(place.coords, place.zoom);
+      handleInspectPlace(place.id);
+    },
+    [handleInspectPlace]
+  );
+
+  const handleToggleLayer = useCallback((key: keyof ReferenceLayerState) => {
+    setReferenceLayers((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
 
   const handleAddMeasurePoint = useCallback((pt: [number, number]) => {
     setMeasurePoints((prev) => [...prev, pt]);
   }, []);
+
+  const handleFocusMaxChange = useCallback(() => {
+    if (compareDiff?.maxChangeBbox) {
+      mapRef.current?.fitBounds(compareDiff.maxChangeBbox, 9.2);
+    }
+  }, [compareDiff]);
 
   const handleSyncFrontline = useCallback(async () => {
     if (syncInFlightRef.current) return;
@@ -400,23 +662,19 @@ export default function App() {
       }
 
       const previousEnd = manifest?.dateRange.end ?? '';
-      const reloaded = await reloadFrontlineData(
-        outcome.result.updated ? undefined : currentDate
-      );
+      const reloaded = await reloadFrontlineData(outcome.result.updated ? undefined : currentDate);
       setIsPlaying(false);
       setManifest(reloaded.manifest);
       setCurrentIndex(reloaded.targetIndex);
       setActiveSnapshot(reloaded.snapshot);
+      setTacticalFrame(reloaded.tactical);
       setDataRevision((v) => v + 1);
 
       if (outcome.result.updated || compareDateB === previousEnd || !compareDateB) {
         setCompareDateB(reloaded.manifest.dateRange.end);
       }
 
-      showSyncToast(
-        outcome.result.updated ? 'success' : 'info',
-        outcome.message
-      );
+      showSyncToast(outcome.result.updated ? 'success' : 'info', outcome.message);
     } catch {
       showSyncToast('error', '最新战线数据重载失败，继续使用当前本地缓存');
     } finally {
@@ -430,30 +688,18 @@ export default function App() {
     [measurePoints]
   );
 
-  const hudLayoutKey = [
-    statsCollapsed ? 'sc1' : 'sc0',
-    legendExpanded ? 'le1' : 'le0',
-    battlesOpen ? 'bo1' : 'bo0',
-    compareActive ? `ca1-${compareMode}-${computingDiff ? 'c1' : 'c0'}-${compareDiff ? compareDiff.ruGainKm2 : 'x'}` : 'ca0',
-    selectedForce?.id ?? 'nf',
-    measureActive ? 'ma1' : 'ma0',
-    syncToast ? `st${syncToast.id}` : 'st0',
-  ].join('|');
-
   if (loadError) {
     return (
       <div className="center-overlay">
         <div className="status-panel">
-          <h2 style={{ margin: 0, fontSize: 'var(--text-md)' }}>本地历史态势数据加载失败</h2>
-          <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--ink-secondary)' }}>
-            {loadError}
-          </p>
-          <p style={{ margin: 0, fontSize: 'var(--text-xs)', color: 'var(--ink-muted)' }}>
+          <h2 className="drawer-heading">本地历史态势数据加载失败</h2>
+          <p className="body-copy">{loadError}</p>
+          <p className="body-copy-muted">
             请确认已运行 npm run sync:basemap 与 npm run sync:data 生成本地离线包。
           </p>
           <button
             type="button"
-            className="primary-btn"
+            className="primary-action-btn"
             onClick={() => window.location.reload()}
           >
             <RotateCcw size={14} />
@@ -468,9 +714,9 @@ export default function App() {
     return (
       <div className="center-overlay">
         <div className="status-panel">
-          <h2 style={{ margin: 0, fontSize: 'var(--text-md)' }}>正在载入离线战线与矢量地理包…</h2>
-          <p style={{ margin: 0, fontSize: 'var(--text-xs)', color: 'var(--ink-muted)' }}>
-            无需外网连接 · 本地加载 2022 至 2026 历史态势快照
+          <h2 className="drawer-heading">正在载入离线战线与矢量地理包…</h2>
+          <p className="body-copy-muted">
+            无需外网连接即可离线回放 2022 至 2026 全量历史态势
           </p>
         </div>
       </div>
@@ -487,17 +733,13 @@ export default function App() {
         ref={mapRef}
         geo={geo}
         places={PLACES}
-        battles={BATTLE_EVENTS}
-        battleCategoryFilter={battleCategoryFilter}
-        selectedBattleId={selectedBattle?.id ?? null}
-        phaseOperations={phaseOperations}
-        selectedForceId={selectedForce?.id ?? null}
+        campaigns={CAMPAIGNS}
+        selectedCampaignId={selectedCampaign?.id ?? null}
         currentDate={currentDate}
         activeSnapshot={activeSnapshot}
+        tacticalFrame={tacticalFrame}
         compareActive={compareActive}
-        compareMode={compareMode}
-        compareDateA={compareDateA}
-        compareDateB={compareDateB}
+        compareDisplayMode={compareDisplayMode}
         compareSnapshotA={compareSnapshotA}
         compareSnapshotB={compareSnapshotB}
         compareDiff={compareDiff}
@@ -506,50 +748,49 @@ export default function App() {
         measureActive={measureActive}
         measurePoints={measurePoints}
         searchPin={searchPin}
-        hudLayoutKey={hudLayoutKey}
+        selectedCoords={selectedCoords}
+        selectedOblastId={selectedOblastId}
         onAddMeasurePoint={handleAddMeasurePoint}
-        onSelectBattle={handleSelectBattle}
-        onSelectForce={handleSelectForce}
+        onInspectLocation={handleInspectLocation}
+        onInspectUnit={handleInspectUnit}
+        onInspectArrow={handleInspectArrow}
+        onInspectPlace={handleInspectPlace}
+        onInspectFortification={handleInspectFortification}
+        onInspectWater={handleInspectWater}
+        onInspectRailway={handleInspectRailway}
+        onSelectCampaign={handleSelectCampaignById}
         onOfflineDetected={setEffectiveOffline}
       />
 
       <TopHud
+        currentDate={currentDate}
+        pctOfUkraine={currentMeta?.stats.pctOfUkraine ?? 0}
         places={PLACES}
-        basemapMode={basemapMode}
         effectiveOffline={effectiveOffline}
-        referenceLayers={referenceLayers}
         compareActive={compareActive}
-        battlesOpen={battlesOpen}
-        measureActive={measureActive}
+        drawerOpen={drawerOpen}
         isSyncing={isSyncing}
-        onSelectPlace={handleSelectPlace}
+        onToggleDrawer={() => setDrawerOpen((v) => !v)}
+        onOpenOverview={() => {
+          setDrawerTab('overview');
+          setDrawerOpen((prev) => (drawerTab === 'overview' ? !prev : true));
+        }}
+        onSelectPlace={handleSelectPlaceFromSearch}
         onToggleCompare={() => {
           setIsPlaying(false);
-          setCompareActive((v) => !v);
-        }}
-        onToggleBattles={() => setBattlesOpen((v) => !v)}
-        onToggleMeasure={() => {
-          setMeasureActive((v) => {
-            if (v) setMeasurePoints([]);
+          setCompareActive((v) => {
+            if (!v) setCompareDisplayMode('diff');
             return !v;
           });
-        }}
-        onToggleLayer={handleToggleLayer}
-        onBasemapChange={(mode) => {
-          setBasemapMode(mode);
-          if (mode !== 'offline' && navigator.onLine) {
-            setEffectiveOffline(false);
-          }
         }}
         onSyncFrontline={() => {
           void handleSyncFrontline();
         }}
-        onOpenAbout={() => setAboutOpen(true)}
       />
 
       {syncToast && (
         <div
-          className={`sync-toast is-${syncToast.tone}`}
+          className={`sync-toast hud-surface is-${syncToast.tone}`}
           role={syncToast.tone === 'error' ? 'alert' : 'status'}
           aria-live="polite"
           data-testid="sync-toast"
@@ -564,7 +805,7 @@ export default function App() {
           <span className="sync-toast-text">{syncToast.message}</span>
           <button
             type="button"
-            className="tool-btn tool-btn-icon"
+            className="hud-btn hud-btn-icon"
             onClick={dismissSyncToast}
             aria-label="关闭同步提示"
             data-testid="btn-dismiss-sync-toast"
@@ -574,71 +815,75 @@ export default function App() {
         </div>
       )}
 
-      {!compareActive && (
-        <StatsPanel
-          snapshots={manifest.snapshots}
-          currentIndex={currentIndex}
-          collapsed={statsCollapsed}
-          onToggleCollapse={() => setStatsCollapsed((v) => !v)}
-          onSelectDateIndex={(idx) => {
-            setIsPlaying(false);
-            setCurrentIndex(idx);
-          }}
-        />
-      )}
-
       {compareActive && (
         <CompareBar
           snapshots={manifest.snapshots}
           dateA={compareDateA}
           dateB={compareDateB}
-          mode={compareMode}
+          displayMode={compareDisplayMode}
           diffResult={compareDiff}
           computing={computingDiff}
           onDateAChange={setCompareDateA}
           onDateBChange={setCompareDateB}
-          onModeChange={setCompareMode}
+          onDisplayModeChange={setCompareDisplayMode}
+          onFocusMaxChange={handleFocusMaxChange}
           onClose={() => setCompareActive(false)}
         />
       )}
 
-      {battlesOpen && (
-        <BattleDrawer
-          events={BATTLE_EVENTS}
-          selectedEvent={selectedBattle}
-          categoryFilter={battleCategoryFilter}
-          currentDate={currentDate}
-          onFilterChange={setBattleCategoryFilter}
-          onSelectEvent={setSelectedBattle}
-          onJumpToEventDate={handleJumpToEventDate}
-          onFlyToEvent={(ev) => mapRef.current?.flyTo(ev.coords, ev.zoom)}
-          onClose={() => setBattlesOpen(false)}
-        />
-      )}
-
-      {!battlesOpen && (
-        <LegendCard
-          expanded={legendExpanded}
-          onToggleExpand={() => setLegendExpanded((v) => !v)}
-        />
-      )}
-
-      {selectedForce && !battlesOpen && !compareActive && (
-        <ForceInfoCard unit={selectedForce} onClose={() => setSelectedForce(null)} />
-      )}
+      <UnifiedDrawer
+        open={drawerOpen}
+        activeTab={drawerTab}
+        snapshots={manifest.snapshots}
+        currentIndex={currentIndex}
+        tacticalFrame={tacticalFrame}
+        campaigns={CAMPAIGNS}
+        selectedCampaign={selectedCampaign}
+        playbackRange={playbackRange}
+        inspection={inspection}
+        basemapMode={basemapMode}
+        referenceLayers={referenceLayers}
+        measureActive={measureActive}
+        onTabChange={setDrawerTab}
+        onClose={() => setDrawerOpen(false)}
+        onSelectDateIndex={(idx) => {
+          setIsPlaying(false);
+          setCurrentIndex(idx);
+        }}
+        onSelectDateString={handleSelectDateString}
+        onPhaseJump={handlePhaseJump}
+        onSelectCampaign={setSelectedCampaign}
+        onReplayCampaign={handleReplayCampaign}
+        onFlyToCampaign={handleFlyToCampaign}
+        onInspectOblastById={(id) => {
+          void handleInspectOblastById(id);
+        }}
+        onBasemapChange={(mode) => {
+          setBasemapMode(mode);
+          if (mode !== 'offline' && navigator.onLine) {
+            setEffectiveOffline(false);
+          }
+        }}
+        onToggleLayer={handleToggleLayer}
+        onToggleMeasure={() => {
+          setMeasureActive((v) => {
+            if (v) setMeasurePoints([]);
+            return !v;
+          });
+        }}
+        onOpenAbout={() => setAboutOpen(true)}
+      />
 
       {measureActive && (
-        <div className="measure-hud hud-panel" data-testid="measure-hud">
-          <span style={{ color: 'var(--ink-secondary)' }}>
-            测距模式：点击地图添加测点（{measurePoints.length} 点）
-          </span>
-          <strong className="mono" style={{ color: 'var(--accent-primary)' }} data-testid="measure-total-km">
+        <div className="measure-hud hud-surface" data-testid="measure-hud">
+          <span>测距模式：点击地图添加测点（{measurePoints.length} 点）</span>
+          <strong className="mono is-ua" data-testid="measure-total-km">
             {distanceInfo.totalKm.toFixed(1)} km
           </strong>
           {measurePoints.length > 0 && (
             <button
               type="button"
-              className="tool-btn"
+              className="hud-btn"
               onClick={() => setMeasurePoints((prev) => prev.slice(0, -1))}
             >
               撤销
@@ -646,7 +891,7 @@ export default function App() {
           )}
           <button
             type="button"
-            className="tool-btn"
+            className="hud-btn"
             onClick={() => setMeasurePoints([])}
             data-testid="btn-measure-clear"
           >
@@ -655,7 +900,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            className="tool-btn tool-btn-icon"
+            className="hud-btn hud-btn-icon"
             onClick={() => {
               setMeasureActive(false);
               setMeasurePoints([]);
@@ -673,20 +918,29 @@ export default function App() {
           currentIndex={currentIndex}
           isPlaying={isPlaying}
           speed={speed}
+          playbackRange={playbackRange}
           onIndexChange={(idx) => {
             setIsPlaying(false);
             setCurrentIndex(idx);
           }}
           onTogglePlay={() => {
             setIsPlaying((p) => {
-              if (!p && currentIndex >= manifest.snapshots.length - 1) {
-                setCurrentIndex(0);
+              const minIdx = playbackRange ? playbackRange.startIndex : 0;
+              const maxIdx = playbackRange
+                ? playbackRange.endIndex
+                : manifest.snapshots.length - 1;
+              if (!p && currentIndex >= maxIdx) {
+                setCurrentIndex(minIdx);
               }
               return !p;
             });
           }}
           onSpeedChange={setSpeed}
           onPhaseJump={handlePhaseJump}
+          onClearPlaybackRange={() => {
+            setIsPlaying(false);
+            setPlaybackRange(null);
+          }}
         />
       )}
 

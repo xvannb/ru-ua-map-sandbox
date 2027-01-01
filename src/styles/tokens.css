@@ -1,117 +1,85 @@
 /* Hallmark · shape: app screen · genre: editorial · theme: light-editorial-cartography (custom) · posture: restrained · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: V, strict 4-color cartographic palette over Esri World Topo light atlas, solid high-contrast paper legend card, NATO APP-6 military disposition badges, and zero-overlap screen-space layout */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: V, canvas-first >=85% clear viewport over OpenFreeMap Liberty light vector atlas, single collapsible left drawer, GPU native milsymbol NATO APP-6 & 16-bearing arrows, and zero-overlap net-change compare */
 
 :root {
-  /* Core OKLCH archival stone-paper surface ladder (cool paper hue 240, chroma 0.004-0.010, zero pure #fff) */
+  /* Core OKLCH archival stone-paper surface ladder */
   --bg-canvas: oklch(95.2% 0.006 240);
-  --bg-water: oklch(90.5% 0.022 232);
-  --bg-surface: oklch(98.4% 0.004 240 / 0.97);
+  --bg-water: oklch(90.2% 0.022 232);
+  --bg-surface: oklch(98.5% 0.004 240 / 0.96);
   --bg-surface-solid: oklch(98.6% 0.004 240);
   --bg-elevated: oklch(94.6% 0.007 240);
-  --bg-elevated-hover: oklch(91.4% 0.010 240);
+  --bg-elevated-hover: oklch(91.2% 0.010 240);
   --bg-inset: oklch(95.6% 0.006 240);
   --bg-overlay: oklch(22% 0.014 248 / 0.44);
 
-  /* Editorial hairline divider ladder (crisp 1px ink rules, zero drop-shadow mud) */
+  /* Editorial hairline dividers */
   --border-subtle: oklch(26% 0.016 248 / 0.12);
   --border-default: oklch(26% 0.016 248 / 0.24);
-  --border-strong: oklch(26% 0.018 248 / 0.44);
-  --border-input: oklch(46% 0.016 248);
-  --border-input-hover: oklch(36% 0.018 248);
+  --border-strong: oklch(26% 0.018 248 / 0.42);
+  --border-input: oklch(44% 0.016 248);
 
-  /* Deep editorial ink hierarchy (WCAG AAA primary ~14.5:1, AA+ secondary ~8.1:1, AA muted ~5.1:1) */
+  /* Deep editorial ink hierarchy (WCAG AAA primary, AA+ secondary/muted) */
   --ink-primary: oklch(19% 0.016 248);
   --ink-secondary: oklch(34% 0.016 248);
-  --ink-muted: oklch(46.5% 0.014 248);
+  --ink-muted: oklch(45.5% 0.014 248);
   --ink-inverse: oklch(98.6% 0.004 240);
 
-  /* Single restrained editorial naval steel-blue signal (< 4% viewport footprint) */
-  --accent-primary: oklch(43% 0.125 250);
-  --accent-primary-hover: oklch(37% 0.135 250);
-  --accent-primary-soft: oklch(43% 0.125 250 / 0.11);
-  --accent-focus: oklch(45% 0.148 250);
+  /* Single restrained editorial naval steel-blue signal */
+  --accent-primary: oklch(42% 0.128 250);
+  --accent-primary-hover: oklch(36% 0.138 250);
+  --accent-primary-soft: oklch(42% 0.128 250 / 0.11);
+  --accent-focus: oklch(44% 0.15 250);
 
-  /* Strict 4-Color Cartographic Palette calibrated for Esri World Topo Map */
-  /* 1. RU 2022+ newly occupied — restrained deep brick crimson */
-  --zone-occupied: oklch(48% 0.175 24);
-  --zone-occupied-fill: oklch(48% 0.175 24 / 0.30);
-  --zone-occupied-border: oklch(38% 0.165 24);
-  --zone-occupied-soft: oklch(48% 0.175 24 / 0.13);
+  /* Strict 4-Color Cartographic Palette */
+  --zone-occupied: oklch(46% 0.178 24);
+  --zone-occupied-fill: oklch(46% 0.178 24 / 0.30);
+  --zone-occupied-border: oklch(36% 0.165 24);
+  --zone-occupied-soft: oklch(46% 0.178 24 / 0.12);
 
-  /* 2. Pre-2022 (2014 Crimea/Donbas) — deeper desaturated dark burgundy-plum */
-  --zone-pre2022: oklch(38% 0.105 356);
-  --zone-pre2022-fill: oklch(38% 0.105 356 / 0.34);
-  --zone-pre2022-border: oklch(29% 0.095 356);
-  --zone-pre2022-soft: oklch(38% 0.105 356 / 0.14);
+  --zone-pre2022: oklch(37% 0.105 356);
+  --zone-pre2022-fill: oklch(37% 0.105 356 / 0.34);
+  --zone-pre2022-border: oklch(28% 0.095 356);
 
-  /* 3. Contested / gray zone — cool restrained slate gray */
-  --zone-contested: oklch(54% 0.016 250);
-  --zone-contested-fill: oklch(54% 0.016 250 / 0.28);
-  --zone-contested-border: oklch(42% 0.016 250);
-  --zone-contested-soft: oklch(54% 0.016 250 / 0.16);
+  --zone-contested: oklch(52% 0.016 250);
+  --zone-contested-fill: oklch(52% 0.016 250 / 0.28);
+  --zone-contested-border: oklch(40% 0.016 250);
 
-  /* 4. UA recaptured / Kursk cross-border — crisp deep cobalt blue (distinct from pale water) */
-  --zone-ua-cobalt: oklch(44% 0.145 254);
-  --zone-ua-cobalt-fill: oklch(44% 0.145 254 / 0.30);
-  --zone-ua-cobalt-border: oklch(35% 0.135 254);
-  --zone-ua-cobalt-soft: oklch(44% 0.145 254 / 0.13);
+  --zone-ua-cobalt: oklch(43% 0.148 254);
+  --zone-ua-cobalt-fill: oklch(43% 0.148 254 / 0.30);
+  --zone-ua-cobalt-border: oklch(34% 0.138 254);
+  --zone-ua-cobalt-soft: oklch(43% 0.148 254 / 0.12);
 
-  /* Back-compat aliases pointing cleanly into the 4-color system */
-  --zone-liberated: var(--zone-ua-cobalt);
-  --zone-liberated-soft: var(--zone-ua-cobalt-soft);
-  --zone-crossborder: var(--zone-ua-cobalt);
-  --zone-crossborder-soft: var(--zone-ua-cobalt-soft);
+  /* Semantic RU/UA & diff accents */
+  --diff-ru-gain: oklch(45% 0.185 24);
+  --diff-ua-gain: oklch(41% 0.15 254);
+  --status-offline: oklch(47% 0.125 68);
+  --status-offline-soft: oklch(54% 0.12 68 / 0.14);
+  --status-error: oklch(45% 0.185 24);
+  --status-ok: oklch(41% 0.148 254);
 
-  /* Military force disposition & thrust arrow semantics (strictly RU crimson vs UA cobalt) */
-  --force-ru: oklch(44% 0.175 24);
-  --force-ru-bg: oklch(97.8% 0.012 24);
-  --force-ru-soft: oklch(44% 0.175 24 / 0.12);
-  --force-ua: oklch(41% 0.145 254);
-  --force-ua-bg: oklch(97.6% 0.012 254);
-  --force-ua-soft: oklch(41% 0.145 254 / 0.12);
-  --arrow-withdrawal: oklch(44% 0.075 24);
-
-  /* Net change & status semantics (aligned to 4-color system, AA compliant on light paper) */
-  --diff-ru-gain: oklch(46% 0.18 24);
-  --diff-ua-gain: oklch(42% 0.145 254);
-  --status-offline: oklch(48% 0.12 68);
-  --status-offline-soft: oklch(54% 0.12 68 / 0.13);
-  --status-error: oklch(46% 0.18 24);
-  --status-ok: oklch(42% 0.145 254);
-
-  /* Chart, label & map control surfaces */
-  --ink-river: oklch(34% 0.115 245);
-  --ink-sea: oklch(34% 0.045 240);
-  --chart-grid: oklch(26% 0.016 248 / 0.12);
-  --chart-area: oklch(48% 0.175 24 / 0.14);
-  --chart-line: oklch(46% 0.178 24);
-  --chart-hover: oklch(32% 0.016 248 / 0.48);
+  /* Chart & browser control tokens */
+  --chart-area: oklch(46% 0.178 24 / 0.14);
+  --chart-line: oklch(45% 0.182 24);
+  --chart-cursor: oklch(32% 0.016 248 / 0.45);
   --bg-ctrl-scale: oklch(98.6% 0.004 240 / 0.96);
   --bg-ctrl-attrib: oklch(98.6% 0.004 240 / 0.92);
   --scrollbar-thumb: oklch(46% 0.014 248 / 0.32);
   --scrollbar-track: oklch(95.2% 0.006 240);
 
-  /* Reference layer legend swatch tokens */
-  --swatch-oblasts: oklch(44% 0.032 246);
-  --swatch-rivers: oklch(56% 0.095 238);
-  --swatch-railways: oklch(48% 0.065 68);
-  --swatch-fortifications: oklch(52% 0.125 52);
-
-  /* Strict 2-family typography (editorial sans + tabular telemetry mono) */
+  /* Strict 2-family typography */
   --font-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 
-  /* Fixed operational type scale (16px root -> clear >= 1.25x heading step, >= 11px floor) */
+  /* Fixed operational type scale (>= 12px floor) */
   --text-xs: 0.75rem;     /* 12px */
   --text-sm: 0.8125rem;   /* 13px */
   --text-base: 0.875rem;  /* 14px */
   --text-md: 1.0625rem;   /* 17px */
   --text-lg: 1.1875rem;   /* 19px */
-  --text-xl: 1.5rem;      /* 24px */
 
   /* Concentric radii & strict 4px spacing scale */
-  --radius-sm: 4px;
-  --radius-md: 8px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
   --radius-lg: 12px;
   --radius-pill: 999px;
 
@@ -119,15 +87,12 @@
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 20px;
 
   /* Fast operational state transitions */
   --dur-micro: 120ms;
   --dur-short: 180ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* Crisp subtle ink shadow for map markers & solid paper sheets */
-  --shadow-sheet: 0 2px 10px oklch(22% 0.016 248 / 0.10);
-  --shadow-card: 0 3px 14px oklch(20% 0.018 248 / 0.14);
-  --shadow-marker: 0 1px 4px oklch(20% 0.016 248 / 0.28);
+  /* Single crisp subtle surface elevation */
+  --shadow-sheet: 0 2px 10px oklch(20% 0.016 248 / 0.11);
 }

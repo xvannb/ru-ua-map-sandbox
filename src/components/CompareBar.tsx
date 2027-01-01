@@ -1,180 +1,164 @@
-import { Columns2, Layers, X } from 'lucide-react';
+import { Crosshair, X } from 'lucide-react';
 import { formatNumber, formatSignedKm2 } from '../lib/geoUtils';
-import type { CompareDiffResult, SnapshotMeta } from '../types';
-
-export type CompareViewMode = 'swipe' | 'diff';
+import type { CompareDiffResult, CompareDisplayMode, SnapshotMeta } from '../types';
 
 interface CompareBarProps {
   snapshots: SnapshotMeta[];
   dateA: string;
   dateB: string;
-  mode: CompareViewMode;
+  displayMode: CompareDisplayMode;
   diffResult: CompareDiffResult | null;
   computing: boolean;
   onDateAChange: (date: string) => void;
   onDateBChange: (date: string) => void;
-  onModeChange: (mode: CompareViewMode) => void;
+  onDisplayModeChange: (mode: CompareDisplayMode) => void;
+  onFocusMaxChange: () => void;
   onClose: () => void;
 }
-
-const COMPARE_PRESETS = [
-  { label: '基辅撤军 vs 赫尔松收复', a: '2022-04-03', b: '2022-11-11' },
-  { label: '2023夏反攻前后', a: '2023-06-06', b: '2023-11-15' },
-  { label: '阿夫迪夫卡前 vs 最新', a: '2024-02-01', b: 'LATEST' },
-];
 
 export function CompareBar({
   snapshots,
   dateA,
   dateB,
-  mode,
+  displayMode,
   diffResult,
   computing,
   onDateAChange,
   onDateBChange,
-  onModeChange,
+  onDisplayModeChange,
+  onFocusMaxChange,
   onClose,
 }: CompareBarProps) {
-  const findNearest = (target: string) => {
-    if (target === 'LATEST') return snapshots[snapshots.length - 1]?.date ?? dateB;
-    let best = snapshots[0]?.date ?? target;
-    let bestDiff = Infinity;
-    const tMs = Date.parse(target);
-    for (const s of snapshots) {
-      const d = Math.abs(Date.parse(s.date) - tMs);
-      if (d < bestDiff) {
-        bestDiff = d;
-        best = s.date;
-      }
-    }
-    return best;
-  };
+  const hasKursk = Boolean(
+    diffResult && (diffResult.crossBorderAKm2 > 0 || diffResult.crossBorderBKm2 > 0)
+  );
 
   return (
-    <section
-      className="compare-panel hud-panel"
-      aria-label="双时间点战线对比"
-      data-testid="compare-panel"
-    >
-      <div className="compare-row">
-        <div className="compare-select-group">
-          <label className="stat-cell-label" htmlFor="compare-date-a">
-            日期 A
+    <section className="compare-bar hud-surface" aria-label="零重叠双时间点净变化对比" data-testid="compare-bar">
+      <div className="compare-top-row">
+        <div className="compare-dates">
+          <label className="compare-select-label">
+            <span>日期 A</span>
+            <select
+              className="compact-select mono"
+              value={dateA}
+              onChange={(e) => onDateAChange(e.target.value)}
+              data-testid="compare-select-a"
+            >
+              {snapshots.map((s) => (
+                <option key={s.date} value={s.date}>
+                  {s.date}
+                </option>
+              ))}
+            </select>
           </label>
-          <select
-            id="compare-date-a"
-            className="compare-select mono"
-            value={dateA}
-            onChange={(e) => onDateAChange(e.target.value)}
-            data-testid="compare-select-a"
-          >
-            {snapshots.map((s) => (
-              <option key={s.date} value={s.date}>
-                {s.date} ({s.stats.pctOfUkraine.toFixed(1)}%)
-              </option>
-            ))}
-          </select>
-
-          <span style={{ color: 'var(--ink-muted)' }}>对比</span>
-
-          <label className="stat-cell-label" htmlFor="compare-date-b">
-            日期 B
+          <span className="compare-vs">至</span>
+          <label className="compare-select-label">
+            <span>日期 B</span>
+            <select
+              className="compact-select mono"
+              value={dateB}
+              onChange={(e) => onDateBChange(e.target.value)}
+              data-testid="compare-select-b"
+            >
+              {snapshots.map((s) => (
+                <option key={s.date} value={s.date}>
+                  {s.date}
+                </option>
+              ))}
+            </select>
           </label>
-          <select
-            id="compare-date-b"
-            className="compare-select mono"
-            value={dateB}
-            onChange={(e) => onDateBChange(e.target.value)}
-            data-testid="compare-select-b"
-          >
-            {snapshots.map((s) => (
-              <option key={s.date} value={s.date}>
-                {s.date} ({s.stats.pctOfUkraine.toFixed(1)}%)
-              </option>
-            ))}
-          </select>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div className="segmented" role="group" aria-label="对比显示模式">
-            <button
-              type="button"
-              className={`segmented-btn ${mode === 'swipe' ? 'is-active' : ''}`}
-              onClick={() => onModeChange('swipe')}
-              data-testid="compare-mode-swipe"
-            >
-              <Columns2 size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-              左右卷帘
-            </button>
-            <button
-              type="button"
-              className={`segmented-btn ${mode === 'diff' ? 'is-active' : ''}`}
-              onClick={() => onModeChange('diff')}
-              data-testid="compare-mode-diff"
-            >
-              <Layers size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-              净变化高亮
-            </button>
-          </div>
-
+        <div className="compare-mode-group" role="tablist" aria-label="对比显示切换">
           <button
             type="button"
-            className="tool-btn tool-btn-icon"
-            onClick={onClose}
-            aria-label="退出对比模式"
-            title="退出对比模式"
-            data-testid="btn-close-compare"
+            role="tab"
+            aria-selected={displayMode === 'diff'}
+            className={`seg-btn ${displayMode === 'diff' ? 'is-active' : ''}`}
+            onClick={() => onDisplayModeChange('diff')}
+            data-testid="compare-mode-diff"
           >
-            <X size={15} />
+            净变化
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={displayMode === 'dateA'}
+            className={`seg-btn ${displayMode === 'dateA' ? 'is-active' : ''}`}
+            onClick={() => onDisplayModeChange('dateA')}
+            data-testid="compare-mode-dateA"
+          >
+            看日期 A
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={displayMode === 'dateB'}
+            className={`seg-btn ${displayMode === 'dateB' ? 'is-active' : ''}`}
+            onClick={() => onDisplayModeChange('dateB')}
+            data-testid="compare-mode-dateB"
+          >
+            看日期 B
           </button>
         </div>
+
+        <button
+          type="button"
+          className="hud-btn"
+          disabled={!diffResult?.maxChangeBbox}
+          onClick={onFocusMaxChange}
+          data-testid="btn-focus-max-change"
+        >
+          <Crosshair size={14} />
+          <span>聚焦最大变化区</span>
+        </button>
+
+        <button
+          type="button"
+          className="hud-btn hud-btn-icon"
+          onClick={onClose}
+          aria-label="退出双日对比"
+          data-testid="btn-close-compare"
+        >
+          <X size={15} />
+        </button>
       </div>
 
-      <div className="compare-diff-summary">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-          {computing ? (
-            <span style={{ color: 'var(--ink-muted)' }}>正在以 Turf.js 计算多边形差集…</span>
-          ) : diffResult ? (
-            <>
-              <span className="legend-item">
-                <span className="legend-swatch" style={{ backgroundColor: 'var(--diff-ru-gain)' }} />
-                <span>俄新增占领</span>
-                <strong className="mono stat-delta-pos" data-testid="diff-ru-gain">
-                  +{formatNumber(diffResult.ruGainKm2)} km²
+      <div className="compare-metrics-row" data-testid="compare-metrics">
+        {computing ? (
+          <span className="compare-computing">正在计算 Turf.js 净变化差集…</span>
+        ) : diffResult ? (
+          <>
+            <span className="compare-metric-item">
+              <span className="swatch-sq is-ru-gain" aria-hidden="true" />
+              <span>俄方期间新占</span>
+              <strong className="mono is-ru" data-testid="diff-ru-gain-km2">
+                +{formatNumber(diffResult.ruGainKm2)} km²
+              </strong>
+            </span>
+            <span className="compare-metric-item">
+              <span className="swatch-sq is-ua-gain" aria-hidden="true" />
+              <span>乌方期间新收复/推进</span>
+              <strong className="mono is-ua" data-testid="diff-ua-gain-km2">
+                +{formatNumber(diffResult.uaGainKm2)} km²
+              </strong>
+            </span>
+            <span className="compare-metric-item">
+              <span>乌本土俄控净变</span>
+              <strong className="mono">{formatSignedKm2(diffResult.netRuChangeKm2)}</strong>
+            </span>
+            {hasKursk && (
+              <span className="compare-metric-item is-kursk" data-testid="diff-kursk-metric">
+                <span>库尔斯克跨境区</span>
+                <strong className="mono is-ua">
+                  {formatNumber(diffResult.crossBorderAKm2)} → {formatNumber(diffResult.crossBorderBKm2)} km² (
+                  {formatSignedKm2(diffResult.crossBorderDeltaKm2)})
                 </strong>
               </span>
-              <span className="legend-item">
-                <span className="legend-swatch" style={{ backgroundColor: 'var(--diff-ua-gain)' }} />
-                <span>乌收复区域</span>
-                <strong className="mono stat-delta-neg" data-testid="diff-ua-gain">
-                  +{formatNumber(diffResult.uaGainKm2)} km²
-                </strong>
-              </span>
-              <span className="legend-item">
-                <span>俄控净变化</span>
-                <strong className="mono" data-testid="diff-net-change">
-                  {formatSignedKm2(diffResult.netRuChangeKm2)}
-                </strong>
-              </span>
-            </>
-          ) : null}
-        </div>
-
-        <div className="compare-presets">
-          {COMPARE_PRESETS.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              className="preset-chip"
-              onClick={() => {
-                onDateAChange(findNearest(p.a));
-                onDateBChange(findNearest(p.b));
-              }}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
+            )}
+          </>
+        ) : null}
       </div>
     </section>
   );
