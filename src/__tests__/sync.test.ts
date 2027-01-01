@@ -15,6 +15,10 @@ import {
   handleSyncApiRequest,
   syncPublicDataToDist,
 } from '../../scripts/lib/syncService.mjs';
+import {
+  createTileCacheProxy,
+  handleTileCacheRequest,
+} from '../../scripts/lib/tileCacheProxy.mjs';
 import { createDistServer } from '../../scripts/serve-dist.mjs';
 import {
   OFFLINE_SYNC_ERROR_MESSAGE,
@@ -523,5 +527,80 @@ describe('Frontend dataLoader hot-reload & static degradation (v1.2 AC-5)', () =
       kind: 'error',
       message: OFFLINE_SYNC_ERROR_MESSAGE,
     });
+  });
+});
+
+describe('Local Disk Tile Cache Proxy (/api/tile-cache/*) (v2.0 Module 3)', () => {
+  it('fetches upstream once (MISS), rewrites OpenFreeMap origin, and serves repeat requests from disk (HIT)', async () => {
+    const tmpDir = await makeTempWorkspace();
+    let server: http.Server | null = null;
+    try {
+      let upstreamCalls = 0;
+      const fakeFetch = vi.fn(async (url: RequestInfo | URL) => {
+        upstreamCalls += 1;
+        const u = String(url);
+        if (u.endsWith('/styles/liberty')) {
+          return new Response(
+            JSON.stringify({
+              version: 8,
+              glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+              sources: { openmaptiles: { url: 'https://tiles.openfreemap.org/planet' } },
+              layers: [],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        return new Response('Upstream error', { status: 503 });
+      }) as unknown as typeof fetch;
+
+      const tileProxy = createTileCacheProxy({
+        rootDir: tmpDir,
+        cacheDir: path.join(tmpDir, '.cache', 'tiles'),
+        fetchImpl: fakeFetch,
+      });
+
+      server = http.createServer(async (req, res) => {
+        const handled = await handleTileCacheRequest(req, res, tileProxy);
+        if (!handled) {
+          res.writeHead(404);
+          res.end();
+        }
+      });
+      await new Promise<void>((resolve) => server!.listen(0, '127.0.0.1', () => resolve()));
+      const addr = server.address();
+      if (!addr || typeof addr === 'string') throw new Error('Invalid address');
+      const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+      // 1. First request -> MISS + rewrites origin to local proxy
+      const r1 = await fetch(`${baseUrl}/api/tile-cache/ofm/styles/liberty`);
+      expect(r1.status).toBe(200);
+      expect(r1.headers.get('x-tile-cache')).toBe('MISS');
+      const j1 = await r1.json();
+      expect(j1.glyphs).toBe(`${baseUrl}/api/tile-cache/ofm/fonts/{fontstack}/{range}.pbf`);
+      expect(upstreamCalls).toBe(1);
+
+      // 2. Second request -> HIT directly from disk (upstreamCalls unchanged!)
+      const r2 = await fetch(`${baseUrl}/api/tile-cache/ofm/styles/liberty`);
+      expect(r2.status).toBe(200);
+      expect(r2.headers.get('x-tile-cache')).toBe('HIT');
+      expect(upstreamCalls).toBe(1);
+
+      // 3. Path traversal rejected cleanly with 400
+      const rBad = await fetch(`${baseUrl}/api/tile-cache/ofm/..%2Fsecret`);
+      expect(rBad.status).toBe(400);
+
+      // 4. Unknown provider rejected with 404
+      const rUnk = await fetch(`${baseUrl}/api/tile-cache/evil/foo`);
+      expect(rUnk.status).toBe(404);
+
+      // 5. Upstream failure returns 502 gracefully without crashing
+      const rErr = await fetch(`${baseUrl}/api/tile-cache/ofm/missing.pbf`);
+      expect(rErr.status).toBe(502);
+    } finally {
+      if (server) {
+        await new Promise<void>((resolve) => server!.close(() => resolve()));
+      }
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
   });
 });
