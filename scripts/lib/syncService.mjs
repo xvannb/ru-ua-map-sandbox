@@ -79,15 +79,28 @@ export async function syncPublicDataToDist(rootDir) {
   await fs.mkdir(distDataDir, { recursive: true });
 
   const entries = await fs.readdir(publicDataDir, { withFileTypes: true });
-  const snapshotFiles = entries
-    .filter((e) => e.isFile() && /^snapshots-\d{4}\.json$/i.test(e.name))
+  const dataChunkFiles = entries
+    .filter((e) => e.isFile() && /^(snapshots|tactical)-\d{4}\.json$/i.test(e.name))
     .map((e) => e.name)
     .sort();
 
   const syncedFiles = [];
-  for (const name of snapshotFiles) {
+  for (const name of dataChunkFiles) {
     await atomicCopyFile(path.join(publicDataDir, name), path.join(distDataDir, name));
     syncedFiles.push(name);
+  }
+
+  const publicGeoDir = path.join(publicDataDir, 'geo');
+  if (existsSync(publicGeoDir)) {
+    const distGeoDir = path.join(distDataDir, 'geo');
+    await fs.mkdir(distGeoDir, { recursive: true });
+    const geoEntries = await fs.readdir(publicGeoDir, { withFileTypes: true });
+    for (const ge of geoEntries) {
+      if (ge.isFile() && ge.name.endsWith('.geojson')) {
+        await atomicCopyFile(path.join(publicGeoDir, ge.name), path.join(distGeoDir, ge.name));
+        syncedFiles.push(`geo/${ge.name}`);
+      }
+    }
   }
 
   const manifestSrc = path.join(publicDataDir, 'manifest.json');

@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /**
- * sync-frontline.mjs
- * Real OSINT historical frontline data collector, cleaner, simplifier,
- * Turf.js area calculator, schema validator, and offline bundler.
+ * sync-frontline.mjs (v2.0)
+ * Real OSINT historical frontline + per-frame tactical asset collector, cleaner,
+ * simplifier, Turf.js area calculator, schema validator, and offline bundler.
  *
- * Primary Data Source:
- *   DeepStateMap Public History API (https://deepstatemap.live/api/history/public)
- *   - Direct historical GeoJSON snapshots from 2022-04-03 to latest available date.
- *   - Early invasion window (2022-02-24 ~ 2022-03-31) reconstructed deterministically
- *     from DeepStateMap's earliest archived snapshot (2022-04-03) containing exact
- *     pre-2022 Crimea/ORDLO zones and 41 date-tagged liberated northern polygons
- *     (Kyiv, Chernihiv, Sumy, Mykolaiv axes), cross-checked with ISW assessments.
- *
- * Usage:
- *   node scripts/sync-frontline.mjs                # Full sync (uses local cache for existing IDs)
- *   node scripts/sync-frontline.mjs --incremental  # Only fetch newly added dates beyond manifest
- *   node scripts/sync-frontline.mjs --check        # Validate existing local bundle without network
+ * v2.0 upgrades:
+ * - Preserves individual control-zone polygons with { id, zone, name, nameZh, libDate, description, km2 }
+ *   (merges only tiny unnamed slivers < 2.5 km² per zone to keep yearly bundles lean).
+ * - Revives all DeepStateMap per-frame tactical Point assets into public/data/tactical-YYYY.json:
+ *   * Russian military units ({icon=enemy}) with bilingual EN/ZH translation & echelon
+ *   * Russian army/corps headquarters ({icon=headquarter})
+ *   * Military airfields & aviation regiments ({icon=airport})
+ *   * Per-frame 16-compass-bearing attack arrows ({icon=arrow_1..16} -> 0°..337.5°)
+ * - Integrates open-source Project Owl (owlmaps/UAControlMapBackups) Ukrainian brigade/regiment
+ *   positions into tactical-YYYY.json (fault-tolerant: never blocks frontline sync).
+ * - Extended --check validates v2 polygon metadata, tactical bundles, waterbodies.geojson,
+ *   and asserts countries.geojson contains zero USA dirty data.
  */
 
 import fs from 'node:fs/promises';
@@ -26,9 +26,9 @@ import simplify from '@turf/simplify';
 import truncate from '@turf/truncate';
 import cleanCoords from '@turf/clean-coords';
 import centroid from '@turf/centroid';
-import bbox from '@turf/bbox';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import { featureCollection } from '@turf/helpers';
+import { classifyUnitEchelon, findNearestOwlDate, syncOwlUnits } from './sync-owl-units.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -45,43 +45,40 @@ const MAX_RETRIES = 2;
 const CONCURRENCY = 5;
 const WEEKLY_STEP_DAYS = 7;
 
-// Major historical pivot dates guaranteed to be included as exact snapshots
 const PIVOT_DATES = [
-  '2022-04-03', // Northern withdrawal completed / DSM archive start
-  '2022-04-14', // Cruiser Moskva sunk
-  '2022-05-20', // Azovstal / Mariupol falls
-  '2022-06-25', // Severodonetsk falls
-  '2022-06-30', // Snake Island liberated
-  '2022-07-03', // Lysychansk falls
-  '2022-09-06', // Kharkiv counteroffensive launch
-  '2022-09-12', // Izium / Balakliia / Kupiansk liberated
-  '2022-10-01', // Lyman liberated
-  '2022-11-11', // Kherson right-bank liberated
-  '2023-01-16', // Soledar falls
-  '2023-05-20', // Bakhmut battle climax
-  '2023-06-06', // Kakhovka Dam destruction / 2023 counteroffensive begins
-  '2023-08-28', // Robotyne liberated
-  '2024-02-17', // Avdiivka falls
-  '2024-05-10', // Kharkiv northern border offensive (Vovchansk)
-  '2024-08-06', // Kursk cross-border offensive launch
-  '2024-08-20', // Kursk salient near peak (Sudzha)
-  '2024-10-02', // Vuhledar falls
-  '2025-01-06', // Kurakhove falls
-  '2025-01-27', // Velyka Novosilka falls
-  '2025-03-14', // Kursk salient contraction / Sudzha withdrawal
-  '2025-08-15', // Donbas Pokrovsk/Toretsk summer attrition
-  '2025-12-20', // Late 2025 frontline status
-  '2026-06-15', // Mid 2026 frontline status
+  '2022-04-03',
+  '2022-04-14',
+  '2022-05-20',
+  '2022-06-25',
+  '2022-06-30',
+  '2022-07-03',
+  '2022-09-06',
+  '2022-09-12',
+  '2022-10-01',
+  '2022-11-11',
+  '2023-01-16',
+  '2023-05-20',
+  '2023-06-06',
+  '2023-08-28',
+  '2024-02-17',
+  '2024-05-10',
+  '2024-08-06',
+  '2024-08-20',
+  '2024-10-02',
+  '2025-01-06',
+  '2025-01-27',
+  '2025-03-14',
+  '2025-08-15',
+  '2025-12-20',
+  '2026-06-15',
 ];
 
-// Exclude non-Ukraine territories included in DeepStateMap's broader geopolitical map
 const EXCLUDED_NAME_RE =
   /Придністров|Transnistria|Абхаз|Abkhazia|Цхінвал|Tskhinvali|Петсамо|Petsamo|Салла|Salla|Прусс|Prussia|Естоні|Estonia|Курил|Kuril|Ічкер|Ichkeria|Саатсе|Saatse|Печор|Pechor|Карел|Karel|Осеті|Ossetia|Білорус|Belarus/i;
 
 const PRE2022_NAME_RE = /Крим|Crimea|ОРДЛО|CADR|CALR|Тузла|Tuzla|ordlo|crimea/i;
 
-// Theater bounding box covering Ukraine + Kursk/Belgorod border
-const THEATER_BOX = [21.8, 44.1, 41.2, 52.8];
+const THEATER_BOX = [21.8, 44.1, 41.5, 53.0];
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -96,7 +93,7 @@ async function fetchJson(url) {
       const res = await fetch(url, {
         signal: controller.signal,
         headers: {
-          'User-Agent': 'ru-ua-map-sandbox/1.0 (historical OSINT archive sync)',
+          'User-Agent': 'ru-ua-map-sandbox/2.0 (historical OSINT archive sync)',
           Accept: 'application/json',
         },
       });
@@ -169,42 +166,273 @@ function loadUkraineBoundaryFeature(countriesFc) {
   );
 }
 
+/**
+ * Parse DeepStateMap 16-compass arrow icon ({icon=arrow_1} .. {icon=arrow_16})
+ * into clockwise degrees from North (arrow_1 = 0°, arrow_5 = 90°, arrow_9 = 180°, arrow_13 = 270°).
+ */
+export function parseDsmArrowBearing(iconTag) {
+  const m = String(iconTag || '').match(/^arrow_(\d{1,2})$/i);
+  if (!m) return null;
+  const n = Number(m[1]);
+  if (!Number.isInteger(n) || n < 1 || n > 16) return null;
+  return ((n - 1) * 22.5) % 360;
+}
+
+/**
+ * Split DeepStateMap "Ukrainian /// English /// geoJSON.key" strings cleanly.
+ */
+export function splitDsmBilingual(rawStr) {
+  const parts = String(rawStr || '')
+    .split('///')
+    .map((s) => s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim())
+    .filter((s) => s && !s.startsWith('geoJSON.'));
+  return {
+    uk: parts[0] || '',
+    en: parts[1] || parts[0] || '',
+  };
+}
+
+/**
+ * Clean DeepStateMap HTML description text, removing {icon=...} directives and HTML markup.
+ */
+export function cleanDsmDescription(rawDesc) {
+  if (!rawDesc || typeof rawDesc !== 'string') return '';
+  let text = rawDesc
+    .replace(/\{icon=[^}]*\}/gi, '')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\u00a0/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // Prefer English side after /// if present, else Ukrainian
+  const segments = text
+    .split('///')
+    .map((s) => s.trim())
+    .filter((s) => s && !s.startsWith('geoJSON.'));
+  if (segments.length >= 2) {
+    text = segments[1];
+  } else if (segments.length === 1) {
+    text = segments[0];
+  }
+  return text.slice(0, 220);
+}
+
+/**
+ * Translate Russian / DeepStateMap English military unit & airfield names into crisp Chinese.
+ */
+export function translateRuUnitNameZh(nameEn, kind = 'enemy') {
+  const raw = (nameEn || '').trim();
+  if (!raw) {
+    if (kind === 'hq') return '俄军指挥部';
+    if (kind === 'airport') return '俄军军用机场';
+    return '俄军部队';
+  }
+
+  if (kind === 'airport') {
+    const afMatch = raw.match(/([A-Za-z0-9'\-\s]+?)\s+airfield/i);
+    const baseName = afMatch ? afMatch[1].trim() : raw.split('.')[0].trim();
+    const airReg = raw.match(/(\d+)(?:st|nd|rd|th)?\s+([A-Za-z\s-]+aviation\s+regiment)/i);
+    const baseMap = {
+      Saki: '萨基机场',
+      Belbek: '别利别克机场',
+      Dzhankoi: '占科伊机场',
+      Dzhankoy: '占科伊机场',
+      Hvardiiske: '近卫军村机场',
+      Gvardeyskoye: '近卫军村机场',
+      Kacha: '卡恰机场',
+      Taganrog: '塔甘罗格机场',
+      Millerovo: '米列罗沃机场',
+      Morozovsk: '莫罗佐夫斯克机场',
+      Yeysk: '叶伊斯克机场',
+      Primorsko: '滨海阿赫塔尔斯克机场',
+      Kursk: '库尔斯克机场',
+      Voronezh: '沃罗涅日机场',
+      Baltimor: '巴尔季莫尔机场',
+      Engels: '恩格斯战略机场',
+      Marinivka: '马里诺夫卡机场',
+      Marinovka: '马里诺夫卡机场',
+      Berdyansk: '别尔江斯克机场',
+      Kirovske: '基洛夫斯科耶机场',
+    };
+    let zhBase = `${baseName}军用机场`;
+    for (const [k, v] of Object.entries(baseMap)) {
+      if (baseName.toLowerCase().includes(k.toLowerCase())) {
+        zhBase = v;
+        break;
+      }
+    }
+    if (airReg) {
+      const regNum = airReg[1];
+      const regLower = airReg[2].toLowerCase();
+      let typeZh = '航空团';
+      if (regLower.includes('fighter')) typeZh = '歼击航空团';
+      else if (regLower.includes('bomber')) typeZh = '轰炸航空团';
+      else if (regLower.includes('assault')) typeZh = '强击航空团';
+      else if (regLower.includes('mixed')) typeZh = '混成航空团';
+      else if (regLower.includes('helicopter')) typeZh = '直升机团';
+      return `${zhBase}（第${regNum}${typeZh}）`;
+    }
+    return zhBase;
+  }
+
+  const numMatch = raw.match(/(\d+)(?:st|nd|rd|th)?/i);
+  const numPrefix = numMatch ? `第${numMatch[1]}` : '';
+  const lower = raw.toLowerCase();
+
+  if (/\bbars[-\s]?(\d+)/i.test(raw)) {
+    const bm = raw.match(/\bbars[-\s]?(\d+)/i);
+    return `BARS-${bm[1]} 志愿突击支队`;
+  }
+  if (/akhmat/i.test(raw)) return '“艾哈迈德”特种部队';
+  if (/wagner/i.test(raw)) return '瓦格纳突击集群';
+  if (/storm[-\s]?z|storm[-\s]?v/i.test(raw)) return '“风暴”突击分队';
+
+  if (lower.includes('combined arms army')) return `俄第${numMatch?.[1] || ''}合成集团军`;
+  if (lower.includes('tank army')) return `俄第${numMatch?.[1] || ''}近卫坦克集团军`;
+  if (lower.includes('army corps')) return `俄第${numMatch?.[1] || ''}集团军/军`;
+
+  const guards = lower.includes('guards') ? '近卫' : '';
+  const separate = lower.includes('separate') ? '独立' : '';
+
+  let branch = '';
+  if (lower.includes('motorized rifle') || lower.includes('motor rifle')) branch = '摩步';
+  else if (lower.includes('air assault')) branch = '空中突击';
+  else if (lower.includes('airborne') || lower.includes('vdv')) branch = '空降';
+  else if (lower.includes('naval infantry') || lower.includes('marine')) branch = '海军陆战';
+  else if (lower.includes('tank')) branch = '坦克';
+  else if (lower.includes('artillery') || lower.includes('rocket')) branch = '炮兵';
+  else if (lower.includes('spetsnaz') || lower.includes('special purpose') || lower.includes('special forces')) branch = '特种作战';
+  else if (lower.includes('reconnaissance') || lower.includes('recon')) branch = '侦察';
+  else if (lower.includes('coastal defense')) branch = '岸防';
+  else if (lower.includes('assault')) branch = '突击';
+  else if (lower.includes('rifle') || lower.includes('infantry')) branch = '步兵';
+  else if (lower.includes('engineer')) branch = '工兵';
+  else if (lower.includes('aviation')) branch = '航空';
+
+  let ech = '';
+  if (lower.includes('army')) ech = '集团军';
+  else if (lower.includes('corps')) ech = '军';
+  else if (lower.includes('division')) ech = '师';
+  else if (lower.includes('brigade')) ech = '旅';
+  else if (lower.includes('regiment')) ech = '团';
+  else if (lower.includes('battalion')) ech = '营';
+  else if (lower.includes('detachment')) ech = '支队';
+
+  if (branch || ech) {
+    return `${numPrefix}${guards}${separate}${branch}${ech}`.replace(/^第(\d+)近卫独立/, '第$1近卫独立');
+  }
+  return raw.slice(0, 44);
+}
+
+/**
+ * Extract all per-frame tactical Point assets from a DeepStateMap raw GeoJSON:
+ * - ruUnits: {icon=enemy}, {icon=headquarter}, {icon=airport}
+ * - arrows: {icon=arrow_1..16} with exact 0..337.5° bearing
+ */
+export function extractDsmTacticalPoints(rawFc, frameDate) {
+  const ruUnits = [];
+  const arrows = [];
+  let unitSeq = 0;
+  let arrowSeq = 0;
+
+  for (const f of rawFc.features || []) {
+    if (f.geometry?.type !== 'Point') continue;
+    const coords = f.geometry.coordinates;
+    if (!Array.isArray(coords) || coords.length < 2) continue;
+    const lng = Math.round(Number(coords[0]) * 10000) / 10000;
+    const lat = Math.round(Number(coords[1]) * 10000) / 10000;
+    if (!Number.isFinite(lng) || !Number.isFinite(lat)) continue;
+    // Allow slightly wider box for Russian rear airfields/HQs in western Russia
+    if (lng < 22.0 || lng > 46.5 || lat < 44.0 || lat > 54.5) continue;
+
+    const rawName = String(f.properties?.name || '');
+    const rawDesc = String(f.properties?.description || '');
+    const iconMatch =
+      rawDesc.match(/\{icon=([a-z0-9_]+)(?:,[^}]*)?\}/i) ||
+      rawName.match(/\{icon=([a-z0-9_]+)(?:,[^}]*)?\}/i);
+    const iconTag = iconMatch ? iconMatch[1].toLowerCase() : '';
+
+    if (!iconTag) continue;
+
+    if (iconTag.startsWith('arrow_')) {
+      const bearing = parseDsmArrowBearing(iconTag);
+      if (bearing === null) continue;
+      if (!inTheater([lng, lat])) continue;
+      arrowSeq += 1;
+      arrows.push({
+        id: `dsm-arr-${frameDate}-${arrowSeq}`,
+        lng,
+        lat,
+        bearing,
+        rawIcon: iconTag,
+        side: 'RU',
+        source: 'DeepStateMap',
+      });
+      continue;
+    }
+
+    if (iconTag === 'enemy' || iconTag === 'headquarter' || iconTag === 'airport') {
+      if (EXCLUDED_NAME_RE.test(rawName)) continue;
+      const { uk, en } = splitDsmBilingual(rawName);
+      const kind = iconTag === 'headquarter' ? 'hq' : iconTag === 'airport' ? 'airport' : 'enemy';
+      const echelon =
+        kind === 'airport'
+          ? 'airfield'
+          : kind === 'hq'
+          ? /corps|корпус/i.test(en || uk)
+            ? 'corps'
+            : 'army'
+          : classifyUnitEchelon(en || uk);
+      const nameEn = (en || uk || 'Russian Unit').slice(0, 110);
+      const nameZh = translateRuUnitNameZh(nameEn, kind);
+      unitSeq += 1;
+      ruUnits.push({
+        id: `dsm-${kind}-${frameDate}-${unitSeq}`,
+        side: 'RU',
+        kind,
+        echelon,
+        lng,
+        lat,
+        nameEn,
+        nameZh,
+        source: 'DeepStateMap',
+        snapshotDate: frameDate,
+      });
+    }
+  }
+
+  return { ruUnits, arrows };
+}
+
 function classifyDsmFeature(feature, pt, ukrBoundary) {
   const fill = (feature.properties?.fill || '').toLowerCase().trim();
   const name = (feature.properties?.name || '').trim();
 
   if (EXCLUDED_NAME_RE.test(name)) return null;
-  if (fill === '#ff5252') return null; // Non-Ukraine geopolitical overlays in DSM
+  if (fill === '#ff5252') return null;
   if (!inTheater(pt)) return null;
 
-  // Pre-2022 territories (2014 Crimea + Tuzla + Donbas ORDLO/CADR/CALR)
   if (fill === '#880e4f' || fill === '#000000' || PRE2022_NAME_RE.test(name)) {
     if (EXCLUDED_NAME_RE.test(name)) return null;
-    // On 2022-04-03 Transnistria was #880e4f; double check lon > 30.8
     if (pt[0] < 31.5 && pt[1] > 46.2 && pt[1] < 48.2) return null;
     return 'pre2022';
   }
 
-  // Occupied post-2022-02-24
   if (fill === '#a52714' || /occupied|окуповано/i.test(name)) {
-    // Only count polygons in Ukraine theater (lon < 40.5)
     if (pt[0] > 40.4) return null;
     return 'occupied';
   }
 
-  // Contested / gray zone
   if (fill === '#bcaaa4' || fill === '#bdbdbd' || /unknown|під питанням|невідомий/i.test(name)) {
     return 'contested';
   }
 
-  // Liberated or Cross-border (Kursk)
   if (
     fill === '#0f9d58' ||
     fill === '#0288d1' ||
     fill === '#01579b' ||
     /liberated|звільнено|dismissed|орки відсутні|дорога/i.test(name)
   ) {
-    // Check if centroid is outside Ukraine (in Russia — e.g. Kursk Oblast cross-border salient)
     const isInsideUkraine = ukrBoundary ? booleanPointInPolygon(pt, ukrBoundary) : pt[1] < 51.1;
     if (!isInsideUkraine && pt[0] >= 33.8 && pt[1] >= 50.8) {
       return 'crossBorder';
@@ -221,7 +449,6 @@ function simplifyAndCleanPolygon(polyGeom, tolerance) {
     const cleaned = cleanCoords(feat);
     const simp = simplify(cleaned, { tolerance, highQuality: false, mutate: false });
     const trunc = truncate(simp, { precision: 4, coordinates: 2, mutate: false });
-    // Ensure valid polygon rings (>= 4 coords)
     if (trunc.geometry.type === 'Polygon') {
       const validRings = trunc.geometry.coordinates.filter((r) => r.length >= 4);
       if (validRings.length === 0) return null;
@@ -233,7 +460,33 @@ function simplifyAndCleanPolygon(polyGeom, tolerance) {
   }
 }
 
-function processDsmRawGeoJson(rawFc, ukrBoundary, options = {}) {
+function parseLibDateFromText(name, desc) {
+  const text = `${name || ''} ${desc || ''}`;
+  const full = text.match(/(\d{1,2})\.(\d{2})\.(202\d)/);
+  if (full) {
+    return `${full[3]}-${full[2]}-${full[1].padStart(2, '0')}`;
+  }
+  const short = text.match(/(\d{1,2})\.(0[3-9]|1[0-2])/);
+  if (short && /звільнено|liberated/i.test(text)) {
+    return `2022-${short[2]}-${short[1].padStart(2, '0')}`;
+  }
+  return null;
+}
+
+function translateZoneNameZh(zone, rawNameEn) {
+  const s = (rawNameEn || '').toLowerCase();
+  if (s.includes('crimea') || s.includes('крим')) return '克里米亚（2014既控）';
+  if (s.includes('ordlo') || s.includes('cadr') || s.includes('calr') || s.includes('ордло')) return '顿巴斯既控区（2014）';
+  if (s.includes('snake island') || s.includes('зміїний')) return '蛇岛（已收复）';
+  if (zone === 'pre2022') return '2014 战前既控区';
+  if (zone === 'occupied') return '俄军控制区';
+  if (zone === 'liberated') return '乌军收复区';
+  if (zone === 'contested') return '交火争议区';
+  if (zone === 'crossBorder') return '库尔斯克跨境控制区';
+  return '态势区域';
+}
+
+export function processDsmRawGeoJson(rawFc, ukrBoundary, options = {}) {
   const tolerance = options.tolerance ?? 0.0045;
   const minAreaKm2 = options.minAreaKm2 ?? 0.5;
   const grouped = {
@@ -247,6 +500,11 @@ function processDsmRawGeoJson(rawFc, ukrBoundary, options = {}) {
   for (const f of rawFc.features || []) {
     const polys = extractPolygons(f.geometry);
     if (polys.length === 0) continue;
+
+    const { en: nameEn, uk: nameUk } = splitDsmBilingual(f.properties?.name || '');
+    const desc = cleanDsmDescription(f.properties?.description || '');
+    const rawLabel = (nameEn || nameUk || '').slice(0, 96);
+    const libDate = parseLibDateFromText(f.properties?.name || '', desc);
 
     for (const poly of polys) {
       let pt;
@@ -270,7 +528,10 @@ function processDsmRawGeoJson(rawFc, ukrBoundary, options = {}) {
         properties: {
           zone,
           km2: Math.round(km2 * 10) / 10,
-          rawName: (f.properties?.name || '').split('///')[0].trim().slice(0, 48),
+          name: rawLabel || translateZoneNameZh(zone, ''),
+          nameZh: translateZoneNameZh(zone, rawLabel),
+          libDate: libDate || undefined,
+          description: desc || undefined,
         },
         geometry: simplified,
       });
@@ -280,6 +541,10 @@ function processDsmRawGeoJson(rawFc, ukrBoundary, options = {}) {
   return buildSnapshotFromGrouped(grouped);
 }
 
+/**
+ * Preserve individual control-zone polygons with attributes ({ id, zone, name, nameZh, libDate, description, km2 }),
+ * merging only tiny unnamed slivers (< 2.5 km² without combat descriptions) per zone to control file size.
+ */
 function buildSnapshotFromGrouped(grouped) {
   const stats = {
     pre2022Km2: 0,
@@ -290,31 +555,69 @@ function buildSnapshotFromGrouped(grouped) {
   };
 
   const outFeatures = [];
+  let featureIdx = 0;
+
   for (const zone of ['pre2022', 'occupied', 'liberated', 'contested', 'crossBorder']) {
     const list = grouped[zone] || [];
     let zoneSum = 0;
-    const multiCoords = [];
+    const sliverCoords = [];
+    let sliverKm2 = 0;
+
     for (const feat of list) {
       const km2 = area(feat) / 1e6;
       if (!Number.isFinite(km2) || km2 <= 0) continue;
       zoneSum += km2;
-      if (feat.geometry.type === 'Polygon') {
-        multiCoords.push(feat.geometry.coordinates);
-      } else if (feat.geometry.type === 'MultiPolygon') {
-        multiCoords.push(...feat.geometry.coordinates);
+
+      const hasRichMeta = Boolean(feat.properties?.description || feat.properties?.libDate);
+      const isSignificant = km2 >= 2.5 || hasRichMeta;
+
+      if (isSignificant) {
+        featureIdx += 1;
+        const props = {
+          id: `${zone}-${featureIdx}`,
+          zone,
+          name: feat.properties?.name || feat.properties?.rawName || translateZoneNameZh(zone, ''),
+          nameZh: feat.properties?.nameZh || translateZoneNameZh(zone, feat.properties?.name || ''),
+          km2: Math.round(km2 * 10) / 10,
+        };
+        if (feat.properties?.libDate) props.libDate = feat.properties.libDate;
+        if (feat.properties?.description) props.description = feat.properties.description;
+        outFeatures.push({
+          type: 'Feature',
+          id: featureIdx,
+          properties: props,
+          geometry: feat.geometry,
+        });
+      } else {
+        sliverKm2 += km2;
+        if (feat.geometry.type === 'Polygon') {
+          sliverCoords.push(feat.geometry.coordinates);
+        } else if (feat.geometry.type === 'MultiPolygon') {
+          sliverCoords.push(...feat.geometry.coordinates);
+        }
       }
     }
-    stats[`${zone}Km2`] = Math.round(zoneSum);
-    if (multiCoords.length > 0) {
+
+    if (sliverCoords.length > 0) {
+      featureIdx += 1;
       outFeatures.push({
         type: 'Feature',
-        properties: { zone },
+        id: featureIdx,
+        properties: {
+          id: `${zone}-slivers-${featureIdx}`,
+          zone,
+          name: translateZoneNameZh(zone, ''),
+          nameZh: translateZoneNameZh(zone, ''),
+          km2: Math.round(sliverKm2 * 10) / 10,
+        },
         geometry:
-          multiCoords.length === 1
-            ? { type: 'Polygon', coordinates: multiCoords[0] }
-            : { type: 'MultiPolygon', coordinates: multiCoords },
+          sliverCoords.length === 1
+            ? { type: 'Polygon', coordinates: sliverCoords[0] }
+            : { type: 'MultiPolygon', coordinates: sliverCoords },
       });
     }
+
+    stats[`${zone}Km2`] = Math.round(zoneSum);
   }
 
   const totalRuKm2 = stats.pre2022Km2 + stats.occupiedKm2;
@@ -330,26 +633,14 @@ function buildSnapshotFromGrouped(grouped) {
   };
 }
 
-/**
- * Parses a liberation date like "25.03", "31.03-02.04", "01.04" from DeepStateMap's
- * 2022-04-03 northern liberated polygon labels. Returns ISO date or null.
- */
 function parseMarchApril2022Date(name) {
   if (!name) return null;
-  // Look for latest DD.MM in string
   const matches = [...name.matchAll(/(\d{1,2})\.(0[34])/g)];
   if (matches.length === 0) return null;
   const last = matches[matches.length - 1];
-  const day = last[1].padStart(2, '0');
-  const month = last[2];
-  return `2022-${month}-${day}`;
+  return `2022-${last[2]}-${last[1].padStart(2, '0')}`;
 }
 
-/**
- * Reconstructs early invasion frames (2022-02-24 ~ 2022-03-31) strictly from
- * DeepStateMap's earliest archived polygons (2022-04-03), where northern Kyiv,
- * Chernihiv, Sumy, and Mykolaiv zones carry explicit March/April liberation dates.
- */
 function buildEarly2022Snapshots(earliestRawFc, ukrBoundary) {
   const pre2022Polys = [];
   const apr03Occupied = [];
@@ -358,6 +649,8 @@ function buildEarly2022Snapshots(earliestRawFc, ukrBoundary) {
 
   for (const f of earliestRawFc.features || []) {
     const polys = extractPolygons(f.geometry);
+    const { en: nameEn, uk: nameUk } = splitDsmBilingual(f.properties?.name || '');
+    const desc = cleanDsmDescription(f.properties?.description || '');
     for (const poly of polys) {
       let pt;
       try {
@@ -372,13 +665,15 @@ function buildEarly2022Snapshots(earliestRawFc, ukrBoundary) {
       const simplified = simplifyAndCleanPolygon(poly, 0.0045);
       if (!simplified) continue;
 
-      const rawName = (f.properties?.name || '').trim();
+      const rawName = (nameEn || nameUk || '').trim();
       const item = {
         type: 'Feature',
         properties: {
           zone,
-          rawName,
-          libDate: parseMarchApril2022Date(rawName),
+          name: rawName || translateZoneNameZh(zone, ''),
+          nameZh: translateZoneNameZh(zone, rawName),
+          libDate: parseMarchApril2022Date(f.properties?.name || ''),
+          description: desc || undefined,
           lon: pt[0],
           lat: pt[1],
         },
@@ -391,104 +686,45 @@ function buildEarly2022Snapshots(earliestRawFc, ukrBoundary) {
     }
   }
 
-  // Assign sensible fallback liberation dates to undated northern polygons based on geography
   for (const item of apr03Liberated) {
     if (!item.properties.libDate) {
-      // Northern Kyiv/Chernihiv/Sumy polygons were liberated late March – April 2
       if (item.properties.lat >= 50.0) item.properties.libDate = '2022-04-01';
-      else if (item.properties.lon < 33.0) item.properties.libDate = '2022-03-22'; // Mykolaiv
+      else if (item.properties.lon < 33.0) item.properties.libDate = '2022-03-22';
       else item.properties.libDate = '2022-03-28';
     }
   }
 
-  // Filter helper for progressive March 2022 advance stages
   const earlyDates = [
-    {
-      date: '2022-02-24',
-      note: '全面开战首日基准（2014既控克里米亚与顿巴斯基准态）',
-      mode: 'baseline',
-    },
-    {
-      date: '2022-03-03',
-      note: '北线抵近基辅郊外、南线攻占赫尔松与梅利托波尔（早期态势复原）',
-      mode: 'week1',
-    },
-    {
-      date: '2022-03-10',
-      note: '基辅西北伊尔平—布恰僵持、马里乌波尔合围（早期态势复原）',
-      mode: 'week2',
-    },
-    {
-      date: '2022-03-17',
-      note: '俄军多路推进接近最大控制范围峰值（早期态势复原）',
-      mode: 'peak',
-    },
-    {
-      date: '2022-03-24',
-      note: '乌军在基辅以东与尼古拉耶夫方向展开反击（早期态势复原）',
-      mode: 'rollback',
-    },
-    {
-      date: '2022-03-31',
-      note: '俄军宣布从基辅与切尔尼戈夫方向撤离（早期态势复原）',
-      mode: 'rollback',
-    },
+    { date: '2022-02-24', note: '全面开战首日基准（2014既控克里米亚与顿巴斯基准态）', mode: 'baseline' },
+    { date: '2022-03-03', note: '北线抵近基辅郊外、南线攻占赫尔松与梅利托波尔（早期态势复原）', mode: 'week1' },
+    { date: '2022-03-10', note: '基辅西北伊尔平—布恰僵持、马里乌波尔合围（早期态势复原）', mode: 'week2' },
+    { date: '2022-03-17', note: '俄军多路推进接近最大控制范围峰值（早期态势复原）', mode: 'peak' },
+    { date: '2022-03-24', note: '乌军在基辅以东与尼古拉耶夫方向展开反击（早期态势复原）', mode: 'rollback' },
+    { date: '2022-03-31', note: '俄军宣布从基辅与切尔尼戈夫方向撤离（早期态势复原）', mode: 'rollback' },
   ];
 
   const results = [];
   for (const frame of earlyDates) {
-    const grouped = {
-      pre2022: [...pre2022Polys],
-      occupied: [],
-      liberated: [],
-      contested: [],
-      crossBorder: [],
-    };
+    const grouped = { pre2022: [...pre2022Polys], occupied: [], liberated: [], contested: [], crossBorder: [] };
 
-    if (frame.mode === 'baseline') {
-      // Only pre-2022 territories at dawn of 2022-02-24
-    } else if (frame.mode === 'week1') {
-      // Southern blitz (Kherson/Zaporizhzhia) + initial northern thrust (lat > 50.6 or south lat < 47.7)
+    if (frame.mode === 'week1') {
       for (const p of apr03Occupied) {
-        if (p.properties.lat < 47.6 || p.properties.lon > 37.8 || p.properties.lat > 50.2) {
-          grouped.occupied.push(p);
-        }
+        if (p.properties.lat < 47.6 || p.properties.lon > 37.8 || p.properties.lat > 50.2) grouped.occupied.push(p);
       }
       for (const p of apr03Liberated) {
-        if (p.properties.lat > 50.65 || p.properties.lat < 47.3) {
-          grouped.occupied.push(p);
-        }
+        if (p.properties.lat > 50.65 || p.properties.lat < 47.3) grouped.occupied.push(p);
       }
     } else if (frame.mode === 'week2') {
-      // Almost all southern/eastern + most northern polygons
       grouped.occupied.push(...apr03Occupied);
       for (const p of apr03Liberated) {
-        if (p.properties.libDate > '2022-03-16') {
-          grouped.occupied.push(p);
-        } else {
-          grouped.contested.push(p);
-        }
+        if (p.properties.libDate > '2022-03-16') grouped.occupied.push(p);
+        else grouped.contested.push(p);
       }
-    } else if (frame.mode === 'peak') {
-      // Maximum extent: all Apr-03 occupied + all northern/southern liberated polygons not yet freed
+    } else if (frame.mode === 'peak' || frame.mode === 'rollback') {
       grouped.occupied.push(...apr03Occupied);
       for (const p of apr03Liberated) {
-        if (p.properties.libDate > frame.date) {
-          grouped.occupied.push(p);
-        } else {
-          grouped.liberated.push(p);
-        }
-      }
-      grouped.contested.push(...apr03Contested);
-    } else {
-      // Progressive northern withdrawal matching DeepStateMap's own DD.MM liberation tags
-      grouped.occupied.push(...apr03Occupied);
-      for (const p of apr03Liberated) {
-        if (p.properties.libDate > frame.date) {
-          grouped.occupied.push(p);
-        } else {
-          grouped.liberated.push(p);
-        }
+        if (p.properties.libDate > frame.date) grouped.occupied.push(p);
+        else grouped.liberated.push(p);
       }
       grouped.contested.push(...apr03Contested);
     }
@@ -500,6 +736,7 @@ function buildEarly2022Snapshots(earliestRawFc, ukrBoundary) {
       dsmId: null,
       note: frame.note,
       ...built,
+      tactical: { ruUnits: [], arrows: [] },
     });
   }
 
@@ -507,7 +744,6 @@ function buildEarly2022Snapshots(earliestRawFc, ukrBoundary) {
 }
 
 function selectCatalogSnapshots(catalog) {
-  // Group by date, picking the latest snapshot of each day
   const byDate = new Map();
   for (const item of catalog) {
     if (!item?.id) continue;
@@ -521,12 +757,8 @@ function selectCatalogSnapshots(catalog) {
   const allDates = [...byDate.keys()].sort();
   if (allDates.length === 0) throw new Error('DeepStateMap history catalog returned 0 dates');
 
-  const selectedDates = new Set();
-  // Always include earliest and latest
-  selectedDates.add(allDates[0]);
-  selectedDates.add(allDates[allDates.length - 1]);
+  const selectedDates = new Set([allDates[0], allDates[allDates.length - 1]]);
 
-  // Weekly cadence
   let lastPicked = allDates[0];
   for (const d of allDates) {
     if (daysBetween(lastPicked, d) >= WEEKLY_STEP_DAYS) {
@@ -535,7 +767,6 @@ function selectCatalogSnapshots(catalog) {
     }
   }
 
-  // Nearest available date for each major battle pivot date
   for (const pivot of PIVOT_DATES) {
     let best = null;
     let bestDiff = Infinity;
@@ -546,15 +777,13 @@ function selectCatalogSnapshots(catalog) {
         best = d;
       }
     }
-    if (best && bestDiff <= 4) {
-      selectedDates.add(best);
-    }
+    if (best && bestDiff <= 4) selectedDates.add(best);
   }
 
   return [...selectedDates].sort().map((d) => byDate.get(d));
 }
 
-function validateBundle(manifest, yearChunks) {
+export function validateBundle(manifest, yearChunks, tacticalChunks = {}, geoChecks = {}) {
   const errors = [];
   if (!manifest.snapshots || manifest.snapshots.length < 100) {
     errors.push(`Too few snapshots: ${manifest.snapshots?.length}`);
@@ -562,7 +791,13 @@ function validateBundle(manifest, yearChunks) {
   if (manifest.dateRange?.start !== '2022-02-24') {
     errors.push(`Start date mismatch: ${manifest.dateRange?.start}`);
   }
+
   let prevDate = '';
+  let totalRuUnits = 0;
+  let totalArrows = 0;
+  let totalOwlSnapshots = 0;
+  let maxPolyPerFrame = 0;
+
   for (const snap of manifest.snapshots) {
     if (snap.date <= prevDate) {
       errors.push(`Non-monotonic date: ${snap.date} after ${prevDate}`);
@@ -574,27 +809,88 @@ function validateBundle(manifest, yearChunks) {
       errors.push(`Missing/invalid FeatureCollection for ${snap.date}`);
       continue;
     }
+    if (fc.features.length > maxPolyPerFrame) maxPolyPerFrame = fc.features.length;
+    for (const feat of fc.features) {
+      if (!feat.properties?.zone || !feat.properties?.id) {
+        errors.push(`Polygon missing zone/id on ${snap.date}`);
+        break;
+      }
+    }
     if (snap.stats.totalRuKm2 < 35000 || snap.stats.totalRuKm2 > 220000) {
       errors.push(`Implausible totalRuKm2 (${snap.stats.totalRuKm2}) on ${snap.date}`);
     }
+
+    const tacFrame = tacticalChunks[yr]?.frames?.[snap.date];
+    if (!tacFrame) {
+      errors.push(`Missing tactical frame for ${snap.date}`);
+    } else {
+      totalRuUnits += (tacFrame.ruUnits || []).length;
+      totalArrows += (tacFrame.arrows || []).length;
+      for (const arr of tacFrame.arrows || []) {
+        if (typeof arr.bearing !== 'number' || arr.bearing < 0 || arr.bearing >= 360) {
+          errors.push(`Invalid arrow bearing (${arr.bearing}) on ${snap.date}`);
+          break;
+        }
+      }
+    }
   }
+
+  if (maxPolyPerFrame <= 5) {
+    errors.push(`Expected preserved individual polygons (>5 per frame), got max ${maxPolyPerFrame}`);
+  }
+  if (totalRuUnits < 20000) {
+    errors.push(`Too few DeepStateMap tactical RU units extracted: ${totalRuUnits}`);
+  }
+  if (totalArrows < 3000) {
+    errors.push(`Too few DeepStateMap 16-bearing arrows extracted: ${totalArrows}`);
+  }
+
+  for (const yr of manifest.years) {
+    const snaps = tacticalChunks[yr]?.owlSnapshots || {};
+    totalOwlSnapshots += Object.keys(snaps).length;
+  }
+  if (totalOwlSnapshots < 1) {
+    errors.push('No Project Owl Ukrainian unit snapshots bundled in tactical-*.json');
+  }
+
+  // Basemap hygiene assertions
+  if (geoChecks.countriesFc) {
+    const badUsa = (geoChecks.countriesFc.features || []).find(
+      (f) => f.properties?.iso === 'USA' || /United States/i.test(f.properties?.nameEn || '')
+    );
+    if (badUsa) {
+      errors.push('Dirty data detected: countries.geojson contains United States of America (USA)');
+    }
+  }
+  if (geoChecks.waterbodiesFc && (geoChecks.waterbodiesFc.features || []).length < 4) {
+    errors.push('waterbodies.geojson has too few reservoir/lake features');
+  }
+
   if (errors.length > 0) {
-    throw new Error(`Validation failed (${errors.length} issues):\n  - ${errors.slice(0, 10).join('\n  - ')}`);
+    throw new Error(`Validation failed (${errors.length} issues):\n  - ${errors.slice(0, 12).join('\n  - ')}`);
   }
+
+  return { totalRuUnits, totalArrows, totalOwlSnapshots, maxPolyPerFrame };
 }
 
 async function runCheckOnly() {
   const manifestPath = path.join(DATA_DIR, 'manifest.json');
   const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
   const yearChunks = {};
+  const tacticalChunks = {};
   for (const yr of manifest.years) {
     yearChunks[yr] = JSON.parse(
       await fs.readFile(path.join(DATA_DIR, `snapshots-${yr}.json`), 'utf8')
     );
+    tacticalChunks[yr] = JSON.parse(
+      await fs.readFile(path.join(DATA_DIR, `tactical-${yr}.json`), 'utf8')
+    );
   }
-  validateBundle(manifest, yearChunks);
+  const countriesFc = JSON.parse(await fs.readFile(path.join(GEO_DIR, 'countries.geojson'), 'utf8'));
+  const waterbodiesFc = JSON.parse(await fs.readFile(path.join(GEO_DIR, 'waterbodies.geojson'), 'utf8'));
+  const summary = validateBundle(manifest, yearChunks, tacticalChunks, { countriesFc, waterbodiesFc });
   console.log(
-    `[sync] Validation OK: ${manifest.snapshots.length} snapshots (${manifest.dateRange.start} -> ${manifest.dateRange.end})`
+    `[sync] Validation OK: ${manifest.snapshots.length} snapshots (${manifest.dateRange.start} -> ${manifest.dateRange.end}) | maxPolys/frame=${summary.maxPolyPerFrame} | ruUnits=${summary.totalRuUnits} | arrows=${summary.totalArrows} | owlSnapshots=${summary.totalOwlSnapshots} | countriesUSA=0 | waterbodies=${waterbodiesFc.features.length}`
   );
 }
 
@@ -607,7 +903,7 @@ async function runPool(items, concurrency, worker) {
       const idx = cursor++;
       results[idx] = await worker(items[idx], idx);
       completed++;
-      if (completed % 25 === 0 || completed === items.length) {
+      if (completed % 30 === 0 || completed === items.length) {
         console.log(`[sync] fetched/processed ${completed}/${items.length} snapshots...`);
       }
     }
@@ -625,13 +921,25 @@ async function main() {
 
   console.log('[sync] Loading local Ukraine boundary for cross-border Kursk classification...');
   const countriesPath = path.join(GEO_DIR, 'countries.geojson');
+  let countriesFc = null;
   let ukrBoundary = null;
   try {
-    const countriesFc = JSON.parse(await fs.readFile(countriesPath, 'utf8'));
+    countriesFc = JSON.parse(await fs.readFile(countriesPath, 'utf8'));
     ukrBoundary = loadUkraineBoundaryFeature(countriesFc);
   } catch {
-    console.warn('[sync] countries.geojson not found; run npm run sync:basemap first for exact boundary checks.');
+    console.warn('[sync] countries.geojson not found; run npm run sync:basemap first.');
   }
+
+  // Sync Project Owl Ukrainian unit positions (fault-tolerant)
+  let owlResult = { snapshotsByDate: {}, snapshotCount: 0, fetchedCount: 0, cachedCount: 0, warnings: [] };
+  if (!args.has('--skip-owl')) {
+    try {
+      owlResult = await syncOwlUnits({ rootDir: ROOT });
+    } catch (err) {
+      console.warn(`[sync] Project Owl sync warning (continuing with DeepStateMap): ${err?.message || err}`);
+    }
+  }
+  const owlDates = Object.keys(owlResult.snapshotsByDate).sort();
 
   console.log('[sync] Fetching DeepStateMap Public History catalog...');
   const catalog = await fetchJson(DSM_HISTORY_URL);
@@ -644,36 +952,39 @@ async function main() {
     `[sync] Catalog has ${catalog.length} raw entries -> selected ${targets.length} weekly+pivot snapshots (${targets[0].date} .. ${targets[targets.length - 1].date})`
   );
 
-  // Fetch earliest snapshot first for early-2022 reconstruction
   const earliestRaw = await getSnapshotGeoJson(targets[0].id);
   const earlySnapshots = buildEarly2022Snapshots(earliestRaw, ukrBoundary);
 
-  // Fetch & process all selected DeepStateMap snapshots with bounded concurrency
   const dsmSnapshots = await runPool(targets, CONCURRENCY, async (target) => {
     const raw = await getSnapshotGeoJson(target.id);
     const processed = processDsmRawGeoJson(raw, ukrBoundary);
+    const tactical = extractDsmTacticalPoints(raw, target.date);
     return {
       date: target.date,
       source: 'DeepStateMap Public History API',
       dsmId: target.id,
       note: null,
       ...processed,
+      tactical,
     };
   });
 
-  // Merge early + DSM snapshots, deduplicating by date
   const allSnapshots = [...earlySnapshots, ...dsmSnapshots].sort((a, b) =>
     a.date.localeCompare(b.date)
   );
 
-  // Compute deltas (vs 2022-02-24 baseline and vs ~30 days prior)
   const startRuKm2 = allSnapshots[0].stats.totalRuKm2;
   const manifestSnapshots = [];
   const yearChunks = {};
+  const tacticalChunks = {};
+
+  let totalRuEnemy = 0;
+  let totalRuHq = 0;
+  let totalRuAirport = 0;
+  let totalArrows = 0;
 
   for (let i = 0; i < allSnapshots.length; i++) {
     const cur = allSnapshots[i];
-    // Find snapshot closest to 30 days earlier
     let prevMonthIdx = 0;
     let bestMonthDiff = Infinity;
     for (let j = i - 1; j >= 0; j--) {
@@ -685,13 +996,36 @@ async function main() {
     }
     const prevMonthRuKm2 = i === 0 ? cur.stats.totalRuKm2 : allSnapshots[prevMonthIdx].stats.totalRuKm2;
     const prevMonthDate = i === 0 ? cur.date : allSnapshots[prevMonthIdx].date;
-
     const deltaFromStartKm2 = cur.stats.totalRuKm2 - startRuKm2;
     const deltaFromPrevMonthKm2 = cur.stats.totalRuKm2 - prevMonthRuKm2;
 
     const yr = cur.date.slice(0, 4);
     if (!yearChunks[yr]) yearChunks[yr] = {};
     yearChunks[yr][cur.date] = cur.fc;
+
+    if (!tacticalChunks[yr]) {
+      tacticalChunks[yr] = { year: yr, owlSnapshots: {}, frames: {} };
+    }
+
+    const owlDate = findNearestOwlDate(cur.date, owlDates);
+    if (owlDate && owlResult.snapshotsByDate[owlDate] && !tacticalChunks[yr].owlSnapshots[owlDate]) {
+      tacticalChunks[yr].owlSnapshots[owlDate] = owlResult.snapshotsByDate[owlDate];
+    }
+
+    const ruUnits = cur.tactical?.ruUnits || [];
+    const arrows = cur.tactical?.arrows || [];
+    for (const u of ruUnits) {
+      if (u.kind === 'hq') totalRuHq += 1;
+      else if (u.kind === 'airport') totalRuAirport += 1;
+      else totalRuEnemy += 1;
+    }
+    totalArrows += arrows.length;
+
+    tacticalChunks[yr].frames[cur.date] = {
+      owlDate: owlDate || null,
+      ruUnits,
+      arrows,
+    };
 
     manifestSnapshots.push({
       date: cur.date,
@@ -709,8 +1043,11 @@ async function main() {
   }
 
   const years = Object.keys(yearChunks).sort();
+  const latestOwlDate = owlDates[owlDates.length - 1] || null;
+  const latestOwlUnitsCount = latestOwlDate ? owlResult.snapshotsByDate[latestOwlDate].length : 0;
+
   const manifest = {
-    schemaVersion: '1.0.0',
+    schemaVersion: '2.0.0',
     generatedAt: new Date().toISOString(),
     ukraine1991AreaKm2: UKRAINE_1991_AREA_KM2,
     dateRange: {
@@ -719,54 +1056,99 @@ async function main() {
     },
     snapshotCount: manifestSnapshots.length,
     years,
+    tacticalSummary: {
+      totalRuEnemyUnits: totalRuEnemy,
+      totalRuHeadquarters: totalRuHq,
+      totalRuAirfields: totalRuAirport,
+      totalAttackArrows: totalArrows,
+      owlSnapshotCount: owlDates.length,
+      owlDateRange: owlDates.length > 0 ? { start: owlDates[0], end: latestOwlDate } : null,
+      latestOwlUaUnits: latestOwlUnitsCount,
+    },
     sources: [
       {
         name: 'DeepStateMap.Live Public History API',
         url: 'https://deepstatemap.live/api/history/public',
         coverage: `${targets[0].date} ~ ${targets[targets.length - 1].date}`,
-        role: '主战线历史多边形（按周抽样 + 重大战役节点）',
+        role: '主战线独立多边形（保留区名与战报描述）+ 逐帧俄军师/旅/团番号、集团军司令部、军用机场及 16 方位进攻方向箭头',
+      },
+      {
+        name: 'Project Owl (owlmaps/UAControlMapBackups)',
+        url: 'https://github.com/owlmaps/UAControlMapBackups',
+        coverage: owlDates.length > 0 ? `${owlDates[0]} ~ ${latestOwlDate}` : '2022-12 ~ 最新',
+        role: '开源乌军旅/团级防区点位（按月及重大战役日提取并就近对齐时间轴，存在数日跨源对齐误差，2022-12 前无归档）',
       },
       {
         name: 'DeepStateMap 2022-04-03 Archive + ISW Operational Assessments',
         url: 'https://www.understandingwar.org/',
         coverage: '2022-02-24 ~ 2022-03-31',
-        role: '开战前五周北线推进与撤离早期态势复原（基于 DeepStateMap 2022-04-03 带日期标注的 41 个收复多边形与 2014 既控基准）',
+        role: '开战前五周北线推进与撤离早期态势复原',
+      },
+      {
+        name: 'OpenFreeMap (Liberty Vector Tiles)',
+        url: 'https://openfreemap.org/',
+        coverage: '在线默认浅色矢量底图（经本地磁盘缓存代理加速）',
+        role: '无极缩放矢量道路、村庄、森林与水系底图（断网无缝回退离线矢量）',
       },
       {
         name: 'Natural Earth (10m/50m) & geoBoundaries UKR ADM1',
         url: 'https://www.naturalearthdata.com/',
-        coverage: '离线矢量底图与水系/铁路/州界参考层',
+        coverage: '离线矢量底图（国界/27州界/水系/第聂伯河水库/铁路）',
         role: 'Public Domain / ODbL 1.0 离线基础地理数据',
       },
     ],
     methodology:
-      '所有控制区面积均以 Turf 球面测地面积算法（@turf/area，基于 WGS84 经纬度坐标与球面半径模型）按乌克兰 1991 年国际公认边界总面积 603,550 km² 口径计算。统计口径区分 2014 年战前既控区（克里米亚及顿巴斯既控区）与 2022-02-24 后新增占领区；非乌克兰境外无关多边形已严格过滤；库尔斯克跨境态势区按乌俄国界独立归类，不计入乌克兰本土占领面积。',
+      '所有控制区面积均以 Turf 球面测地面积算法（@turf/area，基于 WGS84 经纬度坐标与球面半径模型）按乌克兰 1991 年国际公认边界总面积 603,550 km² 口径计算。统计口径区分 2014 年战前既控区（克里米亚及顿巴斯既控区）与 2022-02-24 后新增占领区；非乌克兰境外无关多边形已严格过滤；库尔斯克跨境态势区按乌俄国界独立归类并在双日净变化对比中完整核算。',
     disclaimer:
-      '本沙盘仅基于公开 OSINT 开源情报历史数据用于客观态势复盘、地理可视化与历史研究，不代表任何政治立场；战区控制线受开源信息滞后与交火灰区影响，面积数据存在约 ±0.5% ~ 1% 的几何简化与口径误差。',
+      '本沙盘仅基于公开 OSINT 开源情报历史数据用于客观态势复盘、地理可视化与历史研究，不代表任何政治立场；俄军部队/司令部/机场与进攻箭头源自 DeepStateMap 逐帧公开数据，乌军旅级点位源自 Project Owl 开源归档并按最近可用日期对齐（跨源存在约数日至两周时间对齐误差，2022-12 前无乌军开源点位归档），战线面积存在约 ±0.5% ~ 1% 几何简化误差。',
     snapshots: manifestSnapshots,
   };
 
-  validateBundle(manifest, yearChunks);
+  let waterbodiesFc = null;
+  try {
+    waterbodiesFc = JSON.parse(await fs.readFile(path.join(GEO_DIR, 'waterbodies.geojson'), 'utf8'));
+  } catch {
+    waterbodiesFc = null;
+  }
+
+  validateBundle(manifest, yearChunks, tacticalChunks, { countriesFc, waterbodiesFc });
 
   await fs.mkdir(DATA_DIR, { recursive: true });
 
   let anyChunkChanged = false;
   for (const yr of years) {
-    const outPath = path.join(DATA_DIR, `snapshots-${yr}.json`);
-    const nextChunkJson = JSON.stringify(yearChunks[yr]);
-    let prevChunkJson = null;
+    const snapOutPath = path.join(DATA_DIR, `snapshots-${yr}.json`);
+    const nextSnapJson = JSON.stringify(yearChunks[yr]);
+    let prevSnapJson = null;
     try {
-      prevChunkJson = await fs.readFile(outPath, 'utf8');
+      prevSnapJson = await fs.readFile(snapOutPath, 'utf8');
     } catch {
-      prevChunkJson = null;
+      prevSnapJson = null;
     }
-    if (prevChunkJson !== nextChunkJson) {
-      await fs.writeFile(outPath, nextChunkJson);
+    if (prevSnapJson !== nextSnapJson) {
+      await fs.writeFile(snapOutPath, nextSnapJson);
       anyChunkChanged = true;
     }
-    const stat = await fs.stat(outPath);
+    const snapStat = await fs.stat(snapOutPath);
     console.log(
-      `[sync] ${prevChunkJson === nextChunkJson ? 'Unchanged' : 'Wrote'} public/data/snapshots-${yr}.json (${(stat.size / 1024).toFixed(1)} KB, ${Object.keys(yearChunks[yr]).length} frames)`
+      `[sync] ${prevSnapJson === nextSnapJson ? 'Unchanged' : 'Wrote'} snapshots-${yr}.json (${(snapStat.size / 1024).toFixed(1)} KB, ${Object.keys(yearChunks[yr]).length} frames)`
+    );
+
+    const tacOutPath = path.join(DATA_DIR, `tactical-${yr}.json`);
+    const nextTacJson = JSON.stringify(tacticalChunks[yr]);
+    let prevTacJson = null;
+    try {
+      prevTacJson = await fs.readFile(tacOutPath, 'utf8');
+    } catch {
+      prevTacJson = null;
+    }
+    if (prevTacJson !== nextTacJson) {
+      await fs.writeFile(tacOutPath, nextTacJson);
+      anyChunkChanged = true;
+    }
+    const tacStat = await fs.stat(tacOutPath);
+    console.log(
+      `[sync] ${prevTacJson === nextTacJson ? 'Unchanged' : 'Wrote'} tactical-${yr}.json (${(tacStat.size / 1024).toFixed(1)} KB, owlSnaps=${Object.keys(tacticalChunks[yr].owlSnapshots).length})`
     );
   }
 
@@ -787,17 +1169,21 @@ async function main() {
 
   if (preserveGeneratedAt) {
     manifest.generatedAt = preserveGeneratedAt;
-    console.log('[sync] No frontline data changes detected; kept public/data/manifest.json unchanged.');
+    console.log('[sync] No frontline/tactical changes detected; kept public/data/manifest.json unchanged.');
   } else {
     await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2));
   }
 
+  const latestSnap = manifestSnapshots[manifestSnapshots.length - 1];
   console.log(
-    `[sync] SUCCESS: ${manifest.snapshotCount} snapshots (${manifest.dateRange.start} -> ${manifest.dateRange.end}). Latest RU control: ${manifestSnapshots[manifestSnapshots.length - 1].stats.totalRuKm2.toLocaleString()} km² (${manifestSnapshots[manifestSnapshots.length - 1].stats.pctOfUkraine}%)`
+    `[sync] SUCCESS v2.0: ${manifest.snapshotCount} snapshots (${manifest.dateRange.start} -> ${manifest.dateRange.end}). RU control: ${latestSnap.stats.totalRuKm2.toLocaleString()} km² (${latestSnap.stats.pctOfUkraine}%). Tactical: ${totalRuEnemy} RU units, ${totalRuHq} HQs, ${totalRuAirport} airfields, ${totalArrows} arrows, ${owlDates.length} Owl UA snapshots.`
   );
 }
 
-main().catch((err) => {
-  console.error('[sync] FATAL:', err.message);
-  process.exit(1);
-});
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  main().catch((err) => {
+    console.error('[sync] FATAL:', err?.message || err);
+    process.exit(1);
+  });
+}

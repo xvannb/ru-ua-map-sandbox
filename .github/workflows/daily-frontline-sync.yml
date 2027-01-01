@@ -1,0 +1,65 @@
+name: Daily Frontline & Tactical Sync
+
+on:
+  schedule:
+    # 01:00 UTC daily = 09:00 Beijing Time (UTC+8)
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-frontline-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-frontline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync DeepStateMap frontline + tactical assets + Project Owl UA units
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-frontline.mjs
+
+      - name: Validate offline data bundle integrity
+        run: node scripts/sync-frontline.mjs --check
+
+      - name: Commit and push if public/data changed
+        run: |
+          if [ -z "$(git status --porcelain -- public/data/)" ]; then
+            echo "STATUS=UP_TO_DATE | No changes under public/data/, skipping commit."
+            exit 0
+          fi
+
+          LATEST_DATE=$(node -e "const m=require('./public/data/manifest.json'); console.log(m.dateRange.end);")
+          SNAP_COUNT=$(node -e "const m=require('./public/data/manifest.json'); console.log(m.snapshotCount);")
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- public/data/
+
+          if git diff --cached --quiet -- public/data/; then
+            echo "STATUS=UP_TO_DATE | Nothing staged under public/data/."
+            exit 0
+          fi
+
+          git commit --only -m "chore(data): daily frontline sync (${LATEST_DATE})" -- public/data/
+          git push origin HEAD:main
+          echo "STATUS=UPDATED | latestDate=${LATEST_DATE} | snapshots=${SNAP_COUNT} | pushed=true"

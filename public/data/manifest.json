@@ -1,10 +1,10 @@
 {
-  "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-28T08:35:17.393Z",
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2027-01-01T07:06:17.878Z",
   "ukraine1991AreaKm2": 603550,
   "dateRange": {
     "start": "2022-02-24",
-    "end": "2026-12-27"
+    "end": "2026-12-31"
   },
   "snapshotCount": 274,
   "years": [
@@ -14,28 +14,52 @@
     "2025",
     "2026"
   ],
+  "tacticalSummary": {
+    "totalRuEnemyUnits": 48682,
+    "totalRuHeadquarters": 3980,
+    "totalRuAirfields": 13271,
+    "totalAttackArrows": 12139,
+    "owlSnapshotCount": 77,
+    "owlDateRange": {
+      "start": "2022-12-08",
+      "end": "2027-01-01"
+    },
+    "latestOwlUaUnits": 420
+  },
   "sources": [
     {
       "name": "DeepStateMap.Live Public History API",
       "url": "https://deepstatemap.live/api/history/public",
-      "coverage": "2022-04-03 ~ 2026-12-27",
-      "role": "主战线历史多边形（按周抽样 + 重大战役节点）"
+      "coverage": "2022-04-03 ~ 2026-12-31",
+      "role": "主战线独立多边形（保留区名与战报描述）+ 逐帧俄军师/旅/团番号、集团军司令部、军用机场及 16 方位进攻方向箭头"
+    },
+    {
+      "name": "Project Owl (owlmaps/UAControlMapBackups)",
+      "url": "https://github.com/owlmaps/UAControlMapBackups",
+      "coverage": "2022-12-08 ~ 2027-01-01",
+      "role": "开源乌军旅/团级防区点位（按月及重大战役日提取并就近对齐时间轴，存在数日跨源对齐误差，2022-12 前无归档）"
     },
     {
       "name": "DeepStateMap 2022-04-03 Archive + ISW Operational Assessments",
       "url": "https://www.understandingwar.org/",
       "coverage": "2022-02-24 ~ 2022-03-31",
-      "role": "开战前五周北线推进与撤离早期态势复原（基于 DeepStateMap 2022-04-03 带日期标注的 41 个收复多边形与 2014 既控基准）"
+      "role": "开战前五周北线推进与撤离早期态势复原"
+    },
+    {
+      "name": "OpenFreeMap (Liberty Vector Tiles)",
+      "url": "https://openfreemap.org/",
+      "coverage": "在线默认浅色矢量底图（经本地磁盘缓存代理加速）",
+      "role": "无极缩放矢量道路、村庄、森林与水系底图（断网无缝回退离线矢量）"
     },
     {
       "name": "Natural Earth (10m/50m) & geoBoundaries UKR ADM1",
       "url": "https://www.naturalearthdata.com/",
-      "coverage": "离线矢量底图与水系/铁路/州界参考层",
+      "coverage": "离线矢量底图（国界/27州界/水系/第聂伯河水库/铁路）",
       "role": "Public Domain / ODbL 1.0 离线基础地理数据"
     }
   ],
-  "methodology": "所有控制区面积均以 Turf 球面测地面积算法（@turf/area，基于 WGS84 经纬度坐标与球面半径模型）按乌克兰 1991 年国际公认边界总面积 603,550 km² 口径计算。统计口径区分 2014 年战前既控区（克里米亚及顿巴斯既控区）与 2022-02-24 后新增占领区；非乌克兰境外无关多边形已严格过滤；库尔斯克跨境态势区按乌俄国界独立归类，不计入乌克兰本土占领面积。",
-  "disclaimer": "本沙盘仅基于公开 OSINT 开源情报历史数据用于客观态势复盘、地理可视化与历史研究，不代表任何政治立场；战区控制线受开源信息滞后与交火灰区影响，面积数据存在约 ±0.5% ~ 1% 的几何简化与口径误差。",
+  "methodology": "所有控制区面积均以 Turf 球面测地面积算法（@turf/area，基于 WGS84 经纬度坐标与球面半径模型）按乌克兰 1991 年国际公认边界总面积 603,550 km² 口径计算。统计口径区分 2014 年战前既控区（克里米亚及顿巴斯既控区）与 2022-02-24 后新增占领区；非乌克兰境外无关多边形已严格过滤；库尔斯克跨境态势区按乌俄国界独立归类并在双日净变化对比中完整核算。",
+  "disclaimer": "本沙盘仅基于公开 OSINT 开源情报历史数据用于客观态势复盘、地理可视化与历史研究，不代表任何政治立场；俄军部队/司令部/机场与进攻箭头源自 DeepStateMap 逐帧公开数据，乌军旅级点位源自 Project Owl 开源归档并按最近可用日期对齐（跨源存在约数日至两周时间对齐误差，2022-12 前无乌军开源点位归档），战线面积存在约 ±0.5% ~ 1% 几何简化误差。",
   "snapshots": [
     {
       "date": "2022-02-24",
@@ -5225,22 +5249,22 @@
       }
     },
     {
-      "date": "2026-12-27",
+      "date": "2026-12-31",
       "year": "2026",
-      "dsmId": 1798405417,
+      "dsmId": 1798729456,
       "source": "DeepStateMap Public History API",
       "note": null,
       "stats": {
         "pre2022Km2": 43891,
-        "occupiedKm2": 72859,
-        "liberatedKm2": 41445,
-        "contestedKm2": 1679,
+        "occupiedKm2": 72858,
+        "liberatedKm2": 41502,
+        "contestedKm2": 1623,
         "crossBorderKm2": 0,
-        "totalRuKm2": 116750,
+        "totalRuKm2": 116749,
         "pctOfUkraine": 19.34,
-        "deltaFromStartKm2": 73386,
-        "deltaFromPrevMonthKm2": -197,
-        "prevMonthDate": "2026-11-27"
+        "deltaFromStartKm2": 73385,
+        "deltaFromPrevMonthKm2": -44,
+        "prevMonthDate": "2026-12-04"
       }
     }
   ]

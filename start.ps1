@@ -9,13 +9,85 @@ $RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $RootDir
 
 Write-Host '============================================================' -ForegroundColor DarkGray
-Write-Host '  俄乌冲突历史态势地图沙盘 (ru-ua-map-sandbox) 本地启动器' -ForegroundColor Yellow
+Write-Host '  俄乌冲突历史态势地图沙盘 (ru-ua-map-sandbox v2.0) 本地启动器' -ForegroundColor Yellow
 Write-Host '============================================================' -ForegroundColor DarkGray
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
   Write-Host '[错误] 未检测到 Node.js，请先安装 Node.js 18+ 后重试。' -ForegroundColor Red
   exit 1
 }
+
+# Lightweight non-blocking startup sync check (strict <= 7s budget, skips silently offline or when dirty)
+function Invoke-GitWithTimeout([string[]]$GitArgs, [int]$TimeoutMs = 4500) {
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = 'git'
+  $psi.Arguments = ($GitArgs -join ' ')
+  $psi.WorkingDirectory = $RootDir
+  $psi.UseShellExecute = $false
+  $psi.CreateNoWindow = $true
+  $psi.RedirectStandardOutput = $true
+  $psi.RedirectStandardError = $true
+  $proc = New-Object System.Diagnostics.Process
+  $proc.StartInfo = $psi
+  try {
+    [void]$proc.Start()
+    if (-not $proc.WaitForExit($TimeoutMs)) {
+      try { $proc.Kill() } catch {}
+      return @{ Ok = $false; TimedOut = $true; Stdout = '' }
+    }
+    $out = $proc.StandardOutput.ReadToEnd()
+    return @{ Ok = ($proc.ExitCode -eq 0); TimedOut = $false; Stdout = $out.Trim() }
+  } catch {
+    return @{ Ok = $false; TimedOut = $false; Stdout = '' }
+  } finally {
+    $proc.Dispose()
+  }
+}
+
+function Try-FastStartupSync {
+  if (-not (Get-Command git -ErrorAction SilentlyContinue)) { return }
+  if (-not (Test-Path (Join-Path $RootDir '.git'))) { return }
+
+  $statusRes = Invoke-GitWithTimeout @('status', '--porcelain') 1500
+  if (-not $statusRes.Ok -or $statusRes.Stdout.Length -gt 0) {
+    Write-Host '[追更] 本地工作区有未提交改动，跳过启动自动拉取。' -ForegroundColor DarkGray
+    return
+  }
+
+  $fetchRes = Invoke-GitWithTimeout @('fetch', 'origin', 'main', '--quiet') 4000
+  if (-not $fetchRes.Ok) {
+    Write-Host '[追更] 远端探测超时或离线，直接使用本地离线数据启动。' -ForegroundColor DarkGray
+    return
+  }
+
+  $aheadRes = Invoke-GitWithTimeout @('rev-list', '--count', 'HEAD..origin/main') 1500
+  $aheadCount = 0
+  if ($aheadRes.Ok) { [void][int]::TryParse($aheadRes.Stdout, [ref]$aheadCount) }
+
+  if ($aheadCount -gt 0) {
+    Write-Host "[追更] 发现远端有 $aheadCount 条更新，正在快速同步 (git pull --ff-only)..." -ForegroundColor Cyan
+    $pullRes = Invoke-GitWithTimeout @('pull', '--ff-only', 'origin', 'main') 3500
+    if ($pullRes.Ok) {
+      # Refresh dist/data/ from public/data/ immediately so served bundle reflects latest frontline
+      $pubData = Join-Path $RootDir 'public\data'
+      $distData = Join-Path $RootDir 'dist\data'
+      if ((Test-Path $pubData) -and (Test-Path (Join-Path $RootDir 'dist'))) {
+        if (-not (Test-Path $distData)) { New-Item -ItemType Directory -Path $distData -Force | Out-Null }
+        Copy-Item -Path (Join-Path $pubData '*.json') -Destination $distData -Force -ErrorAction SilentlyContinue
+        if (Test-Path (Join-Path $pubData 'geo')) {
+          $distGeo = Join-Path $distData 'geo'
+          if (-not (Test-Path $distGeo)) { New-Item -ItemType Directory -Path $distGeo -Force | Out-Null }
+          Copy-Item -Path (Join-Path $pubData 'geo\*.geojson') -Destination $distGeo -Force -ErrorAction SilentlyContinue
+        }
+      }
+      Write-Host '[追更] 已自动同步至云端最新战线快照。' -ForegroundColor Green
+    } else {
+      Write-Host '[追更] 自动快进拉取未完成，继续使用本地缓存启动。' -ForegroundColor DarkYellow
+    }
+  }
+}
+
+Try-FastStartupSync
 
 if (-not (Test-Path (Join-Path $RootDir 'node_modules'))) {
   Write-Host '[准备] 未检测到 node_modules，正在安装依赖...' -ForegroundColor Cyan
@@ -58,7 +130,6 @@ $ServerProc = Start-Process -FilePath 'node' `
   -PassThru
 
 try {
-  # Wait until server responds HTTP 200 (max 15s)
   $Ready = $false
   $Deadline = (Get-Date).AddSeconds(15)
   while ((Get-Date) -lt $Deadline) {

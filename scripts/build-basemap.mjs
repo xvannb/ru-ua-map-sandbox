@@ -1,15 +1,14 @@
 #!/usr/bin/env node
 /**
- * build-basemap.mjs
+ * build-basemap.mjs (v2.0)
  * Downloads, clips, simplifies, and packages offline vector basemap and
  * tactical reference layers into public/data/geo/*.geojson.
  *
- * Sources:
- * - Natural Earth 50m Admin 0 Countries (Public Domain)
- * - Natural Earth 10m Rivers + Lake Centerlines (Public Domain)
- * - Natural Earth 10m Railroads (Public Domain)
- * - geoBoundaries UKR ADM1 (ODbL 1.0)
- * - OSINT documented fortification reference belts (Brady Africk / Black Bird Group public references)
+ * v2.0 fixes:
+ * - Filters MultiPolygon country parts individually against theater bounds so
+ *   trans-antimeridian / overseas territories (e.g. USA, overseas France) are
+ *   strictly excluded from countries.geojson.
+ * - Adds Ukraine major waterbodies / Dnieper cascade reservoirs (waterbodies.geojson).
  */
 
 import fs from 'node:fs/promises';
@@ -18,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import simplify from '@turf/simplify';
 import truncate from '@turf/truncate';
 import bbox from '@turf/bbox';
+import centroid from '@turf/centroid';
 import cleanCoords from '@turf/clean-coords';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -29,7 +29,10 @@ const TIMEOUT_MS = 25000;
 const MAX_RETRIES = 2;
 
 const THEATER_BBOX = [17.0, 41.0, 46.0, 56.5];
+const THEATER_PART_CENTROID_BOX = [12.0, 38.0, 52.0, 63.0];
 const UKR_REF_BBOX = [21.5, 44.0, 41.5, 53.2];
+
+const EXCLUDED_COUNTRY_ISO = new Set(['USA', 'CAN', 'AUS', 'NZL', 'GBR', 'FRA', 'ESP', 'PRT', 'NOR']);
 
 const OBLAST_ZH_MAP = {
   'Autonomous Republic of Crimea': ['克里米亚自治共和国', 'Crimea'],
@@ -43,7 +46,7 @@ const OBLAST_ZH_MAP = {
   'Kherson Oblast': ['赫尔松州', 'Kherson'],
   'Khmelnytskyi Oblast': ['赫梅利尼茨基州', 'Khmelnytskyi'],
   'Kirovohrad Oblast': ['基洛夫格勒州', 'Kirovohrad'],
-  'Kyiv': ['基辅市', 'Kyiv City'],
+  Kyiv: ['基辅市', 'Kyiv City'],
   'Kyiv Oblast': ['基辅州', 'Kyiv Oblast'],
   'Luhansk Oblast': ['卢甘斯克州', 'Luhansk'],
   'Lviv Oblast': ['利沃夫州', 'Lviv'],
@@ -51,7 +54,7 @@ const OBLAST_ZH_MAP = {
   'Odesa Oblast': ['敖德萨州', 'Odesa'],
   'Poltava Oblast': ['波尔塔瓦州', 'Poltava'],
   'Rivne Oblast': ['罗夫诺州', 'Rivne'],
-  'Sevastopol': ['塞瓦斯托波尔', 'Sevastopol'],
+  Sevastopol: ['塞瓦斯托波尔', 'Sevastopol'],
   'Sumy Oblast': ['苏梅州', 'Sumy'],
   'Ternopil Oblast': ['捷尔诺波尔州', 'Ternopil'],
   'Vinnytsia Oblast': ['文尼察州', 'Vinnytsia'],
@@ -87,6 +90,17 @@ const RIVER_ZH_MAP = {
   Bug: '西布格河',
   Don: '顿河',
   Danube: '多瑙河',
+};
+
+const WATERBODY_ZH_MAP = {
+  'Kiev Reservoir': ['基辅水库', 'Kyiv Reservoir'],
+  'Kyiv Reservoir': ['基辅水库', 'Kyiv Reservoir'],
+  'Kaniv Reservoir': ['卡尼夫水库', 'Kaniv Reservoir'],
+  'Kremenchuk Reservoir': ['克列缅丘格水库', 'Kremenchuk Reservoir'],
+  'Kamianske Reservoir': ['卡缅斯科耶水库', 'Kamianske Reservoir'],
+  'Dnipro Reservoir': ['第聂伯水库', 'Dnipro Reservoir'],
+  'Kakhovka Reservoir': ['卡霍夫卡水库（2023.6溃坝前库容轮廓）', 'Kakhovka Reservoir'],
+  Syvash: ['锡瓦什泻湖', 'Syvash Lagoon'],
 };
 
 const COUNTRY_ZH_MAP = {
@@ -125,7 +139,7 @@ async function fetchJsonWithRetry(url, cacheName) {
     try {
       const res = await fetch(url, {
         signal: controller.signal,
-        headers: { 'User-Agent': 'ru-ua-map-sandbox/1.0' },
+        headers: { 'User-Agent': 'ru-ua-map-sandbox/2.0' },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
       const json = await res.json();
@@ -145,6 +159,44 @@ function boxesOverlap(a, b) {
   return !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
 }
 
+function pointInBox([x, y], box) {
+  return x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3];
+}
+
+function filterCountryGeometryToTheater(geometry, iso = '') {
+  const polys =
+    geometry.type === 'Polygon'
+      ? [geometry.coordinates]
+      : geometry.type === 'MultiPolygon'
+      ? geometry.coordinates
+      : [];
+
+  const kept = [];
+  for (const coords of polys) {
+    const polyFeat = { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: coords } };
+    try {
+      const pBox = bbox(polyFeat);
+      if (!boxesOverlap(pBox, THEATER_BBOX)) continue;
+      // Russia's Eurasian mainland spans lon ~27..180 with centroid in Siberia (~95E):
+      // keep any RUS part whose western edge starts in Europe/theater (lon 18..46)
+      if (iso === 'RUS' && pBox[0] >= 18 && pBox[0] <= 46) {
+        kept.push(coords);
+        continue;
+      }
+      const c = centroid(polyFeat).geometry.coordinates;
+      if (!pointInBox(c, THEATER_PART_CENTROID_BOX)) continue;
+      kept.push(coords);
+    } catch {
+      // ignore invalid part
+    }
+  }
+
+  if (kept.length === 0) return null;
+  return kept.length === 1
+    ? { type: 'Polygon', coordinates: kept[0] }
+    : { type: 'MultiPolygon', coordinates: kept };
+}
+
 function safeSimplify(feature, tolerance) {
   try {
     const cleaned = cleanCoords(feature);
@@ -156,7 +208,6 @@ function safeSimplify(feature, tolerance) {
 }
 
 function clipLinePartsToBbox(coords, box) {
-  // Keep contiguous line segments that intersect box
   const [minX, minY, maxX, maxY] = box;
   const inBox = ([x, y]) => x >= minX && x <= maxX && y >= minY && y <= maxY;
   const segments = [];
@@ -178,9 +229,64 @@ function clipLinePartsToBbox(coords, box) {
   return segments;
 }
 
+function buildSupplementalDnieperReservoirs(existingNamesLower) {
+  // Supplemental polygons for major Dnieper cascade reservoirs missing from NE 10m lakes
+  const supplements = [
+    {
+      nameEn: 'Kaniv Reservoir',
+      nameZh: '卡尼夫水库',
+      kind: 'reservoir',
+      coords: [
+        [
+          [30.62, 50.34], [30.78, 50.18], [31.02, 50.03], [31.34, 49.89],
+          [31.49, 49.76], [31.44, 49.74], [31.22, 49.86], [30.91, 49.99],
+          [30.69, 50.14], [30.57, 50.31], [30.62, 50.34],
+        ],
+      ],
+    },
+    {
+      nameEn: 'Kamianske Reservoir',
+      nameZh: '卡缅斯科耶水库',
+      kind: 'reservoir',
+      coords: [
+        [
+          [33.48, 49.04], [33.78, 48.95], [34.12, 48.86], [34.48, 48.69],
+          [34.62, 48.54], [34.56, 48.51], [34.34, 48.64], [34.01, 48.79],
+          [33.66, 48.89], [33.42, 49.01], [33.48, 49.04],
+        ],
+      ],
+    },
+    {
+      nameEn: 'Dnipro Reservoir',
+      nameZh: '第聂伯水库',
+      kind: 'reservoir',
+      coords: [
+        [
+          [34.98, 48.50], [35.16, 48.43], [35.22, 48.24], [35.16, 48.03],
+          [35.12, 47.87], [35.06, 47.88], [35.10, 48.05], [35.14, 48.25],
+          [35.08, 48.42], [34.93, 48.48], [34.98, 48.50],
+        ],
+      ],
+    },
+  ];
+
+  return supplements
+    .filter((s) => !existingNamesLower.has(s.nameEn.toLowerCase()))
+    .map((s) => ({
+      type: 'Feature',
+      properties: {
+        nameEn: s.nameEn,
+        nameZh: s.nameZh,
+        kind: s.kind,
+      },
+      geometry: {
+        type: 'Polygon',
+        coordinates: s.coords,
+      },
+    }));
+}
+
 function buildFortificationsGeoJSON() {
-  // Publicly documented OSINT fortification reference lines (approximate axis geometry
-  // referencing Brady Africk / Black Bird Group / ISW public defensive belt surveys).
   const lines = [
     {
       id: 'surovikin-main-zaporizhzhia',
@@ -310,10 +416,10 @@ function buildFortificationsGeoJSON() {
 }
 
 async function main() {
-  console.log('[basemap] Building offline vector basemap & reference layers...');
+  console.log('[basemap] Building offline vector basemap & reference layers (v2.0)...');
   await fs.mkdir(OUT_DIR, { recursive: true });
 
-  // 1. Countries (Natural Earth 50m)
+  // 1. Countries (Natural Earth 50m) — strictly filtered per sub-polygon (zero USA/overseas dirty data)
   const rawCountries = await fetchJsonWithRetry(
     'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson',
     'ne_50m_countries.geojson'
@@ -321,12 +427,15 @@ async function main() {
   const countryFeatures = [];
   for (const f of rawCountries.features || []) {
     if (!f.geometry) continue;
-    const fBox = bbox(f);
-    if (!boxesOverlap(fBox, THEATER_BBOX)) continue;
     const nameEn = f.properties?.NAME || f.properties?.ADMIN || 'Unknown';
     const iso = f.properties?.ISO_A3 || f.properties?.ADM0_A3 || '';
+    if (EXCLUDED_COUNTRY_ISO.has(iso) || /United States/i.test(nameEn)) continue;
+
+    const filteredGeom = filterCountryGeometryToTheater(f.geometry, iso);
+    if (!filteredGeom) continue;
+
     const isUkraine = iso === 'UKR' || nameEn === 'Ukraine';
-    const simp = safeSimplify(f, isUkraine ? 0.008 : 0.025);
+    const simp = safeSimplify({ type: 'Feature', properties: {}, geometry: filteredGeom }, isUkraine ? 0.008 : 0.025);
     countryFeatures.push({
       type: 'Feature',
       properties: {
@@ -342,7 +451,7 @@ async function main() {
     path.join(OUT_DIR, 'countries.geojson'),
     JSON.stringify({ type: 'FeatureCollection', features: countryFeatures })
   );
-  console.log(`[basemap] countries.geojson: ${countryFeatures.length} features`);
+  console.log(`[basemap] countries.geojson: ${countryFeatures.length} features (USA excluded)`);
 
   // 2. Ukraine Oblasts (geoBoundaries UKR ADM1)
   const gbMeta = await fetchJsonWithRetry(
@@ -421,7 +530,48 @@ async function main() {
   );
   console.log(`[basemap] rivers.geojson: ${riverFeatures.length} features`);
 
-  // 4. Railways (Natural Earth 10m)
+  // 4. Waterbodies & Dnieper Cascade Reservoirs (Natural Earth 10m Lakes + Dnieper supplements)
+  const rawLakes = await fetchJsonWithRetry(
+    'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson',
+    'ne_10m_lakes.geojson'
+  );
+  const waterbodyFeatures = [];
+  const seenWaterNames = new Set();
+  for (const f of rawLakes.features || []) {
+    if (!f.geometry) continue;
+    const fBox = bbox(f);
+    if (!boxesOverlap(fBox, UKR_REF_BBOX)) continue;
+    let c;
+    try {
+      c = centroid(f).geometry.coordinates;
+    } catch {
+      continue;
+    }
+    if (!pointInBox(c, UKR_REF_BBOX)) continue;
+    const rawName = (f.properties?.name_en || f.properties?.name || '').trim();
+    const mapped = WATERBODY_ZH_MAP[rawName];
+    const nameEn = mapped ? mapped[1] : rawName || 'Reservoir / Lake';
+    const nameZh = mapped ? mapped[0] : rawName ? rawName : '乌克兰水库/湖泊';
+    seenWaterNames.add(nameEn.toLowerCase());
+    const simp = safeSimplify(f, 0.004);
+    waterbodyFeatures.push({
+      type: 'Feature',
+      properties: {
+        nameEn,
+        nameZh,
+        kind: /reservoir/i.test(nameEn) ? 'reservoir' : 'lake',
+      },
+      geometry: simp.geometry,
+    });
+  }
+  waterbodyFeatures.push(...buildSupplementalDnieperReservoirs(seenWaterNames));
+  await fs.writeFile(
+    path.join(OUT_DIR, 'waterbodies.geojson'),
+    JSON.stringify({ type: 'FeatureCollection', features: waterbodyFeatures })
+  );
+  console.log(`[basemap] waterbodies.geojson: ${waterbodyFeatures.length} features`);
+
+  // 5. Railways (Natural Earth 10m)
   const rawRails = await fetchJsonWithRetry(
     'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_railroads.geojson',
     'ne_10m_railroads.geojson'
@@ -462,7 +612,7 @@ async function main() {
   );
   console.log(`[basemap] railways.geojson: ${railFeatures.length} features`);
 
-  // 5. Fortifications reference layer
+  // 6. Fortifications reference layer
   const fortifications = buildFortificationsGeoJSON();
   await fs.writeFile(
     path.join(OUT_DIR, 'fortifications.geojson'),
