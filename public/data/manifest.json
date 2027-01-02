@@ -1,10 +1,10 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2027-01-01T07:06:17.878Z",
+  "generatedAt": "2027-01-02T07:19:52.342Z",
   "ukraine1991AreaKm2": 603550,
   "dateRange": {
     "start": "2022-02-24",
-    "end": "2026-12-31"
+    "end": "2027-01-01"
   },
   "snapshotCount": 274,
   "years": [
@@ -12,7 +12,8 @@
     "2023",
     "2024",
     "2025",
-    "2026"
+    "2026",
+    "2027"
   ],
   "tacticalSummary": {
     "totalRuEnemyUnits": 48682,
@@ -22,7 +23,7 @@
     "owlSnapshotCount": 77,
     "owlDateRange": {
       "start": "2022-12-08",
-      "end": "2027-01-01"
+      "end": "2027-01-02"
     },
     "latestOwlUaUnits": 420
   },
@@ -30,13 +31,13 @@
     {
       "name": "DeepStateMap.Live Public History API",
       "url": "https://deepstatemap.live/api/history/public",
-      "coverage": "2022-04-03 ~ 2026-12-31",
+      "coverage": "2022-04-03 ~ 2027-01-01",
       "role": "主战线独立多边形（保留区名与战报描述）+ 逐帧俄军师/旅/团番号、集团军司令部、军用机场及 16 方位进攻方向箭头"
     },
     {
       "name": "Project Owl (owlmaps/UAControlMapBackups)",
       "url": "https://github.com/owlmaps/UAControlMapBackups",
-      "coverage": "2022-12-08 ~ 2027-01-01",
+      "coverage": "2022-12-08 ~ 2027-01-02",
       "role": "开源乌军旅/团级防区点位（按月及重大战役日提取并就近对齐时间轴，存在数日跨源对齐误差，2022-12 前无归档）"
     },
     {
@@ -5249,16 +5250,16 @@
       }
     },
     {
-      "date": "2026-12-31",
-      "year": "2026",
-      "dsmId": 1798729456,
+      "date": "2027-01-01",
+      "year": "2027",
+      "dsmId": 1798830307,
       "source": "DeepStateMap Public History API",
       "note": null,
       "stats": {
         "pre2022Km2": 43891,
         "occupiedKm2": 72858,
         "liberatedKm2": 41502,
-        "contestedKm2": 1623,
+        "contestedKm2": 1628,
         "crossBorderKm2": 0,
         "totalRuKm2": 116749,
         "pctOfUkraine": 19.34,
